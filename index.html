@@ -187,8 +187,8 @@
     <div class="row" id="levelRow" style="display:none;">
       <select id="friendLevel">
         <option value="relax">Amigo relax (casi no corrige)</option>
-        <option value="atento" selected>Amigo atento (corrección suave)</option>
-        <option value="practica">Modo práctica (corrige y sugiere)</option>
+        <option value="atento" selected>Amigo atento (corrección hablada suave)</option>
+        <option value="practica">Modo práctica (corrige hablando y sugiere)</option>
       </select>
     </div>
   </div>
@@ -199,20 +199,14 @@
       <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle class="pulse-ring" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="3" />
         <g class="head-group">
-          <!-- Hombros -->
           <path d="M26 112 C28 90, 92 90, 94 112" fill="#334155" />
-          <!-- Cabeza -->
           <circle cx="60" cy="58" r="32" fill="#f1c27d" />
-          <!-- Pelo -->
           <path d="M28 54 C28 24, 92 24, 92 54 C84 40, 36 40, 28 54 Z" fill="#1e293b" />
-          <!-- Ojos -->
           <g class="blink">
             <ellipse cx="48" cy="56" rx="4" ry="4.5" fill="#0f172a" />
             <ellipse cx="72" cy="56" rx="4" ry="4.5" fill="#0f172a" />
           </g>
-          <!-- Boca cerrada / sonrisa -->
           <path id="mouthIdle" d="M49 75 Q60 82 71 75" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round" />
-          <!-- Boca hablando -->
           <ellipse id="mouthTalk" class="mouth-open" cx="60" cy="77" rx="8" ry="6" fill="#7c2d12" style="display:none;" />
         </g>
       </svg>
@@ -274,12 +268,15 @@
     const rateInput = document.getElementById('rate');
     const pitchInput = document.getElementById('pitch');
 
-    let mode = 'bridge'; // 'bridge' | 'friend'
+    let mode = 'bridge';
     let sessionActive = false;
-    let state = 'idle'; // 'idle' | 'listening' | 'thinking' | 'talking'
+    let isProcessing = false; // true mientras traduce o habla (bloqueo anti-bucle)
+    let isMicRunning = false;
     let recognition = null;
+    let restartTimer = null;
+    let watchdogTimer = null;
+    let lastMicActivity = 0;
 
-    // Llenar desplegables
     LANGS.forEach(l => {
       langASelect.add(new Option(l.name, l.code));
       langBSelect.add(new Option(l.name, l.code));
@@ -287,7 +284,6 @@
     langASelect.value = 'es-ES';
     langBSelect.value = 'it-IT';
 
-    // Cargar API key guardada localmente
     apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
     apiKeyInput.addEventListener('change', () => {
       localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
@@ -296,7 +292,6 @@
     rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
     pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
 
-    // Cambio de modo
     modeBridgeBtn.addEventListener('click', () => {
       mode = 'bridge';
       modeBridgeBtn.classList.add('active');
@@ -313,7 +308,6 @@
     document.getElementById('btnClear').addEventListener('click', () => { logEl.innerHTML = ''; });
 
     function setVisualState(newState, message, kind = '') {
-      state = newState;
       avatar.classList.remove('listening', 'thinking', 'talking');
       if (newState === 'listening') avatar.classList.add('listening');
       if (newState === 'thinking') avatar.classList.add('thinking');
@@ -349,19 +343,57 @@
       return LANGS.find(l => l.code === code) || LANGS[0];
     }
 
-    function stopSession(msg = 'Sesión pausada.', kind = '') {
-      sessionActive = false;
-      btnSession.classList.remove('running');
-      btnSession.textContent = 'Iniciar sesión de voz';
+    function clearTimers() {
+      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+      if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
+    }
+
+    function destroyRecognition() {
       if (recognition) {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+        recognition.onstart = null;
         try { recognition.abort(); } catch {}
         recognition = null;
       }
+      isMicRunning = false;
+    }
+
+    function stopSession(msg = 'Sesión pausada.', kind = '') {
+      sessionActive = false;
+      isProcessing = false;
+      clearTimers();
+      destroyRecognition();
       window.speechSynthesis.cancel();
+      btnSession.classList.remove('running');
+      btnSession.textContent = 'Iniciar sesión de voz';
       setVisualState('idle', msg, kind);
     }
 
-    // Reproducir voz (fallback a texto si no hay voz instalada)
+    function scheduleRestart(delayMs = 250) {
+      if (!sessionActive || isProcessing) return;
+      if (restartTimer) clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        if (sessionActive && !isProcessing && !isMicRunning) {
+          startListeningTurn();
+        }
+      }, delayMs);
+    }
+
+    function startWatchdog() {
+      if (watchdogTimer) clearInterval(watchdogTimer);
+      watchdogTimer = setInterval(() => {
+        if (!sessionActive || isProcessing) return;
+        const idleMs = Date.now() - lastMicActivity;
+        // Si el navegador cortó el micro en silencio y no se reactivó solo
+        if (!isMicRunning || idleMs > 12000) {
+          destroyRecognition();
+          startListeningTurn();
+        }
+      }, 4000);
+    }
+
     function speakText(text, langCode, onDone) {
       const voices = window.speechSynthesis.getVoices();
       const short = langCode.split('-')[0].toLowerCase();
@@ -380,9 +412,18 @@
       utter.rate = parseFloat(rateInput.value);
       utter.pitch = parseFloat(pitchInput.value);
 
+      let finished = false;
+      const doneOnce = () => {
+        if (finished) return;
+        finished = true;
+        onDone();
+      };
+
       utter.onstart = () => setVisualState('talking', 'Hablando... (micrófono bloqueado)');
-      utter.onend = () => onDone();
-      utter.onerror = () => onDone();
+      utter.onend = doneOnce;
+      utter.onerror = doneOnce;
+      // Seguro por si speechSynthesis no dispara onend en algún móvil
+      setTimeout(doneOnce, Math.max(4000, text.length * 140));
       window.speechSynthesis.speak(utter);
     }
 
@@ -404,10 +445,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         const level = friendLevel.value;
         instruction = `Eres un amigo nativo que habla ${langB.name} (${langB.code}) y ayuda a practicar a alguien que habla ${langA.name}.
 Nivel de corrección: ${level}.
-Sigue la conversación de forma natural, cálida y breve (1 o 2 frases) en ${langB.name}.
-Si hubo un error claro, da una corrección muy corta en el campo "correction"; si no, déjalo vacío "".
+REGLA IMPORTANTE: si el usuario cometió un error claro al hablar ${langB.name}, incluye una corrección MUY corta hablada al inicio de "output" (ejemplo en italiano: "Si dice così: ... ") y enseguida continúa la conversación de forma natural y breve (1 o 2 frases) en ${langB.name}. Así la corrección se escucha en voz alta.
+Pon también esa misma corrección corta en "correction" (o "" si no hubo error).
 Responde ÚNICAMENTE en JSON válido con este formato:
-{"direction":"Amigo (${langB.name})","targetLang":"${langB.code}","output":"tu respuesta en ${langB.name}","correction":"corrección opcional breve"}`;
+{"direction":"Amigo (${langB.name})","targetLang":"${langB.code}","output":"corrección breve si aplica + tu respuesta en ${langB.name}","correction":"corrección opcional breve"}`;
       }
 
       const res = await fetch(
@@ -433,9 +474,8 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       return JSON.parse(raw);
     }
 
-    // Ciclo de escucha con bloqueo anti-bucle
     function startListeningTurn() {
-      if (!sessionActive) return;
+      if (!sessionActive || isProcessing) return;
       if (!navigator.onLine) {
         stopSession('Falla de señal 🚧', 'error');
         return;
@@ -445,24 +485,29 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         return;
       }
 
+      destroyRecognition();
+
       const langA = findLang(langASelect.value);
       recognition = new SpeechRecognition();
-      // En modo puente usa el idioma A como base de captura (el navegador igualmente suele captar palabras del otro idioma)
       recognition.lang = langA.code;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
+      recognition.continuous = false;
 
-      setVisualState('listening', 'Escuchando...', 'ok');
+      recognition.onstart = () => {
+        isMicRunning = true;
+        lastMicActivity = Date.now();
+        setVisualState('listening', 'Escuchando...', 'ok');
+      };
 
       recognition.onresult = async (event) => {
-        const heard = event.results[0][0].transcript.trim();
-        if (!heard) {
-          if (sessionActive) startListeningTurn();
-          return;
-        }
+        lastMicActivity = Date.now();
+        const heard = event.results?.[0]?.[0]?.transcript?.trim() || '';
+        if (!heard) return;
 
-        // Bloqueo explícito del micrófono mientras traduce
-        try { recognition.stop(); } catch {}
+        // Bloqueo anti-bucle mientras traduce y habla
+        isProcessing = true;
+        destroyRecognition();
         setVisualState('thinking', 'Traduciendo... (micrófono bloqueado)');
 
         try {
@@ -476,9 +521,11 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
           const targetCode = result.targetLang || langBSelect.value;
           speakText(result.output || '', targetCode, () => {
-            if (sessionActive) startListeningTurn();
+            isProcessing = false;
+            if (sessionActive) scheduleRestart(250);
           });
         } catch (err) {
+          isProcessing = false;
           if (err.message === 'API_KEY_MISSING') {
             stopSession('Falta tu clave API de Gemini.', 'error');
           } else if (err.message === 'OFFLINE' || !navigator.onLine) {
@@ -490,23 +537,32 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       };
 
       recognition.onerror = (e) => {
-        if (!sessionActive) return;
-        if (e.error === 'no-speech') {
-          startListeningTurn();
-        } else if (e.error === 'network') {
+        isMicRunning = false;
+        if (!sessionActive || isProcessing) return;
+        if (e.error === 'network') {
           stopSession('Falla de señal 🚧', 'error');
         } else if (e.error === 'not-allowed') {
           stopSession('Permiso de micrófono denegado.', 'error');
         } else {
-          setVisualState('idle', `Error de mic: ${e.error}`, 'error');
-          setTimeout(() => { if (sessionActive) startListeningTurn(); }, 800);
+          // no-speech, aborted, etc. -> reabrir automáticamente
+          scheduleRestart(300);
+        }
+      };
+
+      recognition.onend = () => {
+        isMicRunning = false;
+        // Aquí está la clave: si el navegador cortó por silencio, reabrimos solo
+        if (sessionActive && !isProcessing) {
+          scheduleRestart(250);
         }
       };
 
       try {
+        lastMicActivity = Date.now();
         recognition.start();
       } catch {
-        setTimeout(() => { if (sessionActive) startListeningTurn(); }, 400);
+        isMicRunning = false;
+        scheduleRestart(500);
       }
     }
 
@@ -519,9 +575,11 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           return;
         }
         sessionActive = true;
+        isProcessing = false;
         btnSession.classList.add('running');
         btnSession.textContent = 'Pausar sesión';
         startListeningTurn();
+        startWatchdog();
       }
     });
 
