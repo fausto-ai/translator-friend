@@ -120,16 +120,25 @@
     }
     .status.error { color: #fca5a5; }
     .status.ok { color: #6ee7b7; }
-    #btnSession {
+    #btnHold {
       width: 100%;
-      padding: 15px;
+      padding: 18px 14px;
       font-size: 16px;
       background: var(--active);
       color: #052e16;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
-    #btnSession.running {
+    #btnHold.holding {
       background: var(--danger);
       color: #fff;
+      transform: scale(0.98);
+    }
+    #btnHold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .sliders {
       display: flex;
@@ -178,7 +187,7 @@
     </div>
     <div class="row mode-tabs">
       <button id="modeBridge" class="active">Modo Puente (2 idiomas)</button>
-      <button id="modeFriend">Modo Amigo (práctica)</button>
+      <button id="modeFriend">Modo Amigo (bilingüe)</button>
     </div>
     <div class="row">
       <select id="langA"></select>
@@ -193,11 +202,11 @@
     </div>
   </div>
 
-  <!-- Avatar + Estado + Botón único -->
+  <!-- Avatar + Estado + Push-to-talk -->
   <div class="panel">
     <div class="avatar-box">
       <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <circle class="pulse-ring" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="3" />
+        <circle class="pulse-ring" cx="60" cy="60" r="50" fill="none" stroke="#ef4444" stroke-width="3" />
         <g class="head-group">
           <path d="M26 112 C28 90, 92 90, 94 112" fill="#334155" />
           <circle cx="60" cy="58" r="32" fill="#f1c27d" />
@@ -210,11 +219,11 @@
           <ellipse id="mouthTalk" class="mouth-open" cx="60" cy="77" rx="8" ry="6" fill="#7c2d12" style="display:none;" />
         </g>
       </svg>
-      <div id="status" class="status">Listo. Toca para iniciar.</div>
+      <div id="status" class="status">Listo. Mantén pulsado para hablar.</div>
     </div>
 
     <div class="row">
-      <button id="btnSession">Iniciar sesión de voz</button>
+      <button id="btnHold">Mantén pulsado para hablar</button>
     </div>
 
     <div class="sliders">
@@ -263,19 +272,16 @@
     const mouthIdle = document.getElementById('mouthIdle');
     const mouthTalk = document.getElementById('mouthTalk');
     const statusEl = document.getElementById('status');
-    const btnSession = document.getElementById('btnSession');
+    const btnHold = document.getElementById('btnHold');
     const logEl = document.getElementById('log');
     const rateInput = document.getElementById('rate');
     const pitchInput = document.getElementById('pitch');
 
     let mode = 'bridge';
-    let sessionActive = false;
-    let isProcessing = false; // true mientras traduce o habla (bloqueo anti-bucle)
-    let isMicRunning = false;
+    let isHolding = false;
+    let isBusy = false; // true mientras traduce o habla
     let recognition = null;
-    let restartTimer = null;
-    let watchdogTimer = null;
-    let lastMicActivity = 0;
+    let transcriptBuffer = '';
 
     LANGS.forEach(l => {
       langASelect.add(new Option(l.name, l.code));
@@ -307,6 +313,9 @@
 
     document.getElementById('btnClear').addEventListener('click', () => { logEl.innerHTML = ''; });
 
+    // Pre-cargar voces del navegador
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+
     function setVisualState(newState, message, kind = '') {
       avatar.classList.remove('listening', 'thinking', 'talking');
       if (newState === 'listening') avatar.classList.add('listening');
@@ -323,6 +332,10 @@
       statusEl.textContent = message;
     }
 
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
     function addMessage({ meta, original, output, correction }) {
       const div = document.createElement('div');
       div.className = 'msg';
@@ -335,96 +348,67 @@
       logEl.prepend(div);
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
     function findLang(code) {
       return LANGS.find(l => l.code === code) || LANGS[0];
     }
 
-    function clearTimers() {
-      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-      if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
-    }
-
-    function destroyRecognition() {
-      if (recognition) {
-        recognition.onresult = null;
-        recognition.onerror = null;
-        recognition.onend = null;
-        recognition.onstart = null;
-        try { recognition.abort(); } catch {}
-        recognition = null;
-      }
-      isMicRunning = false;
-    }
-
-    function stopSession(msg = 'Sesión pausada.', kind = '') {
-      sessionActive = false;
-      isProcessing = false;
-      clearTimers();
-      destroyRecognition();
-      window.speechSynthesis.cancel();
-      btnSession.classList.remove('running');
-      btnSession.textContent = 'Iniciar sesión de voz';
-      setVisualState('idle', msg, kind);
-    }
-
-    function scheduleRestart(delayMs = 250) {
-      if (!sessionActive || isProcessing) return;
-      if (restartTimer) clearTimeout(restartTimer);
-      restartTimer = setTimeout(() => {
-        if (sessionActive && !isProcessing && !isMicRunning) {
-          startListeningTurn();
-        }
-      }, delayMs);
-    }
-
-    function startWatchdog() {
-      if (watchdogTimer) clearInterval(watchdogTimer);
-      watchdogTimer = setInterval(() => {
-        if (!sessionActive || isProcessing) return;
-        const idleMs = Date.now() - lastMicActivity;
-        // Si el navegador cortó el micro en silencio y no se reactivó solo
-        if (!isMicRunning || idleMs > 12000) {
-          destroyRecognition();
-          startListeningTurn();
-        }
-      }, 4000);
-    }
-
-    function speakText(text, langCode, onDone) {
+    // Selección de voz con prioridad exacta al código regional (para acento nativo)
+    function pickNativeVoice(langCode) {
       const voices = window.speechSynthesis.getVoices();
-      const short = langCode.split('-')[0].toLowerCase();
-      const match = voices.find(v => v.lang.toLowerCase().startsWith(short));
+      const target = langCode.toLowerCase();
+      const short = target.split('-')[0];
 
-      if (!match) {
-        setVisualState('idle', 'Sin voz instalada para este idioma (solo texto).');
-        setTimeout(onDone, 900);
-        return;
-      }
+      // 1) Coincidencia exacta de país/acento (ej. it-it, en-us, es-es)
+      let match = voices.find(v => v.lang.toLowerCase() === target);
+      // 2) Coincidencia por familia de idioma (ej. en-gb si no hay en-us)
+      if (!match) match = voices.find(v => v.lang.toLowerCase().startsWith(short));
+      return match || null;
+    }
+
+    // Reproduce una lista de segmentos, cada uno con su idioma y acento nativo
+    function speakSegments(segments, onDone) {
+      const list = (segments || []).filter(s => s && s.text && s.text.trim());
+      if (list.length === 0) { onDone(); return; }
 
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.voice = match;
-      utter.lang = match.lang;
-      utter.rate = parseFloat(rateInput.value);
-      utter.pitch = parseFloat(pitchInput.value);
+      let idx = 0;
 
-      let finished = false;
-      const doneOnce = () => {
-        if (finished) return;
-        finished = true;
-        onDone();
-      };
+      function next() {
+        if (idx >= list.length) {
+          onDone();
+          return;
+        }
+        const seg = list[idx++];
+        const voice = pickNativeVoice(seg.lang || langBSelect.value);
 
-      utter.onstart = () => setVisualState('talking', 'Hablando... (micrófono bloqueado)');
-      utter.onend = doneOnce;
-      utter.onerror = doneOnce;
-      // Seguro por si speechSynthesis no dispara onend en algún móvil
-      setTimeout(doneOnce, Math.max(4000, text.length * 140));
-      window.speechSynthesis.speak(utter);
+        if (!voice) {
+          // Fallback silencioso a texto para este segmento
+          setVisualState('idle', `Sin voz instalada para ${seg.lang} (solo texto).`);
+          setTimeout(next, 700);
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(seg.text);
+        utter.voice = voice;
+        utter.lang = voice.lang;
+        utter.rate = parseFloat(rateInput.value);
+        utter.pitch = parseFloat(pitchInput.value);
+
+        let done = false;
+        const finishSeg = () => {
+          if (done) return;
+          done = true;
+          next();
+        };
+
+        utter.onstart = () => setVisualState('talking', `Hablando (${findLang(seg.lang).name})...`);
+        utter.onend = finishSeg;
+        utter.onerror = finishSeg;
+        setTimeout(finishSeg, Math.max(3500, seg.text.length * 140));
+        window.speechSynthesis.speak(utter);
+      }
+
+      next();
     }
 
     async function askGemini(heardText) {
@@ -440,15 +424,30 @@
         instruction = `Eres un intérprete en vivo entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
 Detecta en cuál de los dos idiomas habló el usuario y traduce la frase al otro idioma de forma natural y breve.
 Responde ÚNICAMENTE en JSON válido con este formato:
-{"direction":"${langA.name} → ${langB.name}","targetLang":"${langB.code}","output":"traducción natural"}`;
+{
+  "direction": "Idioma detectado → Idioma destino",
+  "segments": [
+    {"lang": "codigo_bcp47_del_idioma_destino", "text": "traducción natural"}
+  ],
+  "correction": ""
+}`;
       } else {
         const level = friendLevel.value;
-        instruction = `Eres un amigo nativo que habla ${langB.name} (${langB.code}) y ayuda a practicar a alguien que habla ${langA.name}.
+        instruction = `Eres un amigo bilingüe nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien que habla ${langA.name} (${langA.code}).
 Nivel de corrección: ${level}.
-REGLA IMPORTANTE: si el usuario cometió un error claro al hablar ${langB.name}, incluye una corrección MUY corta hablada al inicio de "output" (ejemplo en italiano: "Si dice così: ... ") y enseguida continúa la conversación de forma natural y breve (1 o 2 frases) en ${langB.name}. Así la corrección se escucha en voz alta.
-Pon también esa misma corrección corta en "correction" (o "" si no hubo error).
+REGLAS:
+1. Conversa de forma natural y breve (1 o 2 frases) en ${langB.name}.
+2. Si el usuario pregunta el significado de una palabra, duda o pide ayuda en ${langA.name} (ej. "¿qué significa fire?"), respóndele primero en ${langA.name} explicando el significado de forma corta, y luego retoma la conversación en ${langB.name}.
+3. Si el usuario comete un error claro al hablar ${langB.name}, incluye una corrección corta hablada (puedes decirla en ${langA.name} o ${langB.name}) en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
 Responde ÚNICAMENTE en JSON válido con este formato:
-{"direction":"Amigo (${langB.name})","targetLang":"${langB.code}","output":"corrección breve si aplica + tu respuesta en ${langB.name}","correction":"corrección opcional breve"}`;
+{
+  "direction": "Amigo (${langA.name} ↔ ${langB.name})",
+  "segments": [
+    {"lang": "${langA.code} o ${langB.code}", "text": "frase en ese idioma exacto"},
+    {"lang": "${langB.code}", "text": "continuación natural en ${langB.name}"}
+  ],
+  "correction": "corrección breve opcional o vacío"
+}`;
       }
 
       const res = await fetch(
@@ -474,117 +473,142 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       return JSON.parse(raw);
     }
 
-    function startListeningTurn() {
-      if (!sessionActive || isProcessing) return;
+    async function processHeard(text) {
+      const clean = (text || '').trim();
+      if (!clean) {
+        isBusy = false;
+        btnHold.disabled = false;
+        btnHold.textContent = 'Mantén pulsado para hablar';
+        setVisualState('idle', 'No se escuchó nada. Mantén pulsado de nuevo.');
+        return;
+      }
+
+      isBusy = true;
+      btnHold.disabled = true;
+      btnHold.textContent = 'Procesando...';
+      setVisualState('thinking', 'Traduciendo...');
+
+      try {
+        const result = await askGemini(clean);
+        const segments = Array.isArray(result.segments) && result.segments.length
+          ? result.segments
+          : [{ lang: langBSelect.value, text: result.output || '' }];
+
+        const combinedText = segments.map(s => s.text).join(' ');
+        addMessage({
+          meta: result.direction || 'Respuesta',
+          original: clean,
+          output: combinedText,
+          correction: result.correction || ''
+        });
+
+        speakSegments(segments, () => {
+          isBusy = false;
+          btnHold.disabled = false;
+          btnHold.textContent = 'Mantén pulsado para hablar';
+          setVisualState('idle', 'Listo. Mantén pulsado para hablar.');
+        });
+      } catch (err) {
+        isBusy = false;
+        btnHold.disabled = false;
+        btnHold.textContent = 'Mantén pulsado para hablar';
+        if (err.message === 'API_KEY_MISSING') {
+          setVisualState('idle', 'Falta tu clave API de Gemini.', 'error');
+        } else if (err.message === 'OFFLINE' || !navigator.onLine) {
+          setVisualState('idle', 'Falla de señal 🚧', 'error');
+        } else {
+          setVisualState('idle', 'Error: ' + err.message, 'error');
+        }
+      }
+    }
+
+    function startHold(e) {
+      e.preventDefault();
+      if (isBusy || isHolding) return;
+      if (!apiKeyInput.value.trim()) {
+        setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
+        return;
+      }
       if (!navigator.onLine) {
-        stopSession('Falla de señal 🚧', 'error');
+        setVisualState('idle', 'Falla de señal 🚧', 'error');
         return;
       }
       if (!SpeechRecognition) {
-        stopSession('Este navegador no soporta reconocimiento de voz.', 'error');
+        setVisualState('idle', 'Este navegador no soporta reconocimiento de voz.', 'error');
         return;
       }
 
-      destroyRecognition();
+      isHolding = true;
+      transcriptBuffer = '';
+      btnHold.classList.add('holding');
+      btnHold.textContent = 'Escuchando... suelta para traducir';
+      setVisualState('listening', 'Escuchando...', 'ok');
 
-      const langA = findLang(langASelect.value);
       recognition = new SpeechRecognition();
-      recognition.lang = langA.code;
-      recognition.interimResults = false;
+      recognition.lang = langASelect.value;
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
-      recognition.continuous = false;
 
-      recognition.onstart = () => {
-        isMicRunning = true;
-        lastMicActivity = Date.now();
-        setVisualState('listening', 'Escuchando...', 'ok');
-      };
-
-      recognition.onresult = async (event) => {
-        lastMicActivity = Date.now();
-        const heard = event.results?.[0]?.[0]?.transcript?.trim() || '';
-        if (!heard) return;
-
-        // Bloqueo anti-bucle mientras traduce y habla
-        isProcessing = true;
-        destroyRecognition();
-        setVisualState('thinking', 'Traduciendo... (micrófono bloqueado)');
-
-        try {
-          const result = await askGemini(heard);
-          addMessage({
-            meta: result.direction || 'Respuesta',
-            original: heard,
-            output: result.output || '',
-            correction: result.correction || ''
-          });
-
-          const targetCode = result.targetLang || langBSelect.value;
-          speakText(result.output || '', targetCode, () => {
-            isProcessing = false;
-            if (sessionActive) scheduleRestart(250);
-          });
-        } catch (err) {
-          isProcessing = false;
-          if (err.message === 'API_KEY_MISSING') {
-            stopSession('Falta tu clave API de Gemini.', 'error');
-          } else if (err.message === 'OFFLINE' || !navigator.onLine) {
-            stopSession('Falla de señal 🚧', 'error');
-          } else {
-            stopSession('Error: ' + err.message, 'error');
-          }
+      recognition.onresult = (event) => {
+        let full = '';
+        for (let i = 0; i < event.results.length; i++) {
+          full += event.results[i][0].transcript + ' ';
         }
+        transcriptBuffer = full.trim();
       };
 
-      recognition.onerror = (e) => {
-        isMicRunning = false;
-        if (!sessionActive || isProcessing) return;
-        if (e.error === 'network') {
-          stopSession('Falla de señal 🚧', 'error');
-        } else if (e.error === 'not-allowed') {
-          stopSession('Permiso de micrófono denegado.', 'error');
-        } else {
-          // no-speech, aborted, etc. -> reabrir automáticamente
-          scheduleRestart(300);
+      recognition.onerror = (err) => {
+        if (err.error === 'network') {
+          setVisualState('idle', 'Falla de señal 🚧', 'error');
+        } else if (err.error === 'not-allowed') {
+          setVisualState('idle', 'Permiso de micrófono denegado.', 'error');
         }
       };
 
       recognition.onend = () => {
-        isMicRunning = false;
-        // Aquí está la clave: si el navegador cortó por silencio, reabrimos solo
-        if (sessionActive && !isProcessing) {
-          scheduleRestart(250);
+        // Solo procesa cuando el usuario soltó el botón
+        if (!isHolding) {
+          const textToProcess = transcriptBuffer;
+          recognition = null;
+          processHeard(textToProcess);
         }
       };
 
       try {
-        lastMicActivity = Date.now();
         recognition.start();
       } catch {
-        isMicRunning = false;
-        scheduleRestart(500);
+        isHolding = false;
+        btnHold.classList.remove('holding');
+        btnHold.textContent = 'Mantén pulsado para hablar';
+        setVisualState('idle', 'No se pudo iniciar el micrófono.', 'error');
       }
     }
 
-    btnSession.addEventListener('click', () => {
-      if (sessionActive) {
-        stopSession('Sesión pausada.');
-      } else {
-        if (!apiKeyInput.value.trim()) {
-          setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
-          return;
+    function endHold(e) {
+      if (e) e.preventDefault();
+      if (!isHolding) return;
+      isHolding = false;
+      btnHold.classList.remove('holding');
+      if (recognition) {
+        try { recognition.stop(); } catch {
+          const textToProcess = transcriptBuffer;
+          recognition = null;
+          processHeard(textToProcess);
         }
-        sessionActive = true;
-        isProcessing = false;
-        btnSession.classList.add('running');
-        btnSession.textContent = 'Pausar sesión';
-        startListeningTurn();
-        startWatchdog();
+      } else {
+        processHeard(transcriptBuffer);
       }
-    });
+    }
+
+    btnHold.addEventListener('pointerdown', startHold);
+    btnHold.addEventListener('pointerup', endHold);
+    btnHold.addEventListener('pointercancel', endHold);
+    btnHold.addEventListener('pointerleave', (e) => { if (isHolding) endHold(e); });
 
     window.addEventListener('offline', () => {
-      if (sessionActive) stopSession('Falla de señal 🚧', 'error');
+      if (isHolding) endHold();
+      setVisualState('idle', 'Falla de señal 🚧', 'error');
     });
   </script>
 </body>
