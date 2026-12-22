@@ -5,53 +5,410 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Translator Friend</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
-    .row { display: flex; gap: 10px; margin-bottom: 12px; }
-    button { flex: 1; padding: 16px; font-size: 16px; border: 0; border-radius: 10px; cursor: pointer; }
-    #btnA { background: #2563eb; color: #fff; }
-    #btnB { background: #059669; color: #fff; }
-    input, #log { width: 100%; box-sizing: border-box; border-radius: 8px; }
-    input { padding: 10px; margin-bottom: 12px; background: #1e1e1e; color: #fff; border: 1px solid #333; }
-    #log { min-height: 220px; padding: 12px; background: #181818; white-space: pre-wrap; }
-    .status { font-size: 14px; color: #aaa; margin-bottom: 10px; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --active: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    input, select, button {
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      padding: 10px;
+    }
+    input, select { width: 100%; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+    }
+    .mode-tabs button {
+      flex: 1;
+      background: #334155;
+      color: var(--muted);
+    }
+    .mode-tabs button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .avatar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 6px;
+    }
+    .avatar {
+      width: 128px;
+      height: 128px;
+      transform-origin: center bottom;
+      animation: breathe 3.4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(1.02) translateY(-2px); }
+    }
+    .blink {
+      transform-origin: center;
+      animation: blink 4.5s infinite;
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .talking .mouth-open {
+      animation: talk 0.22s ease-in-out infinite alternate;
+      transform-origin: center 78px;
+    }
+    @keyframes talk {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1.25); }
+    }
+    .listening .pulse-ring {
+      opacity: 1;
+      animation: pulse 1.2s ease-out infinite;
+      transform-origin: center;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    .thinking .head-group {
+      animation: tilt 1.1s ease-in-out infinite alternate;
+      transform-origin: 60px 95px;
+    }
+    @keyframes tilt {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(4deg); }
+    }
+    .pulse-ring { opacity: 0; }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status.error { color: #fca5a5; }
+    .status.ok { color: #6ee7b7; }
+    #btnSession {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      background: var(--active);
+      color: #052e16;
+    }
+    #btnSession.running {
+      background: var(--danger);
+      color: #fff;
+    }
+    .sliders {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sliders label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    #log {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      background: #0f172a;
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .msg .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .msg .tr { color: #e2e8f0; margin-top: 3px; font-weight: 500; }
+    .msg .corr { color: #fde68a; font-size: 12px; margin-top: 4px; }
+    .tiny-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
-  <input id="apiKey" type="password" placeholder="Pega aquí tu Gemini API key (se guarda en este móvil)" />
-  <div class="status" id="status">Listo</div>
 
-  <div class="row">
-    <button id="btnA">Hablo yo (ES → EN)</button>
-    <button id="btnB">Habla él/ella (EN → ES)</button>
+  <!-- Configuración API -->
+  <div class="panel">
+    <div class="row">
+      <input id="apiKey" type="password" placeholder="Pega tu Gemini API key (se guarda solo en este móvil)" />
+    </div>
+    <div class="row mode-tabs">
+      <button id="modeBridge" class="active">Modo Puente (2 idiomas)</button>
+      <button id="modeFriend">Modo Amigo (práctica)</button>
+    </div>
+    <div class="row">
+      <select id="langA"></select>
+      <select id="langB"></select>
+    </div>
+    <div class="row" id="levelRow" style="display:none;">
+      <select id="friendLevel">
+        <option value="relax">Amigo relax (casi no corrige)</option>
+        <option value="atento" selected>Amigo atento (corrección suave)</option>
+        <option value="practica">Modo práctica (corrige y sugiere)</option>
+      </select>
+    </div>
   </div>
 
-  <div id="log"></div>
+  <!-- Avatar + Estado + Botón único -->
+  <div class="panel">
+    <div class="avatar-box">
+      <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle class="pulse-ring" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="3" />
+        <g class="head-group">
+          <!-- Hombros -->
+          <path d="M26 112 C28 90, 92 90, 94 112" fill="#334155" />
+          <!-- Cabeza -->
+          <circle cx="60" cy="58" r="32" fill="#f1c27d" />
+          <!-- Pelo -->
+          <path d="M28 54 C28 24, 92 24, 92 54 C84 40, 36 40, 28 54 Z" fill="#1e293b" />
+          <!-- Ojos -->
+          <g class="blink">
+            <ellipse cx="48" cy="56" rx="4" ry="4.5" fill="#0f172a" />
+            <ellipse cx="72" cy="56" rx="4" ry="4.5" fill="#0f172a" />
+          </g>
+          <!-- Boca cerrada / sonrisa -->
+          <path id="mouthIdle" d="M49 75 Q60 82 71 75" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round" />
+          <!-- Boca hablando -->
+          <ellipse id="mouthTalk" class="mouth-open" cx="60" cy="77" rx="8" ry="6" fill="#7c2d12" style="display:none;" />
+        </g>
+      </svg>
+      <div id="status" class="status">Listo. Toca para iniciar.</div>
+    </div>
+
+    <div class="row">
+      <button id="btnSession">Iniciar sesión de voz</button>
+    </div>
+
+    <div class="sliders">
+      <label>Velocidad: <span id="rateVal">1.0</span>
+        <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
+      </label>
+      <label>Tono: <span id="pitchVal">1.0</span>
+        <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="panel">
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <span style="font-size: 13px; color: var(--muted);">Conversación</span>
+      <button id="btnClear" class="tiny-btn">Limpiar</button>
+    </div>
+    <div id="log"></div>
+  </div>
 
   <script>
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const apiKeyInput = document.getElementById('apiKey');
-    const statusEl = document.getElementById('status');
-    const logEl = document.getElementById('log');
+    const LANGS = [
+      { code: 'es-ES', short: 'es', name: 'Español' },
+      { code: 'it-IT', short: 'it', name: 'Italiano' },
+      { code: 'en-US', short: 'en', name: 'Inglés' },
+      { code: 'fr-FR', short: 'fr', name: 'Francés' },
+      { code: 'de-DE', short: 'de', name: 'Alemán' },
+      { code: 'zh-CN', short: 'zh', name: 'Chino' },
+      { code: 'ar-SA', short: 'ar', name: 'Árabe' },
+      { code: 'pt-BR', short: 'pt', name: 'Portugués' },
+      { code: 'ko-KR', short: 'ko', name: 'Coreano' },
+      { code: 'ja-JP', short: 'ja', name: 'Japonés' }
+    ];
 
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const apiKeyInput = document.getElementById('apiKey');
+    const langASelect = document.getElementById('langA');
+    const langBSelect = document.getElementById('langB');
+    const modeBridgeBtn = document.getElementById('modeBridge');
+    const modeFriendBtn = document.getElementById('modeFriend');
+    const levelRow = document.getElementById('levelRow');
+    const friendLevel = document.getElementById('friendLevel');
+    const avatar = document.getElementById('avatar');
+    const mouthIdle = document.getElementById('mouthIdle');
+    const mouthTalk = document.getElementById('mouthTalk');
+    const statusEl = document.getElementById('status');
+    const btnSession = document.getElementById('btnSession');
+    const logEl = document.getElementById('log');
+    const rateInput = document.getElementById('rate');
+    const pitchInput = document.getElementById('pitch');
+
+    let mode = 'bridge'; // 'bridge' | 'friend'
+    let sessionActive = false;
+    let state = 'idle'; // 'idle' | 'listening' | 'thinking' | 'talking'
+    let recognition = null;
+
+    // Llenar desplegables
+    LANGS.forEach(l => {
+      langASelect.add(new Option(l.name, l.code));
+      langBSelect.add(new Option(l.name, l.code));
+    });
+    langASelect.value = 'es-ES';
+    langBSelect.value = 'it-IT';
+
+    // Cargar API key guardada localmente
     apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
     apiKeyInput.addEventListener('change', () => {
       localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
     });
 
-    function addLog(line) {
-      logEl.textContent = line + '\n\n' + logEl.textContent;
+    rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
+    pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
+
+    // Cambio de modo
+    modeBridgeBtn.addEventListener('click', () => {
+      mode = 'bridge';
+      modeBridgeBtn.classList.add('active');
+      modeFriendBtn.classList.remove('active');
+      levelRow.style.display = 'none';
+    });
+    modeFriendBtn.addEventListener('click', () => {
+      mode = 'friend';
+      modeFriendBtn.classList.add('active');
+      modeBridgeBtn.classList.remove('active');
+      levelRow.style.display = 'flex';
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => { logEl.innerHTML = ''; });
+
+    function setVisualState(newState, message, kind = '') {
+      state = newState;
+      avatar.classList.remove('listening', 'thinking', 'talking');
+      if (newState === 'listening') avatar.classList.add('listening');
+      if (newState === 'thinking') avatar.classList.add('thinking');
+      if (newState === 'talking') {
+        avatar.classList.add('talking');
+        mouthIdle.style.display = 'none';
+        mouthTalk.style.display = 'block';
+      } else {
+        mouthIdle.style.display = 'block';
+        mouthTalk.style.display = 'none';
+      }
+      statusEl.className = 'status ' + kind;
+      statusEl.textContent = message;
     }
 
-    function speak(text, lang) {
+    function addMessage({ meta, original, output, correction }) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.innerHTML = `
+        <div class="meta">${escapeHtml(meta)}</div>
+        <div>${escapeHtml(original)}</div>
+        <div class="tr">${escapeHtml(output)}</div>
+        ${correction ? `<div class="corr">💡 ${escapeHtml(correction)}</div>` : ''}
+      `;
+      logEl.prepend(div);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function findLang(code) {
+      return LANGS.find(l => l.code === code) || LANGS[0];
+    }
+
+    function stopSession(msg = 'Sesión pausada.', kind = '') {
+      sessionActive = false;
+      btnSession.classList.remove('running');
+      btnSession.textContent = 'Iniciar sesión de voz';
+      if (recognition) {
+        try { recognition.abort(); } catch {}
+        recognition = null;
+      }
+      window.speechSynthesis.cancel();
+      setVisualState('idle', msg, kind);
+    }
+
+    // Reproducir voz (fallback a texto si no hay voz instalada)
+    function speakText(text, langCode, onDone) {
+      const voices = window.speechSynthesis.getVoices();
+      const short = langCode.split('-')[0].toLowerCase();
+      const match = voices.find(v => v.lang.toLowerCase().startsWith(short));
+
+      if (!match) {
+        setVisualState('idle', 'Sin voz instalada para este idioma (solo texto).');
+        setTimeout(onDone, 900);
+        return;
+      }
+
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
+      utter.voice = match;
+      utter.lang = match.lang;
+      utter.rate = parseFloat(rateInput.value);
+      utter.pitch = parseFloat(pitchInput.value);
+
+      utter.onstart = () => setVisualState('talking', 'Hablando... (micrófono bloqueado)');
+      utter.onend = () => onDone();
+      utter.onerror = () => onDone();
       window.speechSynthesis.speak(utter);
     }
 
-    async function translateText(text, fromLang, toLang) {
+    async function askGemini(heardText) {
       const key = apiKeyInput.value.trim();
-      if (!key) throw new Error('Falta la Gemini API key');
+      if (!key) throw new Error('API_KEY_MISSING');
+      if (!navigator.onLine) throw new Error('OFFLINE');
+
+      const langA = findLang(langASelect.value);
+      const langB = findLang(langBSelect.value);
+
+      let instruction = '';
+      if (mode === 'bridge') {
+        instruction = `Eres un intérprete en vivo entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
+Detecta en cuál de los dos idiomas habló el usuario y traduce la frase al otro idioma de forma natural y breve.
+Responde ÚNICAMENTE en JSON válido con este formato:
+{"direction":"${langA.name} → ${langB.name}","targetLang":"${langB.code}","output":"traducción natural"}`;
+      } else {
+        const level = friendLevel.value;
+        instruction = `Eres un amigo nativo que habla ${langB.name} (${langB.code}) y ayuda a practicar a alguien que habla ${langA.name}.
+Nivel de corrección: ${level}.
+Sigue la conversación de forma natural, cálida y breve (1 o 2 frases) en ${langB.name}.
+Si hubo un error claro, da una corrección muy corta en el campo "correction"; si no, déjalo vacío "".
+Responde ÚNICAMENTE en JSON válido con este formato:
+{"direction":"Amigo (${langB.name})","targetLang":"${langB.code}","output":"tu respuesta en ${langB.name}","correction":"corrección opcional breve"}`;
+      }
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
@@ -59,55 +416,118 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: `Eres un intérprete en vivo para ensayos musicales. Traduce de ${fromLang} a ${toLang} de forma natural y breve. Devuelve ÚNICAMENTE la traducción.` }]
-            },
-            contents: [{ parts: [{ text }] }]
+            systemInstruction: { parts: [{ text: instruction }] },
+            contents: [{ parts: [{ text: heardText }] }],
+            generationConfig: { responseMimeType: 'application/json' }
           })
         }
       );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || 'HTTP_ERROR');
+      }
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Error en Gemini API');
-      return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(raw);
     }
 
-    function listenAndTranslate(recLang, outLang, labelFrom, labelTo) {
-      if (!SpeechRecognition) {
-        statusEl.textContent = 'Este navegador no soporta SpeechRecognition.';
+    // Ciclo de escucha con bloqueo anti-bucle
+    function startListeningTurn() {
+      if (!sessionActive) return;
+      if (!navigator.onLine) {
+        stopSession('Falla de señal 🚧', 'error');
         return;
       }
-      window.speechSynthesis.cancel();
-      const rec = new SpeechRecognition();
-      rec.lang = recLang;
-      rec.interimResults = false;
+      if (!SpeechRecognition) {
+        stopSession('Este navegador no soporta reconocimiento de voz.', 'error');
+        return;
+      }
 
-      statusEl.textContent = `Escuchando (${labelFrom})...`;
-      rec.start();
+      const langA = findLang(langASelect.value);
+      recognition = new SpeechRecognition();
+      // En modo puente usa el idioma A como base de captura (el navegador igualmente suele captar palabras del otro idioma)
+      recognition.lang = langA.code;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
 
-      rec.onresult = async (e) => {
-        const heard = e.results[0][0].transcript;
-        statusEl.textContent = 'Traduciendo...';
+      setVisualState('listening', 'Escuchando...', 'ok');
+
+      recognition.onresult = async (event) => {
+        const heard = event.results[0][0].transcript.trim();
+        if (!heard) {
+          if (sessionActive) startListeningTurn();
+          return;
+        }
+
+        // Bloqueo explícito del micrófono mientras traduce
+        try { recognition.stop(); } catch {}
+        setVisualState('thinking', 'Traduciendo... (micrófono bloqueado)');
+
         try {
-          const translated = await translateText(heard, labelFrom, labelTo);
-          addLog(`${labelFrom}: ${heard}\n${labelTo}: ${translated}`);
-          statusEl.textContent = 'Listo';
-          speak(translated, outLang);
+          const result = await askGemini(heard);
+          addMessage({
+            meta: result.direction || 'Respuesta',
+            original: heard,
+            output: result.output || '',
+            correction: result.correction || ''
+          });
+
+          const targetCode = result.targetLang || langBSelect.value;
+          speakText(result.output || '', targetCode, () => {
+            if (sessionActive) startListeningTurn();
+          });
         } catch (err) {
-          statusEl.textContent = `Error: ${err.message}`;
+          if (err.message === 'API_KEY_MISSING') {
+            stopSession('Falta tu clave API de Gemini.', 'error');
+          } else if (err.message === 'OFFLINE' || !navigator.onLine) {
+            stopSession('Falla de señal 🚧', 'error');
+          } else {
+            stopSession('Error: ' + err.message, 'error');
+          }
         }
       };
 
-      rec.onerror = (e) => {
-        statusEl.textContent = `Error de mic: ${e.error}`;
+      recognition.onerror = (e) => {
+        if (!sessionActive) return;
+        if (e.error === 'no-speech') {
+          startListeningTurn();
+        } else if (e.error === 'network') {
+          stopSession('Falla de señal 🚧', 'error');
+        } else if (e.error === 'not-allowed') {
+          stopSession('Permiso de micrófono denegado.', 'error');
+        } else {
+          setVisualState('idle', `Error de mic: ${e.error}`, 'error');
+          setTimeout(() => { if (sessionActive) startListeningTurn(); }, 800);
+        }
       };
+
+      try {
+        recognition.start();
+      } catch {
+        setTimeout(() => { if (sessionActive) startListeningTurn(); }, 400);
+      }
     }
 
-    document.getElementById('btnA').addEventListener('click', () =>
-      listenAndTranslate('es-ES', 'en-US', 'ES', 'EN')
-    );
-    document.getElementById('btnB').addEventListener('click', () =>
-      listenAndTranslate('en-US', 'es-ES', 'EN', 'ES')
-    );
+    btnSession.addEventListener('click', () => {
+      if (sessionActive) {
+        stopSession('Sesión pausada.');
+      } else {
+        if (!apiKeyInput.value.trim()) {
+          setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
+          return;
+        }
+        sessionActive = true;
+        btnSession.classList.add('running');
+        btnSession.textContent = 'Pausar sesión';
+        startListeningTurn();
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      if (sessionActive) stopSession('Falla de señal 🚧', 'error');
+    });
   </script>
 </body>
 </html>
