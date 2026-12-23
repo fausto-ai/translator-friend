@@ -136,15 +136,22 @@
       color: #fff;
       transform: scale(0.98);
     }
-    #btnHold:disabled {
+    #btnHold:disabled, #btnSend:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+    #btnSend {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      white-space: nowrap;
     }
     .sliders {
       display: flex;
       gap: 10px;
       font-size: 12px;
       color: var(--muted);
+      margin-top: 8px;
     }
     .sliders label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
     #log {
@@ -202,7 +209,7 @@
     </div>
   </div>
 
-  <!-- Avatar + Estado + Push-to-talk -->
+  <!-- Avatar + Estado + Push-to-talk + Modo escritura -->
   <div class="panel">
     <div class="avatar-box">
       <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
@@ -219,11 +226,17 @@
           <ellipse id="mouthTalk" class="mouth-open" cx="60" cy="77" rx="8" ry="6" fill="#7c2d12" style="display:none;" />
         </g>
       </svg>
-      <div id="status" class="status">Listo. Mantén pulsado para hablar.</div>
+      <div id="status" class="status">Listo. Mantén pulsado o escribe abajo.</div>
     </div>
 
     <div class="row">
       <button id="btnHold">Mantén pulsado para hablar</button>
+    </div>
+
+    <!-- Nuevo: Modo escritura -->
+    <div class="row">
+      <input id="textInput" type="text" placeholder="O escribe aquí tu mensaje..." />
+      <button id="btnSend">Enviar</button>
     </div>
 
     <div class="sliders">
@@ -239,7 +252,7 @@
   <!-- Historial -->
   <div class="panel">
     <div class="row" style="justify-content: space-between; align-items: center;">
-      <span style="font-size: 13px; color: var(--muted);">Conversación</span>
+      <span style="font-size: 13px; color: var(--muted);">Conversación (con memoria de contexto)</span>
       <button id="btnClear" class="tiny-btn">Limpiar</button>
     </div>
     <div id="log"></div>
@@ -273,15 +286,20 @@
     const mouthTalk = document.getElementById('mouthTalk');
     const statusEl = document.getElementById('status');
     const btnHold = document.getElementById('btnHold');
+    const textInput = document.getElementById('textInput');
+    const btnSend = document.getElementById('btnSend');
     const logEl = document.getElementById('log');
     const rateInput = document.getElementById('rate');
     const pitchInput = document.getElementById('pitch');
 
     let mode = 'bridge';
     let isHolding = false;
-    let isBusy = false; // true mientras traduce o habla
+    let isBusy = false;
     let recognition = null;
     let transcriptBuffer = '';
+    // Memoria de los últimos turnos para mantener el hilo del contexto
+    let conversationHistory = [];
+    const MAX_HISTORY_TURNS = 6;
 
     LANGS.forEach(l => {
       langASelect.add(new Option(l.name, l.code));
@@ -311,9 +329,12 @@
       levelRow.style.display = 'flex';
     });
 
-    document.getElementById('btnClear').addEventListener('click', () => { logEl.innerHTML = ''; });
+    document.getElementById('btnClear').addEventListener('click', () => {
+      logEl.innerHTML = '';
+      conversationHistory = [];
+      setVisualState('idle', 'Conversación limpiada.');
+    });
 
-    // Pre-cargar voces del navegador
     window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
 
     function setVisualState(newState, message, kind = '') {
@@ -330,6 +351,13 @@
       }
       statusEl.className = 'status ' + kind;
       statusEl.textContent = message;
+    }
+
+    function setBusyUI(busy) {
+      isBusy = busy;
+      btnHold.disabled = busy;
+      btnSend.disabled = busy;
+      btnHold.textContent = busy ? 'Procesando...' : 'Mantén pulsado para hablar';
     }
 
     function escapeHtml(s) {
@@ -352,20 +380,15 @@
       return LANGS.find(l => l.code === code) || LANGS[0];
     }
 
-    // Selección de voz con prioridad exacta al código regional (para acento nativo)
     function pickNativeVoice(langCode) {
       const voices = window.speechSynthesis.getVoices();
       const target = langCode.toLowerCase();
       const short = target.split('-')[0];
-
-      // 1) Coincidencia exacta de país/acento (ej. it-it, en-us, es-es)
       let match = voices.find(v => v.lang.toLowerCase() === target);
-      // 2) Coincidencia por familia de idioma (ej. en-gb si no hay en-us)
       if (!match) match = voices.find(v => v.lang.toLowerCase().startsWith(short));
       return match || null;
     }
 
-    // Reproduce una lista de segmentos, cada uno con su idioma y acento nativo
     function speakSegments(segments, onDone) {
       const list = (segments || []).filter(s => s && s.text && s.text.trim());
       if (list.length === 0) { onDone(); return; }
@@ -382,7 +405,6 @@
         const voice = pickNativeVoice(seg.lang || langBSelect.value);
 
         if (!voice) {
-          // Fallback silencioso a texto para este segmento
           setVisualState('idle', `Sin voz instalada para ${seg.lang} (solo texto).`);
           setTimeout(next, 700);
           return;
@@ -411,7 +433,7 @@
       next();
     }
 
-    async function askGemini(heardText) {
+    async function askGemini(inputText, isTyped = false) {
       const key = apiKeyInput.value.trim();
       if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
@@ -419,10 +441,20 @@
       const langA = findLang(langASelect.value);
       const langB = findLang(langBSelect.value);
 
+      const historyBlock = conversationHistory.length
+        ? `\nCONTEXTO RECIENTE (últimos turnos):\n${conversationHistory.map(t => `- Usuario: "${t.user}" | Respuesta: "${t.assistant}"`).join('\n')}\n`
+        : '';
+
+      const sttRepairRule = isTyped
+        ? 'El mensaje fue escrito directamente por el usuario.'
+        : 'REGLA DE COMPRENSIÓN DE VOZ: El texto viene de reconocimiento de voz y puede contener palabras mal transcritas, incompletas o con errores fonéticos (ej. palabras que suenan parecido en otro idioma). Analiza TODA la frase y el CONTEXTO RECIENTE para deducir lo que realmente quiso decir el usuario antes de traducir o responder. Nunca traduzcas literalmente un sinsentido fonético si el contexto sugiere una frase natural.';
+
       let instruction = '';
       if (mode === 'bridge') {
         instruction = `Eres un intérprete en vivo entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
-Detecta en cuál de los dos idiomas habló el usuario y traduce la frase al otro idioma de forma natural y breve.
+${sttRepairRule}
+${historyBlock}
+Detecta en cuál de los dos idiomas habló/escribió el usuario y traduce la idea real al otro idioma de forma natural y breve.
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "direction": "Idioma detectado → Idioma destino",
@@ -435,10 +467,12 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         const level = friendLevel.value;
         instruction = `Eres un amigo bilingüe nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien que habla ${langA.name} (${langA.code}).
 Nivel de corrección: ${level}.
+${sttRepairRule}
+${historyBlock}
 REGLAS:
-1. Conversa de forma natural y breve (1 o 2 frases) en ${langB.name}.
+1. Sigue el hilo de la conversación de forma natural y breve (1 o 2 frases) en ${langB.name}.
 2. Si el usuario pregunta el significado de una palabra, duda o pide ayuda en ${langA.name} (ej. "¿qué significa fire?"), respóndele primero en ${langA.name} explicando el significado de forma corta, y luego retoma la conversación en ${langB.name}.
-3. Si el usuario comete un error claro al hablar ${langB.name}, incluye una corrección corta hablada (puedes decirla en ${langA.name} o ${langB.name}) en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
+3. Si el usuario comete un error claro al hablar ${langB.name}, incluye una corrección corta hablada (en ${langA.name} o ${langB.name}) en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "direction": "Amigo (${langA.name} ↔ ${langB.name})",
@@ -457,7 +491,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: instruction }] },
-            contents: [{ parts: [{ text: heardText }] }],
+            contents: [{ parts: [{ text: inputText }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         }
@@ -473,45 +507,44 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       return JSON.parse(raw);
     }
 
-    async function processHeard(text) {
+    async function processHeard(text, isTyped = false) {
       const clean = (text || '').trim();
       if (!clean) {
-        isBusy = false;
-        btnHold.disabled = false;
-        btnHold.textContent = 'Mantén pulsado para hablar';
-        setVisualState('idle', 'No se escuchó nada. Mantén pulsado de nuevo.');
+        setBusyUI(false);
+        setVisualState('idle', isTyped ? 'Escribe un mensaje.' : 'No se escuchó nada. Mantén pulsado de nuevo.');
         return;
       }
 
-      isBusy = true;
-      btnHold.disabled = true;
-      btnHold.textContent = 'Procesando...';
-      setVisualState('thinking', 'Traduciendo...');
+      setBusyUI(true);
+      setVisualState('thinking', 'Traduciendo con contexto...');
 
       try {
-        const result = await askGemini(clean);
+        const result = await askGemini(clean, isTyped);
         const segments = Array.isArray(result.segments) && result.segments.length
           ? result.segments
           : [{ lang: langBSelect.value, text: result.output || '' }];
 
         const combinedText = segments.map(s => s.text).join(' ');
+
+        // Guardar en el historial de contexto
+        conversationHistory.push({ user: clean, assistant: combinedText });
+        if (conversationHistory.length > MAX_HISTORY_TURNS) {
+          conversationHistory.shift();
+        }
+
         addMessage({
-          meta: result.direction || 'Respuesta',
+          meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤'),
           original: clean,
           output: combinedText,
           correction: result.correction || ''
         });
 
         speakSegments(segments, () => {
-          isBusy = false;
-          btnHold.disabled = false;
-          btnHold.textContent = 'Mantén pulsado para hablar';
-          setVisualState('idle', 'Listo. Mantén pulsado para hablar.');
+          setBusyUI(false);
+          setVisualState('idle', 'Listo. Mantén pulsado o escribe abajo.');
         });
       } catch (err) {
-        isBusy = false;
-        btnHold.disabled = false;
-        btnHold.textContent = 'Mantén pulsado para hablar';
+        setBusyUI(false);
         if (err.message === 'API_KEY_MISSING') {
           setVisualState('idle', 'Falta tu clave API de Gemini.', 'error');
         } else if (err.message === 'OFFLINE' || !navigator.onLine) {
@@ -521,6 +554,27 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         }
       }
     }
+
+    // Envío desde modo escritura
+    function sendTypedMessage() {
+      if (isBusy || isHolding) return;
+      const val = textInput.value.trim();
+      if (!val) return;
+      if (!apiKeyInput.value.trim()) {
+        setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
+        return;
+      }
+      textInput.value = '';
+      processHeard(val, true);
+    }
+
+    btnSend.addEventListener('click', sendTypedMessage);
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendTypedMessage();
+      }
+    });
 
     function startHold(e) {
       e.preventDefault();
@@ -567,11 +621,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       };
 
       recognition.onend = () => {
-        // Solo procesa cuando el usuario soltó el botón
         if (!isHolding) {
           const textToProcess = transcriptBuffer;
           recognition = null;
-          processHeard(textToProcess);
+          processHeard(textToProcess, false);
         }
       };
 
@@ -594,10 +647,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         try { recognition.stop(); } catch {
           const textToProcess = transcriptBuffer;
           recognition = null;
-          processHeard(textToProcess);
+          processHeard(textToProcess, false);
         }
       } else {
-        processHeard(transcriptBuffer);
+        processHeard(transcriptBuffer, false);
       }
     }
 
