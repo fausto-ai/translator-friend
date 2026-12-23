@@ -264,7 +264,7 @@
   <!-- Historial -->
   <div class="panel">
     <div class="row" style="justify-content: space-between; align-items: center;">
-      <span style="font-size: 13px; color: var(--muted);">Conversación (con memoria de contexto)</span>
+      <span style="font-size: 13px; color: var(--muted);">Conversación (audio bilingüe real + contexto)</span>
       <button id="btnClear" class="tiny-btn">Limpiar</button>
     </div>
     <div id="log"></div>
@@ -283,8 +283,6 @@
       { code: 'ko-KR', short: 'ko', name: 'Coreano' },
       { code: 'ja-JP', short: 'ja', name: 'Japonés' }
     ];
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     const apiKeyInput = document.getElementById('apiKey');
     const langASelect = document.getElementById('langA');
@@ -309,8 +307,10 @@
     let isHolding = false;
     let isBusy = false;
     let isMuted = localStorage.getItem('tf_muted') === '1';
-    let recognition = null;
-    let transcriptBuffer = '';
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let holdStartTime = 0;
     let conversationHistory = [];
     const MAX_HISTORY_TURNS = 6;
 
@@ -472,7 +472,27 @@
       next();
     }
 
-    async function askGemini(inputText, isTyped = false) {
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = reader.result || '';
+          const base64 = res.split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function stopMediaStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    async function askGemini({ text = null, audioBase64 = null, mimeType = 'audio/webm' }) {
       const key = apiKeyInput.value.trim();
       if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
@@ -484,18 +504,19 @@
         ? `\nCONTEXTO RECIENTE (últimos turnos):\n${conversationHistory.map(t => `- Usuario: "${t.user}" | Respuesta: "${t.assistant}"`).join('\n')}\n`
         : '';
 
-      const sttRepairRule = isTyped
-        ? 'El mensaje fue escrito directamente por el usuario.'
-        : 'REGLA DE COMPRENSIÓN DE VOZ: El texto viene de reconocimiento de voz y puede contener palabras mal transcritas, incompletas o con errores fonéticos (ej. palabras que suenan parecido en otro idioma). Analiza TODA la frase y el CONTEXTO RECIENTE para deducir lo que realmente quiso decir el usuario antes de traducir o responder. Nunca traduzcas literalmente un sinsentido fonético si el contexto sugiere una frase natural.';
+      const inputRule = audioBase64
+        ? `REGLA DE AUDIO BILINGÜE: Escucha el audio adjunto con atención. El usuario puede hablar en ${langA.name}, en ${langB.name}, o mezclar ambos idiomas en la misma frase. Transcribe lo que realmente quiso decir (usando el contexto si alguna palabra suena poco clara) en el campo "heard". Si solo hay silencio o ruido sin palabras, devuelve "heard": "" y "segments": [].`
+        : `El usuario escribió el mensaje de texto directamente.`;
 
       let instruction = '';
       if (mode === 'bridge') {
-        instruction = `Eres un intérprete en vivo entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
-${sttRepairRule}
+        instruction = `Eres un intérprete en vivo bidireccional entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
+${inputRule}
 ${historyBlock}
-Detecta en cuál de los dos idiomas habló/escribió el usuario y traduce la idea real al otro idioma de forma natural y breve.
+REGLA CLAVE DE TURNOS: No asumas turnos fijos. Detecta SIEMPRE en qué idioma habló o escribió el usuario EN ESTE MENSAJE (aunque haya hablado dos o más veces seguidas en el mismo idioma) y tradúcelo al otro idioma de forma natural y breve.
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
+  "heard": "transcripción fiel del mensaje del usuario",
   "direction": "Idioma detectado → Idioma destino",
   "segments": [
     {"lang": "codigo_bcp47_del_idioma_destino", "text": "traducción natural"}
@@ -504,16 +525,18 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 }`;
       } else {
         const level = friendLevel.value;
-        instruction = `Eres un amigo bilingüe nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien que habla ${langA.name} (${langA.code}).
+        instruction = `Eres un amigo bilingüe nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langA.name} (${langA.code}).
 Nivel de corrección: ${level}.
-${sttRepairRule}
+${inputRule}
 ${historyBlock}
 REGLAS:
-1. Sigue el hilo de la conversación de forma natural y breve (1 o 2 frases) en ${langB.name}.
-2. Si el usuario pregunta el significado de una palabra, duda o pide ayuda en ${langA.name} (ej. "¿qué significa fire?"), respóndele primero en ${langA.name} explicando el significado de forma corta, y luego retoma la conversación en ${langB.name}.
-3. Si el usuario comete un error claro al hablar ${langB.name}, incluye una corrección corta hablada (en ${langA.name} o ${langB.name}) en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
+1. El usuario puede mezclar ${langA.name} y ${langB.name} en la misma frase; comprende ambos idiomas sin confundirte.
+2. Conversa de forma natural y breve (1 o 2 frases) en ${langB.name}.
+3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langA.name}, respóndele primero en ${langA.name} (breve y claro), y luego continúa la charla en ${langB.name}.
+4. Si el usuario comete un error claro al intentar hablar ${langB.name}, incluye una corrección corta hablada en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
+  "heard": "transcripción fiel del mensaje del usuario",
   "direction": "Amigo (${langA.name} ↔ ${langB.name})",
   "segments": [
     {"lang": "${langA.code} o ${langB.code}", "text": "frase en ese idioma exacto"},
@@ -523,6 +546,19 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 }`;
       }
 
+      const parts = [];
+      if (audioBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: mimeType,
+            data: audioBase64
+          }
+        });
+        parts.push({ text: 'Escucha este audio y responde en el JSON indicado.' });
+      } else {
+        parts.push({ text });
+      }
+
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
         {
@@ -530,7 +566,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: instruction }] },
-            contents: [{ parts: [{ text: inputText }] }],
+            contents: [{ parts }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         }
@@ -546,33 +582,31 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       return JSON.parse(raw);
     }
 
-    async function processHeard(text, isTyped = false) {
-      const clean = (text || '').trim();
-      if (!clean) {
-        setBusyUI(false);
-        setVisualState('idle', isTyped ? 'Escribe un mensaje.' : 'No se escuchó nada. Mantén pulsado de nuevo.');
-        return;
-      }
-
+    async function processInteraction({ text = null, audioBase64 = null, mimeType = 'audio/webm', isTyped = false }) {
       setBusyUI(true);
-      setVisualState('thinking', 'Traduciendo con contexto...');
+      setVisualState('thinking', isTyped ? 'Traduciendo con contexto...' : 'Escuchando audio con Gemini...');
 
       try {
-        const result = await askGemini(clean, isTyped);
-        const segments = Array.isArray(result.segments) && result.segments.length
-          ? result.segments
-          : [{ lang: langBSelect.value, text: result.output || '' }];
+        const result = await askGemini({ text, audioBase64, mimeType });
+        const heardText = (isTyped ? text : (result.heard || '')).trim();
+        const segments = Array.isArray(result.segments) ? result.segments : [];
+
+        if (!heardText && segments.length === 0) {
+          setBusyUI(false);
+          setVisualState('idle', 'No se escuchó voz clara. Mantén pulsado de nuevo.');
+          return;
+        }
 
         const combinedText = segments.map(s => s.text).join(' ');
 
-        conversationHistory.push({ user: clean, assistant: combinedText });
+        conversationHistory.push({ user: heardText, assistant: combinedText });
         if (conversationHistory.length > MAX_HISTORY_TURNS) {
           conversationHistory.shift();
         }
 
         addMessage({
           meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
-          original: clean,
+          original: heardText || '(audio)',
           output: combinedText,
           correction: result.correction || ''
         });
@@ -602,7 +636,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         return;
       }
       textInput.value = '';
-      processHeard(val, true);
+      processInteraction({ text: val, isTyped: true });
     }
 
     btnSend.addEventListener('click', sendTypedMessage);
@@ -613,7 +647,15 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
     });
 
-    function startHold(e) {
+    function getSupportedMimeType() {
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) return c;
+      }
+      return '';
+    }
+
+    async function startHold(e) {
       e.preventDefault();
       if (isBusy || isHolding) return;
       if (!apiKeyInput.value.trim()) {
@@ -624,54 +666,56 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         setVisualState('idle', 'Falla de señal 🚧', 'error');
         return;
       }
-      if (!SpeechRecognition) {
-        setVisualState('idle', 'Este navegador no soporta reconocimiento de voz.', 'error');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        setVisualState('idle', 'Este navegador no soporta grabación de audio.', 'error');
         return;
       }
 
       isHolding = true;
-      transcriptBuffer = '';
+      audioChunks = [];
+      holdStartTime = Date.now();
       btnHold.classList.add('holding');
-      btnHold.textContent = 'Escuchando... suelta para traducir';
+      btnHold.textContent = 'Grabando... suelta para enviar';
       setVisualState('listening', 'Escuchando...', 'ok');
 
-      recognition = new SpeechRecognition();
-      recognition.lang = langASelect.value;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onresult = (event) => {
-        let full = '';
-        for (let i = 0; i < event.results.length; i++) {
-          full += event.results[i][0].transcript + ' ';
-        }
-        transcriptBuffer = full.trim();
-      };
-
-      recognition.onerror = (err) => {
-        if (err.error === 'network') {
-          setVisualState('idle', 'Falla de señal 🚧', 'error');
-        } else if (err.error === 'not-allowed') {
-          setVisualState('idle', 'Permiso de micrófono denegado.', 'error');
-        }
-      };
-
-      recognition.onend = () => {
-        if (!isHolding) {
-          const textToProcess = transcriptBuffer;
-          recognition = null;
-          processHeard(textToProcess, false);
-        }
-      };
-
       try {
-        recognition.start();
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!isHolding) {
+          stopMediaStream();
+          return;
+        }
+        const mimeType = getSupportedMimeType();
+        mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const finalMime = (mediaRecorder && mediaRecorder.mimeType) || mimeType || 'audio/webm';
+          stopMediaStream();
+          const durationMs = Date.now() - holdStartTime;
+          if (audioChunks.length === 0 || durationMs < 250) {
+            setVisualState('idle', 'Mantén pulsado un poco más al hablar.');
+            return;
+          }
+          const blob = new Blob(audioChunks, { type: finalMime });
+          const cleanMime = finalMime.split(';')[0]; // ej. audio/webm o audio/mp4
+          try {
+            const base64 = await blobToBase64(blob);
+            processInteraction({ audioBase64: base64, mimeType: cleanMime, isTyped: false });
+          } catch {
+            setVisualState('idle', 'No se pudo procesar el audio.', 'error');
+          }
+        };
+
+        mediaRecorder.start();
       } catch {
         isHolding = false;
+        stopMediaStream();
         btnHold.classList.remove('holding');
         btnHold.textContent = 'Mantén pulsado para hablar';
-        setVisualState('idle', 'No se pudo iniciar el micrófono.', 'error');
+        setVisualState('idle', 'Permiso de micrófono denegado.', 'error');
       }
     }
 
@@ -680,14 +724,11 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (!isHolding) return;
       isHolding = false;
       btnHold.classList.remove('holding');
-      if (recognition) {
-        try { recognition.stop(); } catch {
-          const textToProcess = transcriptBuffer;
-          recognition = null;
-          processHeard(textToProcess, false);
-        }
+      btnHold.textContent = 'Mantén pulsado para hablar';
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try { mediaRecorder.stop(); } catch { stopMediaStream(); }
       } else {
-        processHeard(transcriptBuffer, false);
+        stopMediaStream();
       }
     }
 
