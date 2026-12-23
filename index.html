@@ -2,39 +2,61 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fausto AI — Traductor Inteligente</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fausto AI — Friend Translator</title>
   <style>
     :root {
       --bg: #04091a;
-      --bg-glow-1: rgba(0, 212, 255, 0.16);
-      --bg-glow-2: rgba(139, 92, 246, 0.18);
-      --card: rgba(10, 20, 48, 0.78);
-      --border: rgba(56, 189, 248, 0.35);
+      --bg-glow-1: rgba(0, 212, 255, 0.17);
+      --bg-glow-2: rgba(139, 92, 246, 0.2);
+      --bg-glow-pink: rgba(232, 121, 249, 0.14);
+      --card: rgba(9, 19, 46, 0.8);
+      --card-strong: rgba(8, 16, 40, 0.94);
+      --border: rgba(56, 189, 248, 0.34);
+      --border-violet: rgba(168, 85, 247, 0.38);
       --text: #f8fafc;
       --muted: #93c5fd;
-      --cyan: #06b6d4;
+      --soft: #cbd5e1;
+      --cyan: #22d3ee;
+      --blue: #06b6d4;
       --violet: #8b5cf6;
-      --pink: #a855f7;
+      --pink: #e879f9;
       --danger: #ef4444;
       --warn: #f59e0b;
+      --ok: #5eead4;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
 
     body {
-      margin: 0;
-      padding: 14px 12px 28px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 12px 12px calc(88px + env(safe-area-inset-bottom));
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
       max-width: 520px;
       margin-inline: auto;
       background:
-        radial-gradient(circle at 18% 8%, var(--bg-glow-1), transparent 42%),
-        radial-gradient(circle at 85% 22%, var(--bg-glow-2), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 50%),
+        radial-gradient(circle at 16% 6%, var(--bg-glow-1), transparent 40%),
+        radial-gradient(circle at 86% 18%, var(--bg-glow-2), transparent 44%),
+        radial-gradient(circle at 50% 62%, var(--bg-glow-pink), transparent 48%),
+        radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
         var(--bg);
+      background-attachment: fixed;
+    }
+
+    body.persona-lara {
+      --active-accent: #e879f9;
+      --ring-grad: rgba(232, 121, 249, 0.65);
+    }
+    body.persona-giorgio {
+      --active-accent: #22d3ee;
+      --ring-grad: rgba(34, 211, 238, 0.65);
     }
 
     /* Header */
@@ -43,32 +65,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 4px 2px 14px;
+      padding: 4px 2px 13px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
-    .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(6,182,212,0.28), rgba(139,92,246,0.35));
-      border: 1px solid rgba(56,189,248,0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.45));
     }
     .brand-title {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       line-height: 1.05;
+      color: #fff;
     }
     .brand-title span {
       background: linear-gradient(90deg, #22d3ee, #a855f7);
@@ -77,36 +92,54 @@
       color: transparent;
     }
     .brand-sub {
-      font-size: 11.5px;
-      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 600;
+      color: #67e8f9;
       margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+    .brand-tag {
+      font-size: 10.5px;
+      color: #93c5fd;
+      opacity: 0.85;
+      margin-top: 1px;
+      font-style: italic;
     }
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(12, 24, 56, 0.82);
       color: #e0f2fe;
       font-size: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+      flex-shrink: 0;
     }
+    .icon-btn:active { transform: scale(0.94); }
 
-    /* Paneles estilo cristal + neón */
+    /* Paneles cristal neón */
     .panel {
       background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
       padding: 13px;
       margin-bottom: 13px;
       border: 1px solid var(--border);
-      box-shadow: 0 0 22px rgba(14, 165, 233, 0.12), inset 0 0 18px rgba(139, 92, 246, 0.06);
+      box-shadow:
+        0 0 24px rgba(14, 165, 233, 0.12),
+        inset 0 0 20px rgba(139, 92, 246, 0.06);
     }
+    .panel.settings-inline {
+      display: none;
+      border-color: var(--border-violet);
+    }
+    .panel.settings-inline.open { display: block; }
 
     .row {
       display: flex;
@@ -116,74 +149,175 @@
     }
     .row:last-child { margin-bottom: 0; }
 
-    input, select, button {
+    input, textarea, button {
+      font-family: inherit;
       font-size: 14px;
-      border-radius: 13px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(5, 11, 28, 0.85);
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: rgba(5, 11, 28, 0.88);
       color: var(--text);
       padding: 10px 12px;
       outline: none;
     }
-    input:focus, select:focus {
-      border-color: #22d3ee;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+    input:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
     }
-    input, select { width: 100%; }
+    input, textarea { width: 100%; }
     button {
       cursor: pointer;
       font-weight: 700;
       border: none;
     }
 
-    /* Desplegable API Key */
-    #apiPanel {
-      display: none;
-      margin-bottom: 10px;
-    }
-    #apiPanel.open {
-      display: block;
-    }
-
     /* Tabs de modo */
     .mode-tabs button {
       flex: 1;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 26, 56, 0.72);
       color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       padding: 11px 8px;
       font-size: 13px;
       line-height: 1.25;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       transition: all 0.2s ease;
     }
+    .mode-tabs button small {
+      display: block;
+      font-weight: 500;
+      font-size: 10.5px;
+      opacity: 0.9;
+    }
+    .mode-tabs button .tab-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
     .mode-tabs button.active {
-      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      background: linear-gradient(135deg, #06b6d4, #6366f1 55%, #a855f7);
       color: #fff;
-      border-color: rgba(103, 232, 249, 0.8);
-      box-shadow: 0 0 18px rgba(6, 182, 212, 0.45);
+      border-color: rgba(165, 243, 252, 0.85);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.45), 0 0 14px rgba(168, 85, 247, 0.3);
     }
 
-    /* Botón intercambiar idiomas */
+    /* Botones selectores personalizados (reemplazan el <select> nativo) */
+    .picker-btn {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(6, 14, 34, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      min-width: 0;
+    }
+    .picker-btn:active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+    }
+    .picker-btn.violet {
+      border-color: rgba(168, 85, 247, 0.5);
+    }
+    .picker-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .picker-flag {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .picker-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .picker-chev {
+      color: #67e8f9;
+      font-size: 12px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
     #btnSwap {
       flex: 0 0 38px;
       height: 38px;
       padding: 0;
       border-radius: 50%;
-      background: rgba(6, 182, 212, 0.16);
+      background: rgba(6, 182, 212, 0.14);
       border: 1px solid rgba(34, 211, 238, 0.55);
       color: #67e8f9;
       font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
+    }
+    #btnSwap:active { transform: rotate(180deg); transition: transform 0.2s ease; }
+
+    /* Selector de voz / persona: Lara y Giorgio */
+    .persona-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .persona-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .persona-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .persona-pill.active[data-persona="lara"] {
+      background: linear-gradient(135deg, rgba(232, 121, 249, 0.34), rgba(139, 92, 246, 0.48));
+      border-color: rgba(240, 171, 252, 0.9);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(232, 121, 249, 0.45);
+    }
+    .persona-pill.active[data-persona="giorgio"] {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.36), rgba(59, 130, 246, 0.48));
+      border-color: rgba(103, 232, 249, 0.9);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
     }
 
-    /* Zona del avatar robótico + ondas */
+    /* Zona avatar + ondas */
     .avatar-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 6px 0 10px;
+      padding: 2px 0 10px;
     }
     .avatar-row {
       display: flex;
@@ -196,7 +330,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      height: 54px;
+      height: 58px;
     }
     .wave span {
       display: block;
@@ -204,17 +338,17 @@
       height: 14px;
       border-radius: 99px;
       background: linear-gradient(180deg, #22d3ee, #a855f7);
-      opacity: 0.45;
-      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0.48;
+      transition: opacity 0.2s ease;
     }
-    .wave span:nth-child(2) { height: 26px; }
-    .wave span:nth-child(3) { height: 38px; }
-    .wave span:nth-child(4) { height: 22px; }
-    .wave span:nth-child(5) { height: 12px; }
+    .wave span:nth-child(2) { height: 28px; }
+    .wave span:nth-child(3) { height: 42px; }
+    .wave span:nth-child(4) { height: 26px; }
+    .wave span:nth-child(5) { height: 14px; }
 
     .active-wave .wave span {
       opacity: 1;
-      animation: waveBounce 0.7s ease-in-out infinite alternate;
+      animation: waveBounce 0.65s ease-in-out infinite alternate;
     }
     .active-wave .wave span:nth-child(2) { animation-delay: 0.12s; }
     .active-wave .wave span:nth-child(3) { animation-delay: 0.24s; }
@@ -222,91 +356,127 @@
     .active-wave .wave span:nth-child(5) { animation-delay: 0.48s; }
 
     @keyframes waveBounce {
-      from { transform: scaleY(0.45); }
-      to { transform: scaleY(1.25); }
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.28); }
     }
 
     .avatar-ring {
-      width: 126px;
-      height: 126px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1, #e879f9);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.35), 0 0 24px rgba(168, 85, 247, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(6,182,212,0.22) 0%, rgba(4,9,26,0.9) 70%);
-      border: 2px solid rgba(34, 211, 238, 0.55);
-      box-shadow: 0 0 28px rgba(6, 182, 212, 0.35), inset 0 0 18px rgba(139, 92, 246, 0.25);
       position: relative;
-      transition: all 0.2s ease;
+      flex-shrink: 0;
+      transition: box-shadow 0.22s ease, transform 0.22s ease;
+    }
+    body.persona-lara .avatar-ring {
+      background: linear-gradient(135deg, #f0abfc, #8b5cf6, #22d3ee);
+      box-shadow: 0 0 28px rgba(232, 121, 249, 0.4), 0 0 20px rgba(34, 211, 238, 0.26);
+    }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #172a5e 0%, #060d24 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
     .listening .avatar-ring {
-      border-color: #22d3ee;
-      box-shadow: 0 0 36px rgba(34, 211, 238, 0.75), 0 0 14px rgba(168, 85, 247, 0.6);
+      box-shadow: 0 0 38px rgba(34, 211, 238, 0.85), 0 0 18px rgba(168, 85, 247, 0.65);
+      transform: scale(1.03);
     }
     .talking .avatar-ring {
-      border-color: #a855f7;
-      box-shadow: 0 0 36px rgba(168, 85, 247, 0.75), 0 0 14px rgba(34, 211, 238, 0.5);
+      box-shadow: 0 0 40px rgba(232, 121, 249, 0.85), 0 0 20px rgba(34, 211, 238, 0.65);
+      animation: ringPulse 0.85s ease-in-out infinite alternate;
     }
     .thinking .avatar-ring {
-      border-color: #f59e0b;
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 34px rgba(245, 158, 11, 0.7);
+    }
+    @keyframes ringPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.045); }
     }
 
-    .avatar {
-      width: 112px;
-      height: 112px;
-      animation: float 3.2s ease-in-out infinite;
+    .avatar-svg {
+      width: 100%;
+      height: 100%;
+      display: none;
+      animation: floatBot 3.4s ease-in-out infinite;
     }
-    @keyframes float {
+    .avatar-svg.active { display: block; }
+    .avatar-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .avatar-photo.active { display: block; }
+
+    @keyframes floatBot {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-2.5px); }
     }
     .blink {
       transform-origin: center 54px;
-      animation: blink 4.2s infinite;
+      animation: blink 4.4s infinite;
     }
     @keyframes blink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.12); }
+      0%, 91%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
     }
+    .mouth-talk { display: none; }
+    .talking .mouth-idle { display: none; }
     .talking .mouth-talk {
-      animation: talk 0.2s ease-in-out infinite alternate;
-      transform-origin: 60px 67px;
+      display: block;
+      animation: talkMove 0.19s ease-in-out infinite alternate;
+      transform-origin: 60px 71px;
     }
-    @keyframes talk {
-      from { transform: scaleY(0.4); }
-      to { transform: scaleY(1.3); }
+    @keyframes talkMove {
+      from { transform: scaleY(0.45); }
+      to { transform: scaleY(1.22); }
     }
 
     .status {
       font-size: 13.5px;
       font-weight: 600;
       color: #67e8f9;
-      margin-top: 8px;
+      margin-top: 9px;
       text-align: center;
-      min-height: 18px;
+      min-height: 19px;
     }
     .status.error { color: #fca5a5; }
-    .status.ok { color: #5eead4; }
+    .status.ok { color: var(--ok); }
 
-    /* Botón principal Push-to-talk neón */
+    /* Botón principal Push-to-talk */
     #btnHold {
       width: 100%;
-      padding: 16px 14px;
-      font-size: 16px;
+      padding: 15px 14px;
+      font-size: 15.5px;
       border-radius: 999px;
       background: linear-gradient(90deg, #06b6d4 0%, #6366f1 50%, #a855f7 100%);
       color: #fff;
-      box-shadow: 0 0 22px rgba(6, 182, 212, 0.45), 0 0 18px rgba(168, 85, 247, 0.35);
-      border: 1px solid rgba(165, 243, 252, 0.65);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.45), 0 0 18px rgba(168, 85, 247, 0.35);
+      border: 1px solid rgba(165, 243, 252, 0.72);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.08s ease, filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease;
     }
     #btnHold.holding {
       background: linear-gradient(90deg, #ef4444, #f97316);
-      box-shadow: 0 0 26px rgba(239, 68, 68, 0.7);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
       transform: scale(0.98);
     }
     #btnHold:disabled, #btnSend:disabled {
@@ -314,12 +484,12 @@
       cursor: not-allowed;
     }
 
-    /* Barra de acciones de escritura (Silencio + Enviar ARRIBA, texto COMPLETO abajo) */
+    /* Caja de escritura: Silenciador y Enviar ARRIBA, texto COMPLETO en horizontal */
     .compose-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
     .compose-actions {
       display: flex;
@@ -327,11 +497,12 @@
       gap: 8px;
     }
     #btnMute {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(12, 24, 54, 0.92);
       color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.48);
       padding: 8px 14px;
       font-size: 13px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -346,16 +517,22 @@
       color: #fff;
       padding: 8px 18px;
       font-size: 13px;
-      border: 1px solid rgba(165, 243, 252, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(165, 243, 252, 0.55);
       box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
     }
     #textInput {
       width: 100%;
       padding: 12px 14px;
       font-size: 14.5px;
+      line-height: 1.38;
       border-radius: 14px;
-      background: rgba(5, 11, 28, 0.92);
+      background: rgba(4, 10, 26, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.4);
+      resize: none;
+      min-height: 46px;
+      max-height: 110px;
+      overflow-y: auto;
     }
 
     /* Sliders */
@@ -382,12 +559,14 @@
       accent-color: #a855f7;
     }
 
-    /* Historial */
+    /* Historial y Favoritos */
     .log-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
     }
     .log-title {
       font-size: 13.5px;
@@ -395,38 +574,63 @@
       color: #e0f2fe;
     }
     .tiny-btn {
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(12, 24, 54, 0.85);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 11.5px;
       border-radius: 999px;
     }
-    #log {
-      max-height: 290px;
+    .tiny-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .log-list {
+      max-height: 310px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+    }
+    .log-list.expanded {
+      max-height: none;
+    }
+    .empty-msg {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(147, 197, 253, 0.72);
+      padding: 16px 8px;
     }
     .msg {
-      background: rgba(4, 10, 26, 0.88);
+      background: rgba(4, 10, 26, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.25);
       border-left: 3px solid #22d3ee;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 14px;
       line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
     }
+    .msg.lara-msg { border-left-color: #e879f9; }
+    .msg-body { flex: 1; min-width: 0; }
     .msg .meta {
       font-size: 11px;
       color: #7dd3fc;
       margin-bottom: 3px;
     }
+    .msg .orig {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
     .msg .tr {
       color: #f8fafc;
       margin-top: 3px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 14.5px;
     }
     .msg .corr {
       color: #fde68a;
@@ -434,183 +638,906 @@
       margin-top: 5px;
       font-style: italic;
     }
+    .msg-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .msg-act-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 28, 62, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+    }
+    .msg-act-btn.play {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: rgba(34, 211, 238, 0.65);
+    }
+    .msg-act-btn.fav.saved {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    /* Ajustes de foto */
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .helper-note {
+      font-size: 11.5px;
+      color: #93c5fd;
+      opacity: 0.85;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    /* Bottom Sheet (selectores cristal neón) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 76vh;
+      background: linear-gradient(180deg, rgba(12, 26, 64, 0.98), rgba(4, 10, 26, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(6, 182, 212, 0.25);
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet-backdrop.open .sheet { transform: translateY(0); }
+    .sheet-handle {
+      width: 44px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(147, 197, 253, 0.45);
+      margin: 0 auto 10px;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-inline: 2px;
+    }
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 14px;
+      padding: 0;
+    }
+    .sheet-options {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 4px;
+    }
+    .sheet-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: rgba(7, 15, 38, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .sheet-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .sheet-opt-ico { font-size: 20px; line-height: 1; }
+    .sheet-opt-desc {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+    .sheet-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(147, 197, 253, 0.45);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .sheet-opt.selected {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.28));
+      border-color: #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+      color: #fff;
+    }
+    .sheet-opt.selected .sheet-dot {
+      border-color: #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+    }
+    .sheet-opt.selected .sheet-dot::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+    }
+
+    /* Vistas de pestañas inferiores */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Barra de navegación inferior fija */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      background: rgba(5, 11, 29, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 60;
+      box-shadow: 0 -8px 24px rgba(4, 9, 26, 0.7);
+    }
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      color: #93c5fd;
+      opacity: 0.72;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 10px;
+      position: relative;
+    }
+    .nav-btn .nav-ico { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active {
+      opacity: 1;
+      color: #67e8f9;
+    }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      width: 34px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+    }
   </style>
 </head>
-<body>
+<body class="persona-lara">
 
-  <!-- Header estilo Fausto AI -->
+  <!-- Header Fausto AI — Friend Translator -->
   <div class="header">
     <div class="brand">
-      <div class="brand-icon">A文</div>
+      <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGlobe" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9" />
+            <stop offset="100%" stop-color="#7c3aed" />
+          </linearGradient>
+          <linearGradient id="logoCyan" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22d3ee" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+          <linearGradient id="logoViolet" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c084fc" />
+            <stop offset="100%" stop-color="#7c3aed" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="32" cy="30" rx="26" ry="12" transform="rotate(-18 32 30)" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity="0.7" />
+        <circle cx="32" cy="30" r="19" fill="url(#logoGlobe)" opacity="0.35" stroke="#67e8f9" stroke-width="1.3" />
+        <path d="M13 30 H51 M32 11 C24 19, 24 41, 32 49 M32 11 C40 19, 40 41, 32 49" fill="none" stroke="#7dd3fc" stroke-width="1" opacity="0.55" />
+        <rect x="8" y="21" width="24" height="22" rx="7" fill="url(#logoCyan)" stroke="#a5f3fc" stroke-width="1.2" />
+        <path d="M13 43 L11 49 L19 43 Z" fill="#0284c7" />
+        <text x="20" y="37" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="system-ui, sans-serif">A</text>
+        <rect x="30" y="27" width="26" height="22" rx="7" fill="url(#logoViolet)" stroke="#f0abfc" stroke-width="1.2" />
+        <path d="M49 49 L53 55 L44 49 Z" fill="#7c3aed" />
+        <text x="43" y="43" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800" font-family="system-ui, sans-serif">文</text>
+      </svg>
       <div>
         <div class="brand-title">Fausto <span>AI</span></div>
-        <div class="brand-sub">Traductor Inteligente • Conecta idiomas</div>
+        <div class="brand-sub">Friend Translator</div>
+        <div class="brand-tag">Conecta idiomas, sin límites</div>
       </div>
     </div>
-    <button id="btnSettings" class="icon-btn" title="Configurar API Key">⚙️</button>
+    <button id="btnSettings" class="icon-btn" title="Configuración">⚙️</button>
   </div>
 
-  <!-- API Key ocultable desde el engranaje -->
-  <div class="panel" id="apiPanel">
-    <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">Tu Gemini API Key (se guarda solo en este móvil):</div>
+  <!-- Panel rápido de API Key + Foto (se abre con ⚙️) -->
+  <div class="panel settings-inline" id="apiPanel">
+    <div style="font-size: 12.5px; font-weight: 700; color: #e0f2fe; margin-bottom: 6px;">🔑 Gemini API Key</div>
     <div class="row">
       <input id="apiKey" type="password" placeholder="Pega tu Gemini API key..." />
     </div>
+    <div class="helper-note">Se guarda únicamente en la memoria local de este dispositivo.</div>
+
+    <div style="font-size: 12.5px; font-weight: 700; color: #e0f2fe; margin-top: 12px;">🖼️ Avatar personalizado (opcional)</div>
+    <div class="photo-controls">
+      <label class="upload-label" for="avatarUpload">📷 Subir foto</label>
+      <input id="avatarUpload" type="file" accept="image/*" style="display:none;" />
+      <button id="btnResetAvatar" class="tiny-btn" type="button">Usar Lara / Giorgio</button>
+    </div>
+    <div class="helper-note">Si subes una foto, aparecerá dentro del anillo neón. Sin foto verás a Lara (chica) o Giorgio (chico).</div>
   </div>
 
-  <!-- Modos e Idiomas -->
-  <div class="panel">
-    <div class="row mode-tabs">
-      <button id="modeBridge" class="active">💬 Modo Puente<br><span style="font-weight:500;font-size:11px;">(2 idiomas)</span></button>
-      <button id="modeFriend">👥 Modo Amigo<br><span style="font-weight:500;font-size:11px;">(bilingüe)</span></button>
-    </div>
-    <div class="row">
-      <select id="langA"></select>
-      <button id="btnSwap" title="Intercambiar idiomas">⇄</button>
-      <select id="langB"></select>
-    </div>
-    <div class="row" id="levelRow" style="display:none;">
-      <select id="friendLevel">
-        <option value="relax">Amigo relax (casi no corrige)</option>
-        <option value="atento" selected>Amigo atento (corrección hablada suave)</option>
-        <option value="practica">Modo práctica (corrige hablando y sugiere)</option>
-      </select>
-    </div>
-  </div>
+  <!-- VISTA INICIO -->
+  <div id="viewInicio" class="view-section active">
 
-  <!-- Avatar Robot + Ondas + Botón Push-to-talk + Escritura horizontal -->
-  <div class="panel" id="stagePanel">
-    <div class="avatar-stage">
-      <div class="avatar-row">
-        <div class="wave" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-
-        <div class="avatar-ring">
-          <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#22d3ee" />
-                <stop offset="100%" stop-color="#a855f7" />
-              </linearGradient>
-              <linearGradient id="botBody" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f8fafc" />
-                <stop offset="100%" stop-color="#cbd5e1" />
-              </linearGradient>
-            </defs>
-            <!-- Hombros -->
-            <path d="M32 108 C35 89, 85 89, 88 108 Z" fill="url(#botBody)" />
-            <!-- Auriculares -->
-            <rect x="19" y="46" width="12" height="28" rx="6" fill="url(#neonGrad)" />
-            <rect x="89" y="46" width="12" height="28" rx="6" fill="url(#neonGrad)" />
-            <path d="M25 50 C25 18, 95 18, 95 50" stroke="url(#neonGrad)" stroke-width="5" fill="none" stroke-linecap="round" />
-            <!-- Cabeza robot -->
-            <rect x="28" y="34" width="64" height="52" rx="22" fill="url(#botBody)" />
-            <!-- Visor oscuro -->
-            <rect x="35" y="42" width="50" height="36" rx="14" fill="#060e24" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" />
-            <!-- Ojos neón -->
-            <g class="blink">
-              <path d="M44 57 Q49 50 54 57" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round" />
-              <path d="M66 57 Q71 50 76 57" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round" />
-            </g>
-            <!-- Sonrisa idle -->
-            <path id="mouthIdle" d="M51 67 Q60 73 69 67" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round" />
-            <!-- Boca hablando -->
-            <ellipse id="mouthTalk" class="mouth-talk" cx="60" cy="67" rx="7" ry="4.5" fill="#a855f7" style="display:none;" />
-          </svg>
-        </div>
-
-        <div class="wave" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
+    <!-- Modos + Selectores cristal neón -->
+    <div class="panel">
+      <div class="row mode-tabs">
+        <button id="modeBridge" class="active" type="button">
+          <span class="tab-ico">💬</span>
+          <span>Modo Puente<small>(2 idiomas)</small></span>
+        </button>
+        <button id="modeFriend" type="button">
+          <span class="tab-ico">👥</span>
+          <span>Modo Amigo<small>(bilingüe)</small></span>
+        </button>
       </div>
 
-      <div id="status" class="status">Listo. Mantén pulsado o escribe abajo.</div>
-    </div>
+      <div class="row">
+        <button id="pickerLangA" class="picker-btn" type="button">
+          <span class="picker-main">
+            <span class="picker-flag" id="flagA">🇪🇸</span>
+            <span class="picker-label" id="labelA">Español</span>
+          </span>
+          <span class="picker-chev">▾</span>
+        </button>
 
-    <div class="row">
-      <button id="btnHold">🎙️ Mantén pulsado para hablar</button>
-    </div>
+        <button id="btnSwap" type="button" title="Intercambiar idiomas">⇄</button>
 
-    <!-- Nuevo acomodo: Silenciador y Enviar ARRIBA, cuadro de texto COMPLETO en horizontal -->
-    <div class="compose-box">
-      <div class="compose-actions">
-        <button id="btnMute" title="Activar o silenciar voz">🔊 Voz ON</button>
-        <button id="btnSend">Enviar ➤</button>
+        <button id="pickerLangB" class="picker-btn" type="button">
+          <span class="picker-main">
+            <span class="picker-flag" id="flagB">🇮🇹</span>
+            <span class="picker-label" id="labelB">Italiano</span>
+          </span>
+          <span class="picker-chev">▾</span>
+        </button>
       </div>
-      <input id="textInput" type="text" placeholder="💬 O escribe aquí tu mensaje completo..." />
+
+      <div class="row" id="levelRow" style="display:none;">
+        <button id="pickerLevel" class="picker-btn violet" type="button">
+          <span class="picker-main">
+            <span class="picker-flag" id="levelIco">🎧</span>
+            <span class="picker-label" id="levelLabel">Atenta (corrección hablada suave)</span>
+          </span>
+          <span class="picker-chev">▾</span>
+        </button>
+      </div>
     </div>
 
-    <div class="sliders">
-      <label>⚡ Velocidad: <span id="rateVal">1.0</span>
-        <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
-      </label>
-      <label>🎵 Tono: <span id="pitchVal">1.0</span>
-        <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
-      </label>
+    <!-- Escenario principal: Lara / Giorgio + Ondas + Voz + Escritura horizontal -->
+    <div class="panel" id="stagePanel">
+
+      <!-- Selector Lara / Giorgio -->
+      <div class="persona-bar">
+        <span class="persona-tag">🎙️ Voz:</span>
+        <button id="btnLara" class="persona-pill active" data-persona="lara" type="button">👩 Lara</button>
+        <button id="btnGiorgio" class="persona-pill" data-persona="giorgio" type="button">👨 Giorgio</button>
+      </div>
+
+      <div class="avatar-stage">
+        <div class="avatar-row">
+          <div class="wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+
+              <!-- Avatar LARA (chica amistosa con auriculares neón) -->
+              <svg id="avatarLara" class="avatar-svg active" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="laraHair" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b3b2a" />
+                    <stop offset="55%" stop-color="#4a2518" />
+                    <stop offset="100%" stop-color="#2d150e" />
+                  </linearGradient>
+                  <linearGradient id="laraSkin" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffe1cc" />
+                    <stop offset="100%" stop-color="#f2bfa0" />
+                  </linearGradient>
+                  <linearGradient id="laraTop" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#a855f7" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                  </linearGradient>
+                  <linearGradient id="laraPhones" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f0abfc" />
+                    <stop offset="55%" stop-color="#a855f7" />
+                    <stop offset="100%" stop-color="#22d3ee" />
+                  </linearGradient>
+                </defs>
+                <!-- Cabello largo detrás -->
+                <path d="M23 62 C21 22, 99 22, 97 62 C99 88, 95 108, 84 116 L36 116 C25 108, 21 88, 23 62 Z" fill="url(#laraHair)" />
+                <!-- Diadema auriculares -->
+                <path d="M26 53 C26 16, 94 16, 94 53" stroke="url(#laraPhones)" stroke-width="5.5" fill="none" stroke-linecap="round" />
+                <!-- Ropa / hombros -->
+                <path d="M28 120 C31 94, 89 94, 92 120 Z" fill="url(#laraTop)" />
+                <path d="M47 96 Q60 106 73 96" fill="none" stroke="#f8fafc" stroke-width="2" opacity="0.55" />
+                <!-- Cuello -->
+                <rect x="52" y="79" width="16" height="19" rx="7" fill="#e9b08e" />
+                <!-- Cara -->
+                <path d="M35 55 C35 33, 85 33, 85 55 C85 75, 72 86, 60 86 C48 86, 35 75, 35 55 Z" fill="url(#laraSkin)" />
+                <!-- Mejillas cálidas -->
+                <ellipse cx="43" cy="66" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.32" />
+                <ellipse cx="77" cy="66" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.32" />
+                <!-- Cejas amistosas -->
+                <path d="M41 49 Q47 45.5 53 48" stroke="#4a2518" stroke-width="2.1" fill="none" stroke-linecap="round" />
+                <path d="M67 48 Q73 45.5 79 49" stroke="#4a2518" stroke-width="2.1" fill="none" stroke-linecap="round" />
+                <!-- Ojos expresivos -->
+                <g class="blink">
+                  <ellipse cx="47.5" cy="56" rx="4.7" ry="5.2" fill="#2c160e" />
+                  <circle cx="49" cy="54" r="1.7" fill="#fff" />
+                  <circle cx="46" cy="57.8" r="0.8" fill="#fff" opacity="0.8" />
+                  <path d="M42.5 53 Q47.5 49 52.8 53" stroke="#2c160e" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                  <path d="M41 51.2 L43.5 53" stroke="#2c160e" stroke-width="1.4" stroke-linecap="round" />
+
+                  <ellipse cx="72.5" cy="56" rx="4.7" ry="5.2" fill="#2c160e" />
+                  <circle cx="74" cy="54" r="1.7" fill="#fff" />
+                  <circle cx="71" cy="57.8" r="0.8" fill="#fff" opacity="0.8" />
+                  <path d="M67.2 53 Q72.5 49 77.5 53" stroke="#2c160e" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                  <path d="M79 51.2 L76.5 53" stroke="#2c160e" stroke-width="1.4" stroke-linecap="round" />
+                </g>
+                <!-- Nariz suave -->
+                <path d="M59 61 Q61.5 64.5 58.5 65.5" stroke="#d99a78" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                <!-- Boca idle -->
+                <path class="mouth-idle" d="M50 71 Q60 79.5 70 71" stroke="#be185d" stroke-width="2.8" fill="none" stroke-linecap="round" />
+                <!-- Boca hablando -->
+                <g class="mouth-talk">
+                  <ellipse cx="60" cy="72.5" rx="7.5" ry="5.2" fill="#9d174d" />
+                  <ellipse cx="60" cy="75" rx="4.5" ry="2" fill="#fb7185" />
+                  <rect x="55" y="68" width="10" height="2.4" rx="1" fill="#fff" />
+                </g>
+                <!-- Flequillo lateral + mechones -->
+                <path d="M32 51 C33 28, 86 24, 88 51 C79 39, 66 37, 56 44 C46 40, 38 44, 32 51 Z" fill="url(#laraHair)" />
+                <path d="M44 33 Q60 28 76 34" stroke="#9c634d" stroke-width="2.2" fill="none" opacity="0.55" stroke-linecap="round" />
+                <!-- Copas auriculares neón -->
+                <rect x="19" y="47" width="14" height="26" rx="7" fill="url(#laraPhones)" stroke="#f5d0fe" stroke-width="1.3" />
+                <rect x="87" y="47" width="14" height="26" rx="7" fill="url(#laraPhones)" stroke="#f5d0fe" stroke-width="1.3" />
+                <circle cx="26" cy="60" r="3" fill="#22d3ee" opacity="0.9" />
+                <circle cx="94" cy="60" r="3" fill="#22d3ee" opacity="0.9" />
+              </svg>
+
+              <!-- Avatar GIORGIO (chico amistoso con auriculares neón) -->
+              <svg id="avatarGiorgio" class="avatar-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gioHair" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6a442d" />
+                    <stop offset="100%" stop-color="#3a2113" />
+                  </linearGradient>
+                  <linearGradient id="gioSkin" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fbd6b6" />
+                    <stop offset="100%" stop-color="#e5ae87" />
+                  </linearGradient>
+                  <linearGradient id="gioTop" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1e3a8a" />
+                    <stop offset="100%" stop-color="#0ea5e9" />
+                  </linearGradient>
+                  <linearGradient id="gioPhones" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#22d3ee" />
+                    <stop offset="55%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+                <!-- Diadema auriculares -->
+                <path d="M25 53 C25 16, 95 16, 95 53" stroke="url(#gioPhones)" stroke-width="6" fill="none" stroke-linecap="round" />
+                <!-- Hombros / sudadera -->
+                <path d="M24 120 C27 92, 93 92, 96 120 Z" fill="url(#gioTop)" />
+                <path d="M46 95 L60 110 L74 95" fill="none" stroke="#67e8f9" stroke-width="2" opacity="0.55" />
+                <!-- Cuello -->
+                <rect x="51" y="79" width="18" height="20" rx="7" fill="#dc9f76" />
+                <!-- Cara -->
+                <ellipse cx="60" cy="57" rx="26" ry="28" fill="url(#gioSkin)" />
+                <!-- Mejillas suaves -->
+                <ellipse cx="42" cy="65" rx="5" ry="2.8" fill="#fb7185" opacity="0.22" />
+                <ellipse cx="78" cy="65" rx="5" ry="2.8" fill="#fb7185" opacity="0.22" />
+                <!-- Cejas amistosas -->
+                <path d="M40 47.5 Q46.5 43.5 53.5 46.5" stroke="#3a2113" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                <path d="M66.5 46.5 Q73.5 43.5 80 47.5" stroke="#3a2113" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                <!-- Ojos -->
+                <g class="blink">
+                  <ellipse cx="47.5" cy="55.5" rx="4.5" ry="5" fill="#23140b" />
+                  <circle cx="49" cy="53.6" r="1.6" fill="#fff" />
+                  <ellipse cx="72.5" cy="55.5" rx="4.5" ry="5" fill="#23140b" />
+                  <circle cx="74" cy="53.6" r="1.6" fill="#fff" />
+                </g>
+                <!-- Nariz -->
+                <path d="M59 59.5 Q62 64.5 58 65.5" stroke="#c88c64" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                <!-- Boca idle -->
+                <path class="mouth-idle" d="M49 71 Q60 80 71 71" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round" />
+                <!-- Boca hablando -->
+                <g class="mouth-talk">
+                  <ellipse cx="60" cy="72.5" rx="8" ry="5.5" fill="#7c2d12" />
+                  <ellipse cx="60" cy="75.2" rx="4.8" ry="2" fill="#f87171" />
+                  <rect x="54.5" y="68" width="11" height="2.6" rx="1" fill="#fff" />
+                </g>
+                <!-- Cabello chico moderno -->
+                <path d="M31 51 C28 24, 48 16, 65 20 C84 21, 92 34, 89 51 C84 37, 74 34, 62 36 C51 39, 41 37, 31 51 Z" fill="url(#gioHair)" />
+                <path d="M41 25 Q60 19 79 27" stroke="#926243" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round" />
+                <!-- Copas auriculares -->
+                <rect x="18" y="47" width="14" height="26" rx="7" fill="url(#gioPhones)" stroke="#a5f3fc" stroke-width="1.3" />
+                <rect x="88" y="47" width="14" height="26" rx="7" fill="url(#gioPhones)" stroke="#a5f3fc" stroke-width="1.3" />
+                <circle cx="25" cy="60" r="3" fill="#e879f9" opacity="0.9" />
+                <circle cx="95" cy="60" r="3" fill="#e879f9" opacity="0.9" />
+              </svg>
+
+              <!-- Foto personalizada opcional -->
+              <img id="avatarPhoto" class="avatar-photo" alt="Avatar personalizado" />
+
+            </div>
+          </div>
+
+          <div class="wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div id="status" class="status">Listo. Mantén pulsado o escribe abajo.</div>
+      </div>
+
+      <div class="row">
+        <button id="btnHold" type="button">🎙️ Mantén pulsado para hablar</button>
+      </div>
+
+      <!-- Silenciador y Enviar ARRIBA, espacio de texto COMPLETO en horizontal -->
+      <div class="compose-box">
+        <div class="compose-actions">
+          <button id="btnMute" type="button" title="Activar o silenciar voz">🔊 Voz ON</button>
+          <button id="btnSend" type="button">Enviar ➤</button>
+        </div>
+        <textarea id="textInput" rows="1" placeholder="💬 O escribe aquí tu mensaje completo..."></textarea>
+      </div>
+
+      <div class="sliders">
+        <label>⚡ Velocidad: <span id="rateVal">1.0</span>
+          <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
+        </label>
+        <label>🎵 Tono: <span id="pitchVal">1.0</span>
+          <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Conversación reciente en Inicio -->
+    <div class="panel">
+      <div class="log-header">
+        <span class="log-title">💬 Conversación</span>
+        <button id="btnClear" class="tiny-btn" type="button">Limpiar</button>
+      </div>
+      <div id="log" class="log-list"></div>
     </div>
   </div>
 
-  <!-- Historial -->
-  <div class="panel">
-    <div class="log-header">
-      <span class="log-title">💬 Conversación (audio bilingüe + contexto)</span>
-      <button id="btnClear" class="tiny-btn">Limpiar</button>
+  <!-- VISTA HISTORIAL EXPANDIDO -->
+  <div id="viewHistorial" class="view-section">
+    <div class="panel">
+      <div class="log-header">
+        <span class="log-title">🕒 Historial completo</span>
+        <button id="btnClearHist" class="tiny-btn danger" type="button">Borrar todo</button>
+      </div>
+      <div class="row">
+        <input id="histSearch" type="text" placeholder="🔍 Buscar frase en el historial..." />
+      </div>
+      <div id="histLog" class="log-list expanded"></div>
     </div>
-    <div id="log"></div>
   </div>
+
+  <!-- VISTA FAVORITOS -->
+  <div id="viewFavoritos" class="view-section">
+    <div class="panel">
+      <div class="log-header">
+        <span class="log-title">⭐ Frases favoritas</span>
+        <button id="btnClearFavs" class="tiny-btn danger" type="button">Vaciar</button>
+      </div>
+      <div id="favLog" class="log-list expanded"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet reutilizable para selectores cristal neón -->
+  <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="sheetTitle" class="sheet-title">Seleccionar</span>
+        <button id="sheetClose" class="sheet-close" type="button">✕</button>
+      </div>
+      <div id="sheetOptions" class="sheet-options"></div>
+    </div>
+  </div>
+
+  <!-- Barra de navegación inferior -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-view="inicio" type="button">
+      <span class="nav-ico">🏠</span>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-btn" data-view="historial" type="button">
+      <span class="nav-ico">🕒</span>
+      <span>Historial</span>
+    </button>
+    <button class="nav-btn" data-view="favoritos" type="button">
+      <span class="nav-ico">⭐</span>
+      <span>Favoritos</span>
+    </button>
+    <button class="nav-btn" data-view="ajustes" type="button">
+      <span class="nav-ico">⚙️</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
 
   <script>
     const LANGS = [
-      { code: 'es-ES', short: 'es', name: 'Español' },
-      { code: 'it-IT', short: 'it', name: 'Italiano' },
-      { code: 'en-US', short: 'en', name: 'Inglés' },
-      { code: 'fr-FR', short: 'fr', name: 'Francés' },
-      { code: 'de-DE', short: 'de', name: 'Alemán' },
-      { code: 'zh-CN', short: 'zh', name: 'Chino' },
-      { code: 'ar-SA', short: 'ar', name: 'Árabe' },
-      { code: 'pt-BR', short: 'pt', name: 'Portugués' },
-      { code: 'ko-KR', short: 'ko', name: 'Coreano' },
-      { code: 'ja-JP', short: 'ja', name: 'Japonés' }
+      { code: 'es-ES', short: 'es', name: 'Español', flag: '🇪🇸' },
+      { code: 'it-IT', short: 'it', name: 'Italiano', flag: '🇮🇹' },
+      { code: 'en-US', short: 'en', name: 'Inglés', flag: '🇺🇸' },
+      { code: 'fr-FR', short: 'fr', name: 'Francés', flag: '🇫🇷' },
+      { code: 'de-DE', short: 'de', name: 'Alemán', flag: '🇩🇪' },
+      { code: 'zh-CN', short: 'zh', name: 'Chino', flag: '🇨🇳' },
+      { code: 'ar-SA', short: 'ar', name: 'Árabe', flag: '🇸🇦' },
+      { code: 'pt-BR', short: 'pt', name: 'Portugués', flag: '🇧🇷' },
+      { code: 'ko-KR', short: 'ko', name: 'Coreano', flag: '🇰🇷' },
+      { code: 'ja-JP', short: 'ja', name: 'Japonés', flag: '🇯🇵' }
     ];
+
+    const LEVELS = [
+      { value: 'relax', ico: '😌', labelM: 'Amigo relax (casi no corrige)', labelF: 'Amiga relax (casi no corrige)', desc: 'Charla fluida y natural con mínimas interrupciones' },
+      { value: 'atento', ico: '🎧', labelM: 'Amigo atento (corrección suave)', labelF: 'Amiga atenta (corrección suave)', desc: 'Te corrige hablado de forma breve cuando hace falta' },
+      { value: 'practica', ico: '✨', labelM: 'Modo práctica (corrige y sugiere)', labelF: 'Modo práctica (corrige y sugiere)', desc: 'Corrige hablando y sugiere frases más naturales' }
+    ];
+
+    const FEMALE_HINTS = /\b(female|woman|mujer|donna|femme|frau|lara|elsa|alice|federica|isabella|sofia|lucia|monica|helena|sabina|paulina|conchita|mia|samantha|victoria|karen|moira|fiona|zira|aria|jenny|amelie|celine|anna|petra|marlene|vicki|katja|ting-ting|meijia|mei-jia|kyoko|haruka|yuna|luciana|raquel|francisca|maria|laila|hoda|sara|laura|valentina|giulia|chiara|elisa|claire|eva|nina|carmen|penelope|lupe|emma|ava|serena|tessa|zoe)\b/i;
+    const MALE_HINTS = /\b(male|man|hombre|uomo|homme|mann|giorgio|luca|cosimo|matteo|marco|diego|jorge|pablo|carlos|enrique|david|mark|alex|daniel|fred|oliver|guy|andrew|brian|thomas|henri|hans|stefan|conrad|otoya|felipe|ricardo|antonio|tarik|maged|majed|yunxi|yunyang|kangkang|jun)\b/i;
 
     const btnSettings = document.getElementById('btnSettings');
     const apiPanel = document.getElementById('apiPanel');
     const apiKeyInput = document.getElementById('apiKey');
-    const langASelect = document.getElementById('langA');
-    const langBSelect = document.getElementById('langB');
-    const btnSwap = document.getElementById('btnSwap');
+    const avatarUpload = document.getElementById('avatarUpload');
+    const btnResetAvatar = document.getElementById('btnResetAvatar');
+
     const modeBridgeBtn = document.getElementById('modeBridge');
     const modeFriendBtn = document.getElementById('modeFriend');
+    const pickerLangA = document.getElementById('pickerLangA');
+    const pickerLangB = document.getElementById('pickerLangB');
+    const btnSwap = document.getElementById('btnSwap');
     const levelRow = document.getElementById('levelRow');
-    const friendLevel = document.getElementById('friendLevel');
+    const pickerLevel = document.getElementById('pickerLevel');
+
+    const btnLara = document.getElementById('btnLara');
+    const btnGiorgio = document.getElementById('btnGiorgio');
+    const avatarLara = document.getElementById('avatarLara');
+    const avatarGiorgio = document.getElementById('avatarGiorgio');
+    const avatarPhoto = document.getElementById('avatarPhoto');
+
     const stagePanel = document.getElementById('stagePanel');
-    const mouthIdle = document.getElementById('mouthIdle');
-    const mouthTalk = document.getElementById('mouthTalk');
     const statusEl = document.getElementById('status');
     const btnHold = document.getElementById('btnHold');
     const textInput = document.getElementById('textInput');
     const btnMute = document.getElementById('btnMute');
     const btnSend = document.getElementById('btnSend');
-    const logEl = document.getElementById('log');
     const rateInput = document.getElementById('rate');
     const pitchInput = document.getElementById('pitch');
 
+    const logEl = document.getElementById('log');
+    const histLogEl = document.getElementById('histLog');
+    const favLogEl = document.getElementById('favLog');
+    const histSearch = document.getElementById('histSearch');
+
+    const sheetBackdrop = document.getElementById('sheetBackdrop');
+    const sheetTitle = document.getElementById('sheetTitle');
+    const sheetOptions = document.getElementById('sheetOptions');
+    const sheetClose = document.getElementById('sheetClose');
+
     let mode = 'bridge';
+    let langACode = localStorage.getItem('tf_langA') || 'es-ES';
+    let langBCode = localStorage.getItem('tf_langB') || 'it-IT';
+    let levelValue = localStorage.getItem('tf_level') || 'atento';
+    let persona = localStorage.getItem('tf_persona') || 'lara';
+    let customAvatarData = localStorage.getItem('tf_custom_avatar') || '';
+
     let isHolding = false;
     let isBusy = false;
     let isMuted = localStorage.getItem('tf_muted') === '1';
+    let activeSpeechFinish = null;
     let mediaRecorder = null;
     let mediaStream = null;
     let audioChunks = [];
     let holdStartTime = 0;
+
     let conversationHistory = [];
     const MAX_HISTORY_TURNS = 6;
+    let messagesLog = safeLoadJSON('tf_messages', []);
+    let favorites = safeLoadJSON('tf_favorites', []);
 
-    btnSettings.addEventListener('click', () => {
-      apiPanel.classList.toggle('open');
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : fallback;
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function findLang(codeOrShort) {
+      if (!codeOrShort) return LANGS[0];
+      const low = String(codeOrShort).toLowerCase();
+      return LANGS.find(l => l.code.toLowerCase() === low)
+        || LANGS.find(l => low.startsWith(l.short))
+        || LANGS[0];
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* Render selectores */
+    function syncSelectorsUI() {
+      const a = findLang(langACode);
+      const b = findLang(langBCode);
+      document.getElementById('flagA').textContent = a.flag;
+      document.getElementById('labelA').textContent = a.name;
+      document.getElementById('flagB').textContent = b.flag;
+      document.getElementById('labelB').textContent = b.name;
+
+      const lv = LEVELS.find(l => l.value === levelValue) || LEVELS[1];
+      document.getElementById('levelIco').textContent = lv.ico;
+      document.getElementById('levelLabel').textContent = persona === 'lara' ? lv.labelF : lv.labelM;
+    }
+
+    /* Render avatar & persona */
+    function syncPersonaUI() {
+      const isLara = persona === 'lara';
+      document.body.classList.toggle('persona-lara', isLara);
+      document.body.classList.toggle('persona-giorgio', !isLara);
+      btnLara.classList.toggle('active', isLara);
+      btnGiorgio.classList.toggle('active', !isLara);
+
+      if (customAvatarData) {
+        avatarPhoto.src = customAvatarData;
+        avatarPhoto.classList.add('active');
+        avatarLara.classList.remove('active');
+        avatarGiorgio.classList.remove('active');
+      } else {
+        avatarPhoto.classList.remove('active');
+        avatarLara.classList.toggle('active', isLara);
+        avatarGiorgio.classList.toggle('active', !isLara);
+      }
+      syncSelectorsUI();
+    }
+
+    function setPersona(newPersona) {
+      persona = newPersona === 'giorgio' ? 'giorgio' : 'lara';
+      localStorage.setItem('tf_persona', persona);
+      syncPersonaUI();
+      if (!isHolding && !isBusy) {
+        setVisualState('idle', persona === 'lara' ? 'Voz: Lara lista para charlar.' : 'Voz: Giorgio listo para charlar.');
+      }
+    }
+
+    btnLara.addEventListener('click', () => setPersona('lara'));
+    btnGiorgio.addEventListener('click', () => setPersona('giorgio'));
+
+    /* Subida y compresión de foto personalizada */
+    avatarUpload.addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          customAvatarData = canvas.toDataURL('image/jpeg', 0.85);
+          try {
+            localStorage.setItem('tf_custom_avatar', customAvatarData);
+          } catch {}
+          syncPersonaUI();
+          setVisualState('idle', 'Foto de avatar actualizada.', 'ok');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
     });
 
+    btnResetAvatar.addEventListener('click', () => {
+      customAvatarData = '';
+      localStorage.removeItem('tf_custom_avatar');
+      syncPersonaUI();
+      setVisualState('idle', 'Volviste al avatar de Lara / Giorgio.');
+    });
+
+    /* Bottom Sheet personalizado */
+    function openSheet(title, options, currentVal, onSelect) {
+      sheetTitle.textContent = title;
+      sheetOptions.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sheet-opt' + (opt.value === currentVal ? ' selected' : '');
+        btn.innerHTML = `
+          <span class="sheet-opt-left">
+            <span class="sheet-opt-ico">${escapeHtml(opt.ico)}</span>
+            <span>
+              <span>${escapeHtml(opt.label)}</span>
+              ${opt.desc ? `<span class="sheet-opt-desc">${escapeHtml(opt.desc)}</span>` : ''}
+            </span>
+          </span>
+          <span class="sheet-dot"></span>
+        `;
+        btn.addEventListener('click', () => {
+          closeSheet();
+          onSelect(opt.value);
+        });
+        sheetOptions.appendChild(btn);
+      });
+      sheetBackdrop.classList.add('open');
+      sheetOptions.scrollTop = 0;
+    }
+
+    function closeSheet() {
+      sheetBackdrop.classList.remove('open');
+    }
+
+    sheetClose.addEventListener('click', closeSheet);
+    sheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sheetBackdrop.classList.contains('open')) closeSheet();
+    });
+
+    pickerLangA.addEventListener('click', () => {
+      openSheet(
+        mode === 'friend' ? 'Tu idioma base' : 'Primer idioma',
+        LANGS.map(l => ({ value: l.code, ico: l.flag, label: l.name })),
+        langACode,
+        (val) => {
+          langACode = val;
+          localStorage.setItem('tf_langA', langACode);
+          syncSelectorsUI();
+        }
+      );
+    });
+
+    pickerLangB.addEventListener('click', () => {
+      openSheet(
+        mode === 'friend' ? 'Idioma que practicas' : 'Segundo idioma',
+        LANGS.map(l => ({ value: l.code, ico: l.flag, label: l.name })),
+        langBCode,
+        (val) => {
+          langBCode = val;
+          localStorage.setItem('tf_langB', langBCode);
+          syncSelectorsUI();
+        }
+      );
+    });
+
+    pickerLevel.addEventListener('click', () => {
+      openSheet(
+        'Nivel de práctica',
+        LEVELS.map(l => ({
+          value: l.value,
+          ico: l.ico,
+          label: persona === 'lara' ? l.labelF : l.labelM,
+          desc: l.desc
+        })),
+        levelValue,
+        (val) => {
+          levelValue = val;
+          localStorage.setItem('tf_level', levelValue);
+          syncSelectorsUI();
+        }
+      );
+    });
+
+    btnSwap.addEventListener('click', () => {
+      const tmp = langACode;
+      langACode = langBCode;
+      langBCode = tmp;
+      localStorage.setItem('tf_langA', langACode);
+      localStorage.setItem('tf_langB', langBCode);
+      syncSelectorsUI();
+    });
+
+    /* Ajustes / API Key */
+    btnSettings.addEventListener('click', () => {
+      apiPanel.classList.toggle('open');
+      if (apiPanel.classList.contains('open')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+    if (!apiKeyInput.value) apiPanel.classList.add('open');
+    apiKeyInput.addEventListener('change', () => {
+      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+    });
+    apiKeyInput.addEventListener('blur', () => {
+      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+    });
+
+    /* Silencio */
     function updateMuteUI() {
       btnMute.textContent = isMuted ? '🔇 Silencio' : '🔊 Voz ON';
       btnMute.classList.toggle('muted', isMuted);
@@ -623,6 +1550,11 @@
       updateMuteUI();
       if (isMuted) {
         window.speechSynthesis.cancel();
+        if (typeof activeSpeechFinish === 'function') {
+          const fn = activeSpeechFinish;
+          activeSpeechFinish = null;
+          fn();
+        }
         if (!isHolding && !isBusy) {
           setVisualState('idle', 'Modo silencio activo (solo texto).');
         }
@@ -631,28 +1563,7 @@
       }
     });
 
-    LANGS.forEach(l => {
-      langASelect.add(new Option(l.name, l.code));
-      langBSelect.add(new Option(l.name, l.code));
-    });
-    langASelect.value = 'es-ES';
-    langBSelect.value = 'it-IT';
-
-    btnSwap.addEventListener('click', () => {
-      const tmp = langASelect.value;
-      langASelect.value = langBSelect.value;
-      langBSelect.value = tmp;
-    });
-
-    apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
-    if (!apiKeyInput.value) apiPanel.classList.add('open');
-    apiKeyInput.addEventListener('change', () => {
-      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
-    });
-
-    rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
-    pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
-
+    /* Modos */
     modeBridgeBtn.addEventListener('click', () => {
       mode = 'bridge';
       modeBridgeBtn.classList.add('active');
@@ -666,26 +1577,23 @@
       levelRow.style.display = 'flex';
     });
 
-    document.getElementById('btnClear').addEventListener('click', () => {
-      logEl.innerHTML = '';
-      conversationHistory = [];
-      setVisualState('idle', 'Conversación limpiada.');
-    });
+    /* Sliders */
+    rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
+    pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
 
-    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    /* Auto-resize del textarea */
+    function resizeTextInput() {
+      textInput.style.height = 'auto';
+      textInput.style.height = Math.min(textInput.scrollHeight, 110) + 'px';
+    }
+    textInput.addEventListener('input', resizeTextInput);
 
+    /* Estados visuales */
     function setVisualState(newState, message, kind = '') {
       stagePanel.classList.remove('listening', 'thinking', 'talking', 'active-wave');
       if (newState === 'listening') stagePanel.classList.add('listening', 'active-wave');
       if (newState === 'thinking') stagePanel.classList.add('thinking');
-      if (newState === 'talking') {
-        stagePanel.classList.add('talking', 'active-wave');
-        mouthIdle.style.display = 'none';
-        mouthTalk.style.display = 'block';
-      } else {
-        mouthIdle.style.display = 'block';
-        mouthTalk.style.display = 'none';
-      }
+      if (newState === 'talking') stagePanel.classList.add('talking', 'active-wave');
       statusEl.className = 'status ' + kind;
       statusEl.textContent = message;
     }
@@ -697,37 +1605,193 @@
       btnHold.textContent = busy ? '⏳ Procesando...' : '🎙️ Mantén pulsado para hablar';
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    /* Render de tarjetas de conversación, historial y favoritos */
+    function isFav(id) {
+      return favorites.some(f => f.id === id);
     }
 
-    function addMessage({ meta, original, output, correction }) {
-      const div = document.createElement('div');
-      div.className = 'msg';
-      div.innerHTML = `
-        <div class="meta">${escapeHtml(meta)}</div>
-        <div>${escapeHtml(original)}</div>
-        <div class="tr">${escapeHtml(output)}</div>
-        ${correction ? `<div class="corr">💡 ${escapeHtml(correction)}</div>` : ''}
+    function copyText(text, btn) {
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = '✓';
+        setTimeout(() => { btn.textContent = old; }, 1100);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      done();
+    }
+
+    function createMessageCard(item) {
+      const card = document.createElement('div');
+      card.className = 'msg' + (item.persona === 'lara' ? ' lara-msg' : '');
+      const saved = isFav(item.id);
+      card.innerHTML = `
+        <div class="msg-body">
+          <div class="meta">${escapeHtml(item.meta)}</div>
+          <div class="orig">${escapeHtml(item.original)}</div>
+          <div class="tr">${escapeHtml(item.output)}</div>
+          ${item.correction ? `<div class="corr">💡 ${escapeHtml(item.correction)}</div>` : ''}
+        </div>
+        <div class="msg-actions">
+          <button class="msg-act-btn play" type="button" title="Escuchar">▶</button>
+          <button class="msg-act-btn copy" type="button" title="Copiar">⧉</button>
+          <button class="msg-act-btn fav${saved ? ' saved' : ''}" type="button" title="Favorito">${saved ? '★' : '☆'}</button>
+        </div>
       `;
-      logEl.prepend(div);
+
+      card.querySelector('.play').addEventListener('click', () => {
+        const segs = Array.isArray(item.segments) && item.segments.length
+          ? item.segments
+          : [{ lang: langBCode, text: item.output }];
+        const prevPersona = item.persona || persona;
+        speakSegments(segs, () => {
+          if (!isHolding && !isBusy) setVisualState('idle', isMuted ? 'Listo (modo silencio).' : 'Listo. Mantén pulsado o escribe abajo.');
+        }, true, prevPersona);
+      });
+
+      card.querySelector('.copy').addEventListener('click', (e) => {
+        copyText(item.output, e.currentTarget);
+      });
+
+      card.querySelector('.fav').addEventListener('click', () => {
+        if (isFav(item.id)) {
+          favorites = favorites.filter(f => f.id !== item.id);
+        } else {
+          favorites.unshift(item);
+        }
+        saveJSON('tf_favorites', favorites);
+        renderAllLists();
+      });
+
+      return card;
     }
 
-    function findLang(code) {
-      return LANGS.find(l => l.code === code) || LANGS[0];
+    function renderList(container, items, emptyText) {
+      container.innerHTML = '';
+      if (!items.length) {
+        const p = document.createElement('div');
+        p.className = 'empty-msg';
+        p.textContent = emptyText;
+        container.appendChild(p);
+        return;
+      }
+      items.forEach(item => container.appendChild(createMessageCard(item)));
     }
 
-    function pickNativeVoice(langCode) {
-      const voices = window.speechSynthesis.getVoices();
-      const target = langCode.toLowerCase();
-      const short = target.split('-')[0];
-      let match = voices.find(v => v.lang.toLowerCase() === target);
-      if (!match) match = voices.find(v => v.lang.toLowerCase().startsWith(short));
-      return match || null;
+    function renderAllLists() {
+      renderList(logEl, messagesLog.slice(0, 12), 'Aún no hay mensajes. Mantén pulsado el botón o escribe arriba.');
+      const q = (histSearch.value || '').trim().toLowerCase();
+      const filtered = q
+        ? messagesLog.filter(m =>
+            (m.original || '').toLowerCase().includes(q) ||
+            (m.output || '').toLowerCase().includes(q) ||
+            (m.correction || '').toLowerCase().includes(q)
+          )
+        : messagesLog;
+      renderList(histLogEl, filtered, q ? 'No se encontraron coincidencias.' : 'El historial está vacío.');
+      renderList(favLogEl, favorites, 'Toca la estrella ☆ en cualquier mensaje para guardarlo aquí.');
     }
 
-    function speakSegments(segments, onDone) {
-      if (isMuted) {
+    histSearch.addEventListener('input', renderAllLists);
+
+    function clearHistory() {
+      messagesLog = [];
+      conversationHistory = [];
+      saveJSON('tf_messages', messagesLog);
+      renderAllLists();
+      setVisualState('idle', 'Conversación limpiada.');
+    }
+
+    document.getElementById('btnClear').addEventListener('click', clearHistory);
+    document.getElementById('btnClearHist').addEventListener('click', clearHistory);
+    document.getElementById('btnClearFavs').addEventListener('click', () => {
+      favorites = [];
+      saveJSON('tf_favorites', favorites);
+      renderAllLists();
+    });
+
+    /* Navegación inferior */
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const views = {
+      inicio: document.getElementById('viewInicio'),
+      historial: document.getElementById('viewHistorial'),
+      favoritos: document.getElementById('viewFavoritos')
+    };
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.view;
+        if (target === 'ajustes') {
+          apiPanel.classList.toggle('open');
+          if (apiPanel.classList.contains('open')) window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        navButtons.forEach(b => b.classList.toggle('active', b === btn));
+        Object.entries(views).forEach(([k, el]) => el.classList.toggle('active', k === target));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    /* Voces nativas + diferenciación Lara (mujer) / Giorgio (hombre) */
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+
+    function pickNativeVoice(langCode, activePersona = persona) {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const targetLang = findLang(langCode);
+      const exact = targetLang.code.toLowerCase();
+      const short = targetLang.short.toLowerCase();
+
+      let pool = voices.filter(v => v.lang.toLowerCase() === exact);
+      if (!pool.length) pool = voices.filter(v => v.lang.toLowerCase().startsWith(short));
+      if (!pool.length) return { voice: null, matchedGender: false };
+
+      const wantFemale = activePersona === 'lara';
+      let best = pool[0];
+      let bestScore = -99;
+      let matchedGender = false;
+
+      pool.forEach(v => {
+        const name = (v.name || '') + ' ' + (v.voiceURI || '');
+        const isF = FEMALE_HINTS.test(name);
+        const isM = MALE_HINTS.test(name);
+        let score = 0;
+
+        if (wantFemale) {
+          if (isF) score += 20;
+          if (isM) score -= 20;
+        } else {
+          if (isM) score += 20;
+          if (isF) score -= 20;
+        }
+        if (/google|natural|enhanced|premium|neural/i.test(name)) score += 3;
+        if (v.lang.toLowerCase() === exact) score += 4;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = v;
+          matchedGender = wantFemale ? isF : isM;
+        }
+      });
+
+      return { voice: best, matchedGender };
+    }
+
+    function speakSegments(segments, onDone, forceSpeak = false, activePersona = persona) {
+      if (isMuted && !forceSpeak) {
         onDone();
         return;
       }
@@ -737,26 +1801,38 @@
 
       window.speechSynthesis.cancel();
       let idx = 0;
+      let cancelled = false;
+
+      activeSpeechFinish = () => {
+        cancelled = true;
+        onDone();
+      };
 
       function next() {
-        if (isMuted || idx >= list.length) {
+        if (cancelled || (isMuted && !forceSpeak) || idx >= list.length) {
+          activeSpeechFinish = null;
           onDone();
           return;
         }
         const seg = list[idx++];
-        const voice = pickNativeVoice(seg.lang || langBSelect.value);
+        const picked = pickNativeVoice(seg.lang || langBCode, activePersona);
 
-        if (!voice) {
+        if (!picked.voice) {
           setVisualState('idle', `Sin voz instalada para ${seg.lang} (solo texto).`);
-          setTimeout(next, 700);
+          setTimeout(next, 650);
           return;
         }
 
         const utter = new SpeechSynthesisUtterance(seg.text);
-        utter.voice = voice;
-        utter.lang = voice.lang;
+        utter.voice = picked.voice;
+        utter.lang = picked.voice.lang;
         utter.rate = parseFloat(rateInput.value);
-        utter.pitch = parseFloat(pitchInput.value);
+
+        let basePitch = parseFloat(pitchInput.value);
+        if (!picked.matchedGender) {
+          basePitch += (activePersona === 'lara' ? 0.14 : -0.15);
+        }
+        utter.pitch = Math.max(0.65, Math.min(1.45, basePitch));
 
         let done = false;
         const finishSeg = () => {
@@ -765,7 +1841,8 @@
           next();
         };
 
-        utter.onstart = () => setVisualState('talking', `Hablando (${findLang(seg.lang).name})...`);
+        const personaName = activePersona === 'lara' ? 'Lara' : 'Giorgio';
+        utter.onstart = () => setVisualState('talking', `${personaName} hablando (${findLang(seg.lang).name})...`);
         utter.onend = finishSeg;
         utter.onerror = finishSeg;
         setTimeout(finishSeg, Math.max(3500, seg.text.length * 140));
@@ -780,8 +1857,7 @@
         const reader = new FileReader();
         reader.onloadend = () => {
           const res = reader.result || '';
-          const base64 = res.split(',')[1] || '';
-          resolve(base64);
+          resolve(res.split(',')[1] || '');
         };
         reader.onerror = reject;
         reader.readAsDataURL(blob);
@@ -800,8 +1876,11 @@
       if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
 
-      const langA = findLang(langASelect.value);
-      const langB = findLang(langBSelect.value);
+      const langA = findLang(langACode);
+      const langB = findLang(langBCode);
+      const personaDesc = persona === 'lara'
+        ? `Eres Lara, una amiga bilingüe cálida, cercana y amistosa`
+        : `Eres Giorgio, un amigo bilingüe cálido, cercano y amistoso`;
 
       const historyBlock = conversationHistory.length
         ? `\nCONTEXTO RECIENTE (últimos turnos):\n${conversationHistory.map(t => `- Usuario: "${t.user}" | Respuesta: "${t.assistant}"`).join('\n')}\n`
@@ -827,20 +1906,19 @@ Responde ÚNICAMENTE en JSON válido con este formato:
   "correction": ""
 }`;
       } else {
-        const level = friendLevel.value;
-        instruction = `Eres un amigo bilingüe nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langA.name} (${langA.code}).
-Nivel de corrección: ${level}.
+        instruction = `${personaDesc}, nativa/o en ${langB.name} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langA.name} (${langA.code}).
+Nivel de corrección: ${levelValue}.
 ${inputRule}
 ${historyBlock}
 REGLAS:
 1. El usuario puede mezclar ${langA.name} y ${langB.name} en la misma frase; comprende ambos idiomas sin confundirte.
-2. Conversa de forma natural y breve (1 o 2 frases) en ${langB.name}.
+2. Conversa de forma natural, cercana y breve (1 o 2 frases) en ${langB.name}.
 3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langA.name}, respóndele primero en ${langA.name} (breve y claro), y luego continúa la charla en ${langB.name}.
 4. Si el usuario comete un error claro al intentar hablar ${langB.name}, incluye una corrección corta hablada en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
-  "direction": "Amigo (${langA.name} ↔ ${langB.name})",
+  "direction": "${persona === 'lara' ? 'Lara' : 'Giorgio'} (${langA.name} ↔ ${langB.name})",
   "segments": [
     {"lang": "${langA.code} o ${langB.code}", "text": "frase en ese idioma exacto"},
     {"lang": "${langB.code}", "text": "continuación natural en ${langB.name}"}
@@ -851,12 +1929,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
       const parts = [];
       if (audioBase64) {
-        parts.push({
-          inline_data: {
-            mime_type: mimeType,
-            data: audioBase64
-          }
-        });
+        parts.push({ inline_data: { mime_type: mimeType, data: audioBase64 } });
         parts.push({ text: 'Escucha este audio y responde en el JSON indicado.' });
       } else {
         parts.push({ text });
@@ -881,7 +1954,8 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
 
       const data = await res.json();
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      raw = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
       return JSON.parse(raw);
     }
 
@@ -892,7 +1966,9 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       try {
         const result = await askGemini({ text, audioBase64, mimeType });
         const heardText = (isTyped ? text : (result.heard || '')).trim();
-        const segments = Array.isArray(result.segments) ? result.segments : [];
+        const segments = (Array.isArray(result.segments) ? result.segments : [])
+          .filter(s => s && s.text && s.text.trim())
+          .map(s => ({ lang: findLang(s.lang || langBCode).code, text: s.text.trim() }));
 
         if (!heardText && segments.length === 0) {
           setBusyUI(false);
@@ -903,21 +1979,27 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         const combinedText = segments.map(s => s.text).join(' ');
 
         conversationHistory.push({ user: heardText, assistant: combinedText });
-        if (conversationHistory.length > MAX_HISTORY_TURNS) {
-          conversationHistory.shift();
-        }
+        if (conversationHistory.length > MAX_HISTORY_TURNS) conversationHistory.shift();
 
-        addMessage({
+        const entry = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          persona,
           meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
           original: heardText || '(audio)',
           output: combinedText,
-          correction: result.correction || ''
-        });
+          correction: result.correction || '',
+          segments
+        };
+
+        messagesLog.unshift(entry);
+        if (messagesLog.length > 60) messagesLog.pop();
+        saveJSON('tf_messages', messagesLog);
+        renderAllLists();
 
         speakSegments(segments, () => {
           setBusyUI(false);
           setVisualState('idle', isMuted ? 'Listo (modo silencio).' : 'Listo. Mantén pulsado o escribe abajo.');
-        });
+        }, false, persona);
       } catch (err) {
         setBusyUI(false);
         if (err.message === 'API_KEY_MISSING') {
@@ -941,12 +2023,13 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         return;
       }
       textInput.value = '';
+      resizeTextInput();
       processInteraction({ text: val, isTyped: true });
     }
 
     btnSend.addEventListener('click', sendTypedMessage);
     textInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         sendTypedMessage();
       }
@@ -988,6 +2071,8 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!isHolding) {
           stopMediaStream();
+          btnHold.classList.remove('holding');
+          btnHold.textContent = '🎙️ Mantén pulsado para hablar';
           return;
         }
         const mimeType = getSupportedMimeType();
@@ -1042,11 +2127,16 @@ Responde ÚNICAMENTE en JSON válido con este formato:
     btnHold.addEventListener('pointerup', endHold);
     btnHold.addEventListener('pointercancel', endHold);
     btnHold.addEventListener('pointerleave', (e) => { if (isHolding) endHold(e); });
+    btnHold.addEventListener('contextmenu', (e) => e.preventDefault());
 
     window.addEventListener('offline', () => {
       if (isHolding) endHold();
       setVisualState('idle', 'Falla de señal 🚧', 'error');
     });
+
+    /* Inicialización */
+    syncPersonaUI();
+    renderAllLists();
   </script>
 </body>
 </html>
