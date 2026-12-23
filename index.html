@@ -3,212 +3,470 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Translator Friend</title>
+  <title>Fausto AI — Traductor Inteligente</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #04091a;
+      --bg-glow-1: rgba(0, 212, 255, 0.16);
+      --bg-glow-2: rgba(139, 92, 246, 0.18);
+      --card: rgba(10, 20, 48, 0.78);
+      --border: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --active: #10b981;
+      --muted: #93c5fd;
+      --cyan: #06b6d4;
+      --violet: #8b5cf6;
+      --pink: #a855f7;
       --danger: #ef4444;
       --warn: #f59e0b;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 14px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      padding: 14px 12px 28px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--text);
+      min-height: 100vh;
       max-width: 520px;
       margin-inline: auto;
+      background:
+        radial-gradient(circle at 18% 8%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 85% 22%, var(--bg-glow-2), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 50%),
+        var(--bg);
     }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(6,182,212,0.28), rgba(139,92,246,0.35));
+      border: 1px solid rgba(56,189,248,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.05;
+    }
+    .brand-title span {
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e0f2fe;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+    }
+
+    /* Paneles estilo cristal + neón */
     .panel {
       background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-      border: 1px solid #334155;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 22px rgba(14, 165, 233, 0.12), inset 0 0 18px rgba(139, 92, 246, 0.06);
     }
+
     .row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
+      align-items: center;
     }
     .row:last-child { margin-bottom: 0; }
+
     input, select, button {
       font-size: 14px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
+      border-radius: 13px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(5, 11, 28, 0.85);
       color: var(--text);
-      padding: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #22d3ee;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
     }
     input, select { width: 100%; }
     button {
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
     }
+
+    /* Desplegable API Key */
+    #apiPanel {
+      display: none;
+      margin-bottom: 10px;
+    }
+    #apiPanel.open {
+      display: block;
+    }
+
+    /* Tabs de modo */
     .mode-tabs button {
       flex: 1;
-      background: #334155;
-      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 11px 8px;
+      font-size: 13px;
+      line-height: 1.25;
+      transition: all 0.2s ease;
     }
     .mode-tabs button.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
       color: #fff;
+      border-color: rgba(103, 232, 249, 0.8);
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.45);
     }
-    .avatar-box {
+
+    /* Botón intercambiar idiomas */
+    #btnSwap {
+      flex: 0 0 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Zona del avatar robótico + ondas */
+    .avatar-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 0 6px;
+      padding: 6px 0 10px;
     }
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+    .wave {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 54px;
+    }
+    .wave span {
+      display: block;
+      width: 4px;
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #22d3ee, #a855f7);
+      opacity: 0.45;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .wave span:nth-child(2) { height: 26px; }
+    .wave span:nth-child(3) { height: 38px; }
+    .wave span:nth-child(4) { height: 22px; }
+    .wave span:nth-child(5) { height: 12px; }
+
+    .active-wave .wave span {
+      opacity: 1;
+      animation: waveBounce 0.7s ease-in-out infinite alternate;
+    }
+    .active-wave .wave span:nth-child(2) { animation-delay: 0.12s; }
+    .active-wave .wave span:nth-child(3) { animation-delay: 0.24s; }
+    .active-wave .wave span:nth-child(4) { animation-delay: 0.36s; }
+    .active-wave .wave span:nth-child(5) { animation-delay: 0.48s; }
+
+    @keyframes waveBounce {
+      from { transform: scaleY(0.45); }
+      to { transform: scaleY(1.25); }
+    }
+
+    .avatar-ring {
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(6,182,212,0.22) 0%, rgba(4,9,26,0.9) 70%);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.35), inset 0 0 18px rgba(139, 92, 246, 0.25);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .listening .avatar-ring {
+      border-color: #22d3ee;
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.75), 0 0 14px rgba(168, 85, 247, 0.6);
+    }
+    .talking .avatar-ring {
+      border-color: #a855f7;
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.75), 0 0 14px rgba(34, 211, 238, 0.5);
+    }
+    .thinking .avatar-ring {
+      border-color: #f59e0b;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.55);
+    }
+
     .avatar {
-      width: 128px;
-      height: 128px;
-      transform-origin: center bottom;
-      animation: breathe 3.4s ease-in-out infinite;
+      width: 112px;
+      height: 112px;
+      animation: float 3.2s ease-in-out infinite;
     }
-    @keyframes breathe {
-      0%, 100% { transform: scaleY(1) translateY(0); }
-      50% { transform: scaleY(1.02) translateY(-2px); }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
     .blink {
-      transform-origin: center;
-      animation: blink 4.5s infinite;
+      transform-origin: center 54px;
+      animation: blink 4.2s infinite;
     }
     @keyframes blink {
       0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.1); }
+      95% { transform: scaleY(0.12); }
     }
-    .talking .mouth-open {
-      animation: talk 0.22s ease-in-out infinite alternate;
-      transform-origin: center 78px;
+    .talking .mouth-talk {
+      animation: talk 0.2s ease-in-out infinite alternate;
+      transform-origin: 60px 67px;
     }
     @keyframes talk {
-      from { transform: scaleY(0.35); }
-      to { transform: scaleY(1.25); }
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.3); }
     }
-    .listening .pulse-ring {
-      opacity: 1;
-      animation: pulse 1.2s ease-out infinite;
-      transform-origin: center;
-    }
-    @keyframes pulse {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      100% { transform: scale(1.16); opacity: 0; }
-    }
-    .thinking .head-group {
-      animation: tilt 1.1s ease-in-out infinite alternate;
-      transform-origin: 60px 95px;
-    }
-    @keyframes tilt {
-      from { transform: rotate(-4deg); }
-      to { transform: rotate(4deg); }
-    }
-    .pulse-ring { opacity: 0; }
+
     .status {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #67e8f9;
+      margin-top: 8px;
       text-align: center;
       min-height: 18px;
     }
     .status.error { color: #fca5a5; }
-    .status.ok { color: #6ee7b7; }
+    .status.ok { color: #5eead4; }
+
+    /* Botón principal Push-to-talk neón */
     #btnHold {
       width: 100%;
-      padding: 18px 14px;
+      padding: 16px 14px;
       font-size: 16px;
-      background: var(--active);
-      color: #052e16;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4 0%, #6366f1 50%, #a855f7 100%);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.45), 0 0 18px rgba(168, 85, 247, 0.35);
+      border: 1px solid rgba(165, 243, 252, 0.65);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.08s ease, background 0.15s ease;
+      transition: transform 0.08s ease, filter 0.15s ease;
     }
     #btnHold.holding {
-      background: var(--danger);
-      color: #fff;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.7);
       transform: scale(0.98);
     }
     #btnHold:disabled, #btnSend:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
-    #btnSend {
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 16px;
-      white-space: nowrap;
+
+    /* Barra de acciones de escritura (Silencio + Enviar ARRIBA, texto COMPLETO abajo) */
+    .compose-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .compose-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
     #btnMute {
-      background: #334155;
-      color: #e2e8f0;
-      padding: 10px 12px;
-      white-space: nowrap;
-      font-size: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     #btnMute.muted {
-      background: var(--warn);
-      color: #1e293b;
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warn);
+      color: #fde68a;
     }
+    #btnSend {
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      color: #fff;
+      padding: 8px 18px;
+      font-size: 13px;
+      border: 1px solid rgba(165, 243, 252, 0.5);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
+    }
+    #textInput {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      border-radius: 14px;
+      background: rgba(5, 11, 28, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    /* Sliders */
     .sliders {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
+      color: #bae6fd;
+      margin-top: 12px;
     }
-    .sliders label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .sliders label {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sliders input[type="range"] {
+      padding: 0;
+      border: none;
+      background: transparent;
+      accent-color: #22d3ee;
+    }
+    .sliders label:last-child input[type="range"] {
+      accent-color: #a855f7;
+    }
+
+    /* Historial */
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .log-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+    .tiny-btn {
+      background: rgba(15, 23, 42, 0.8);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+    }
     #log {
-      max-height: 280px;
+      max-height: 290px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .msg {
-      background: #0f172a;
-      border-left: 3px solid var(--primary);
-      padding: 8px 10px;
-      border-radius: 8px;
+      background: rgba(4, 10, 26, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-left: 3px solid #22d3ee;
+      padding: 10px 12px;
+      border-radius: 12px;
       font-size: 14px;
-      line-height: 1.35;
+      line-height: 1.4;
     }
     .msg .meta {
       font-size: 11px;
-      color: var(--muted);
+      color: #7dd3fc;
       margin-bottom: 3px;
     }
-    .msg .tr { color: #e2e8f0; margin-top: 3px; font-weight: 500; }
-    .msg .corr { color: #fde68a; font-size: 12px; margin-top: 4px; }
-    .tiny-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid #334155;
-      padding: 4px 8px;
+    .msg .tr {
+      color: #f8fafc;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .msg .corr {
+      color: #fde68a;
       font-size: 12px;
+      margin-top: 5px;
+      font-style: italic;
     }
   </style>
 </head>
 <body>
 
-  <!-- Configuración API -->
-  <div class="panel">
-    <div class="row">
-      <input id="apiKey" type="password" placeholder="Pega tu Gemini API key (se guarda solo en este móvil)" />
+  <!-- Header estilo Fausto AI -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">A文</div>
+      <div>
+        <div class="brand-title">Fausto <span>AI</span></div>
+        <div class="brand-sub">Traductor Inteligente • Conecta idiomas</div>
+      </div>
     </div>
+    <button id="btnSettings" class="icon-btn" title="Configurar API Key">⚙️</button>
+  </div>
+
+  <!-- API Key ocultable desde el engranaje -->
+  <div class="panel" id="apiPanel">
+    <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">Tu Gemini API Key (se guarda solo en este móvil):</div>
+    <div class="row">
+      <input id="apiKey" type="password" placeholder="Pega tu Gemini API key..." />
+    </div>
+  </div>
+
+  <!-- Modos e Idiomas -->
+  <div class="panel">
     <div class="row mode-tabs">
-      <button id="modeBridge" class="active">Modo Puente (2 idiomas)</button>
-      <button id="modeFriend">Modo Amigo (bilingüe)</button>
+      <button id="modeBridge" class="active">💬 Modo Puente<br><span style="font-weight:500;font-size:11px;">(2 idiomas)</span></button>
+      <button id="modeFriend">👥 Modo Amigo<br><span style="font-weight:500;font-size:11px;">(bilingüe)</span></button>
     </div>
     <div class="row">
       <select id="langA"></select>
+      <button id="btnSwap" title="Intercambiar idiomas">⇄</button>
       <select id="langB"></select>
     </div>
     <div class="row" id="levelRow" style="display:none;">
@@ -220,42 +478,74 @@
     </div>
   </div>
 
-  <!-- Avatar + Estado + Push-to-talk + Modo escritura + Silencio -->
-  <div class="panel">
-    <div class="avatar-box">
-      <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <circle class="pulse-ring" cx="60" cy="60" r="50" fill="none" stroke="#ef4444" stroke-width="3" />
-        <g class="head-group">
-          <path d="M26 112 C28 90, 92 90, 94 112" fill="#334155" />
-          <circle cx="60" cy="58" r="32" fill="#f1c27d" />
-          <path d="M28 54 C28 24, 92 24, 92 54 C84 40, 36 40, 28 54 Z" fill="#1e293b" />
-          <g class="blink">
-            <ellipse cx="48" cy="56" rx="4" ry="4.5" fill="#0f172a" />
-            <ellipse cx="72" cy="56" rx="4" ry="4.5" fill="#0f172a" />
-          </g>
-          <path id="mouthIdle" d="M49 75 Q60 82 71 75" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round" />
-          <ellipse id="mouthTalk" class="mouth-open" cx="60" cy="77" rx="8" ry="6" fill="#7c2d12" style="display:none;" />
-        </g>
-      </svg>
+  <!-- Avatar Robot + Ondas + Botón Push-to-talk + Escritura horizontal -->
+  <div class="panel" id="stagePanel">
+    <div class="avatar-stage">
+      <div class="avatar-row">
+        <div class="wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="avatar-ring">
+          <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+              <linearGradient id="botBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#cbd5e1" />
+              </linearGradient>
+            </defs>
+            <!-- Hombros -->
+            <path d="M32 108 C35 89, 85 89, 88 108 Z" fill="url(#botBody)" />
+            <!-- Auriculares -->
+            <rect x="19" y="46" width="12" height="28" rx="6" fill="url(#neonGrad)" />
+            <rect x="89" y="46" width="12" height="28" rx="6" fill="url(#neonGrad)" />
+            <path d="M25 50 C25 18, 95 18, 95 50" stroke="url(#neonGrad)" stroke-width="5" fill="none" stroke-linecap="round" />
+            <!-- Cabeza robot -->
+            <rect x="28" y="34" width="64" height="52" rx="22" fill="url(#botBody)" />
+            <!-- Visor oscuro -->
+            <rect x="35" y="42" width="50" height="36" rx="14" fill="#060e24" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" />
+            <!-- Ojos neón -->
+            <g class="blink">
+              <path d="M44 57 Q49 50 54 57" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round" />
+              <path d="M66 57 Q71 50 76 57" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round" />
+            </g>
+            <!-- Sonrisa idle -->
+            <path id="mouthIdle" d="M51 67 Q60 73 69 67" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round" />
+            <!-- Boca hablando -->
+            <ellipse id="mouthTalk" class="mouth-talk" cx="60" cy="67" rx="7" ry="4.5" fill="#a855f7" style="display:none;" />
+          </svg>
+        </div>
+
+        <div class="wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
       <div id="status" class="status">Listo. Mantén pulsado o escribe abajo.</div>
     </div>
 
     <div class="row">
-      <button id="btnHold">Mantén pulsado para hablar</button>
+      <button id="btnHold">🎙️ Mantén pulsado para hablar</button>
     </div>
 
-    <!-- Modo escritura + Botón de silencio -->
-    <div class="row">
-      <input id="textInput" type="text" placeholder="O escribe aquí tu mensaje..." />
-      <button id="btnMute" title="Activar o silenciar voz">🔊</button>
-      <button id="btnSend">Enviar</button>
+    <!-- Nuevo acomodo: Silenciador y Enviar ARRIBA, cuadro de texto COMPLETO en horizontal -->
+    <div class="compose-box">
+      <div class="compose-actions">
+        <button id="btnMute" title="Activar o silenciar voz">🔊 Voz ON</button>
+        <button id="btnSend">Enviar ➤</button>
+      </div>
+      <input id="textInput" type="text" placeholder="💬 O escribe aquí tu mensaje completo..." />
     </div>
 
     <div class="sliders">
-      <label>Velocidad: <span id="rateVal">1.0</span>
+      <label>⚡ Velocidad: <span id="rateVal">1.0</span>
         <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
-      <label>Tono: <span id="pitchVal">1.0</span>
+      <label>🎵 Tono: <span id="pitchVal">1.0</span>
         <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
     </div>
@@ -263,8 +553,8 @@
 
   <!-- Historial -->
   <div class="panel">
-    <div class="row" style="justify-content: space-between; align-items: center;">
-      <span style="font-size: 13px; color: var(--muted);">Conversación (audio bilingüe real + contexto)</span>
+    <div class="log-header">
+      <span class="log-title">💬 Conversación (audio bilingüe + contexto)</span>
       <button id="btnClear" class="tiny-btn">Limpiar</button>
     </div>
     <div id="log"></div>
@@ -284,14 +574,17 @@
       { code: 'ja-JP', short: 'ja', name: 'Japonés' }
     ];
 
+    const btnSettings = document.getElementById('btnSettings');
+    const apiPanel = document.getElementById('apiPanel');
     const apiKeyInput = document.getElementById('apiKey');
     const langASelect = document.getElementById('langA');
     const langBSelect = document.getElementById('langB');
+    const btnSwap = document.getElementById('btnSwap');
     const modeBridgeBtn = document.getElementById('modeBridge');
     const modeFriendBtn = document.getElementById('modeFriend');
     const levelRow = document.getElementById('levelRow');
     const friendLevel = document.getElementById('friendLevel');
-    const avatar = document.getElementById('avatar');
+    const stagePanel = document.getElementById('stagePanel');
     const mouthIdle = document.getElementById('mouthIdle');
     const mouthTalk = document.getElementById('mouthTalk');
     const statusEl = document.getElementById('status');
@@ -314,10 +607,13 @@
     let conversationHistory = [];
     const MAX_HISTORY_TURNS = 6;
 
+    btnSettings.addEventListener('click', () => {
+      apiPanel.classList.toggle('open');
+    });
+
     function updateMuteUI() {
-      btnMute.textContent = isMuted ? '🔇' : '🔊';
+      btnMute.textContent = isMuted ? '🔇 Silencio' : '🔊 Voz ON';
       btnMute.classList.toggle('muted', isMuted);
-      btnMute.title = isMuted ? 'Voz silenciada (toca para activar)' : 'Voz activa (toca para silenciar)';
     }
     updateMuteUI();
 
@@ -342,7 +638,14 @@
     langASelect.value = 'es-ES';
     langBSelect.value = 'it-IT';
 
+    btnSwap.addEventListener('click', () => {
+      const tmp = langASelect.value;
+      langASelect.value = langBSelect.value;
+      langBSelect.value = tmp;
+    });
+
     apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+    if (!apiKeyInput.value) apiPanel.classList.add('open');
     apiKeyInput.addEventListener('change', () => {
       localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
     });
@@ -372,11 +675,11 @@
     window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
 
     function setVisualState(newState, message, kind = '') {
-      avatar.classList.remove('listening', 'thinking', 'talking');
-      if (newState === 'listening') avatar.classList.add('listening');
-      if (newState === 'thinking') avatar.classList.add('thinking');
+      stagePanel.classList.remove('listening', 'thinking', 'talking', 'active-wave');
+      if (newState === 'listening') stagePanel.classList.add('listening', 'active-wave');
+      if (newState === 'thinking') stagePanel.classList.add('thinking');
       if (newState === 'talking') {
-        avatar.classList.add('talking');
+        stagePanel.classList.add('talking', 'active-wave');
         mouthIdle.style.display = 'none';
         mouthTalk.style.display = 'block';
       } else {
@@ -391,7 +694,7 @@
       isBusy = busy;
       btnHold.disabled = busy;
       btnSend.disabled = busy;
-      btnHold.textContent = busy ? 'Procesando...' : 'Mantén pulsado para hablar';
+      btnHold.textContent = busy ? '⏳ Procesando...' : '🎙️ Mantén pulsado para hablar';
     }
 
     function escapeHtml(s) {
@@ -618,6 +921,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       } catch (err) {
         setBusyUI(false);
         if (err.message === 'API_KEY_MISSING') {
+          apiPanel.classList.add('open');
           setVisualState('idle', 'Falta tu clave API de Gemini.', 'error');
         } else if (err.message === 'OFFLINE' || !navigator.onLine) {
           setVisualState('idle', 'Falla de señal 🚧', 'error');
@@ -632,6 +936,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       const val = textInput.value.trim();
       if (!val) return;
       if (!apiKeyInput.value.trim()) {
+        apiPanel.classList.add('open');
         setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
         return;
       }
@@ -659,6 +964,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       e.preventDefault();
       if (isBusy || isHolding) return;
       if (!apiKeyInput.value.trim()) {
+        apiPanel.classList.add('open');
         setVisualState('idle', 'Pega primero tu Gemini API key arriba.', 'error');
         return;
       }
@@ -675,7 +981,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       audioChunks = [];
       holdStartTime = Date.now();
       btnHold.classList.add('holding');
-      btnHold.textContent = 'Grabando... suelta para enviar';
+      btnHold.textContent = '🔴 Grabando... suelta para enviar';
       setVisualState('listening', 'Escuchando...', 'ok');
 
       try {
@@ -700,7 +1006,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
             return;
           }
           const blob = new Blob(audioChunks, { type: finalMime });
-          const cleanMime = finalMime.split(';')[0]; // ej. audio/webm o audio/mp4
+          const cleanMime = finalMime.split(';')[0];
           try {
             const base64 = await blobToBase64(blob);
             processInteraction({ audioBase64: base64, mimeType: cleanMime, isTyped: false });
@@ -714,7 +1020,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         isHolding = false;
         stopMediaStream();
         btnHold.classList.remove('holding');
-        btnHold.textContent = 'Mantén pulsado para hablar';
+        btnHold.textContent = '🎙️ Mantén pulsado para hablar';
         setVisualState('idle', 'Permiso de micrófono denegado.', 'error');
       }
     }
@@ -724,7 +1030,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (!isHolding) return;
       isHolding = false;
       btnHold.classList.remove('holding');
-      btnHold.textContent = 'Mantén pulsado para hablar';
+      btnHold.textContent = '🎙️ Mantén pulsado para hablar';
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         try { mediaRecorder.stop(); } catch { stopMediaStream(); }
       } else {
