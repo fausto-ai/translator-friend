@@ -146,6 +146,17 @@
       padding: 10px 16px;
       white-space: nowrap;
     }
+    #btnMute {
+      background: #334155;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      white-space: nowrap;
+      font-size: 16px;
+    }
+    #btnMute.muted {
+      background: var(--warn);
+      color: #1e293b;
+    }
     .sliders {
       display: flex;
       gap: 10px;
@@ -209,7 +220,7 @@
     </div>
   </div>
 
-  <!-- Avatar + Estado + Push-to-talk + Modo escritura -->
+  <!-- Avatar + Estado + Push-to-talk + Modo escritura + Silencio -->
   <div class="panel">
     <div class="avatar-box">
       <svg id="avatar" class="avatar" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
@@ -233,9 +244,10 @@
       <button id="btnHold">Mantén pulsado para hablar</button>
     </div>
 
-    <!-- Nuevo: Modo escritura -->
+    <!-- Modo escritura + Botón de silencio -->
     <div class="row">
       <input id="textInput" type="text" placeholder="O escribe aquí tu mensaje..." />
+      <button id="btnMute" title="Activar o silenciar voz">🔊</button>
       <button id="btnSend">Enviar</button>
     </div>
 
@@ -287,6 +299,7 @@
     const statusEl = document.getElementById('status');
     const btnHold = document.getElementById('btnHold');
     const textInput = document.getElementById('textInput');
+    const btnMute = document.getElementById('btnMute');
     const btnSend = document.getElementById('btnSend');
     const logEl = document.getElementById('log');
     const rateInput = document.getElementById('rate');
@@ -295,11 +308,32 @@
     let mode = 'bridge';
     let isHolding = false;
     let isBusy = false;
+    let isMuted = localStorage.getItem('tf_muted') === '1';
     let recognition = null;
     let transcriptBuffer = '';
-    // Memoria de los últimos turnos para mantener el hilo del contexto
     let conversationHistory = [];
     const MAX_HISTORY_TURNS = 6;
+
+    function updateMuteUI() {
+      btnMute.textContent = isMuted ? '🔇' : '🔊';
+      btnMute.classList.toggle('muted', isMuted);
+      btnMute.title = isMuted ? 'Voz silenciada (toca para activar)' : 'Voz activa (toca para silenciar)';
+    }
+    updateMuteUI();
+
+    btnMute.addEventListener('click', () => {
+      isMuted = !isMuted;
+      localStorage.setItem('tf_muted', isMuted ? '1' : '0');
+      updateMuteUI();
+      if (isMuted) {
+        window.speechSynthesis.cancel();
+        if (!isHolding && !isBusy) {
+          setVisualState('idle', 'Modo silencio activo (solo texto).');
+        }
+      } else if (!isHolding && !isBusy) {
+        setVisualState('idle', 'Voz activada.');
+      }
+    });
 
     LANGS.forEach(l => {
       langASelect.add(new Option(l.name, l.code));
@@ -390,6 +424,11 @@
     }
 
     function speakSegments(segments, onDone) {
+      if (isMuted) {
+        onDone();
+        return;
+      }
+
       const list = (segments || []).filter(s => s && s.text && s.text.trim());
       if (list.length === 0) { onDone(); return; }
 
@@ -397,7 +436,7 @@
       let idx = 0;
 
       function next() {
-        if (idx >= list.length) {
+        if (isMuted || idx >= list.length) {
           onDone();
           return;
         }
@@ -526,14 +565,13 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
         const combinedText = segments.map(s => s.text).join(' ');
 
-        // Guardar en el historial de contexto
         conversationHistory.push({ user: clean, assistant: combinedText });
         if (conversationHistory.length > MAX_HISTORY_TURNS) {
           conversationHistory.shift();
         }
 
         addMessage({
-          meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤'),
+          meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
           original: clean,
           output: combinedText,
           correction: result.correction || ''
@@ -541,7 +579,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
         speakSegments(segments, () => {
           setBusyUI(false);
-          setVisualState('idle', 'Listo. Mantén pulsado o escribe abajo.');
+          setVisualState('idle', isMuted ? 'Listo (modo silencio).' : 'Listo. Mantén pulsado o escribe abajo.');
         });
       } catch (err) {
         setBusyUI(false);
@@ -555,7 +593,6 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
     }
 
-    // Envío desde modo escritura
     function sendTypedMessage() {
       if (isBusy || isHolding) return;
       const val = textInput.value.trim();
