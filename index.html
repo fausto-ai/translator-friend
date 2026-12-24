@@ -449,6 +449,7 @@
       text-align: center;
       min-height: 19px;
       line-height: 1.3;
+      word-break: break-word;
     }
     .status.error { color: #fca5a5; }
     .status.ok { color: var(--ok); }
@@ -550,7 +551,7 @@
     /* Sliders */
     .sliders {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       font-size: 12px;
       color: #bae6fd;
       margin-top: 12px;
@@ -559,7 +560,18 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+    }
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .slider-top strong {
+      font-weight: 700;
+      color: #e0f2fe;
     }
     .sliders input[type="range"] {
       padding: 0;
@@ -889,7 +901,7 @@
     <button id="btnSettings" class="icon-btn" title="Configuración">⚙️</button>
   </div>
 
-  <!-- Panel Configuración: Idioma de la app + API Key oculta -->
+  <!-- Panel Configuración: Idioma de la app + Modelo Gemini + API Key oculta -->
   <div class="panel settings-inline" id="apiPanel">
     <div class="settings-label" id="lblUiLang">🌐 Idioma de la app</div>
     <div class="row">
@@ -901,6 +913,20 @@
         <span class="picker-chev">▾</span>
       </button>
     </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-label" id="lblModel">🤖 Modelo Gemini</div>
+    <div class="row">
+      <button id="pickerModel" class="picker-btn violet" type="button">
+        <span class="picker-main">
+          <span class="picker-flag" id="modelIco">🚀</span>
+          <span class="picker-label" id="modelLabel">Gemini 3.8 Flash</span>
+        </span>
+        <span class="picker-chev">▾</span>
+      </button>
+    </div>
+    <div class="helper-note" id="modelHelper">Salto automático activo: si un modelo responde 503, 429 o error temporal, prueba el siguiente.</div>
 
     <div class="settings-divider"></div>
 
@@ -1244,10 +1270,12 @@
     </div>
 
     <div class="sliders">
-      <label><span id="lblRate">⚡ Velocidad:</span> <span id="rateVal">1.0</span>
+      <label>
+        <span class="slider-top"><span id="lblRate">⚡ Velocidad</span><strong id="rateVal">1.0</strong></span>
         <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
-      <label><span id="lblPitch">🎵 Tono:</span> <span id="pitchVal">1.0</span>
+      <label>
+        <span class="slider-top"><span id="lblPitch">🎵 Tono</span><strong id="pitchVal">1.0</strong></span>
         <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
     </div>
@@ -1275,6 +1303,12 @@
   </div>
 
   <script>
+    const GEMINI_MODELS = [
+      { id: 'gemini-3.8-flash', ico: '🚀', label: 'Gemini 3.8 Flash' },
+      { id: 'gemini-3.1-flash-lite', ico: '⚡', label: 'Gemini 3.1 Flash-Lite' },
+      { id: 'gemini-3.6-flash', ico: '🛡️', label: 'Gemini 3.6 Flash' }
+    ];
+
     const UI_LANGS = [
       { code: 'es', name: 'Español', flag: '🇪🇸' },
       { code: 'it', name: 'Italiano', flag: '🇮🇹' },
@@ -1312,6 +1346,14 @@
       es: {
         tagline: 'Conecta idiomas, sin límites',
         uiLangLabel: '🌐 Idioma de la app',
+        modelLabel: '🤖 Modelo Gemini',
+        modelHelper: 'Salto automático activo: si un modelo responde 503, 429 o error temporal, prueba el siguiente.',
+        sheetModel: 'Modelo Gemini',
+        models: {
+          'gemini-3.8-flash': 'Recomendado • mejor nivel bilingüe y audio',
+          'gemini-3.1-flash-lite': 'Más rápido y económico • audio y JSON',
+          'gemini-3.6-flash': 'Respaldo estable • audio y texto'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Pega tu Gemini API key...',
         apiHelper: 'Oculta en pantalla y guardada únicamente en la memoria local de este dispositivo.',
@@ -1341,8 +1383,8 @@
         btnMuteOff: '🔇 Silencio',
         btnSend: 'Enviar ➤',
         placeholder: '💬 O escribe aquí tu mensaje completo...',
-        rate: '⚡ Velocidad:',
-        pitch: '🎵 Tono:',
+        rate: '⚡ Velocidad',
+        pitch: '🎵 Tono',
         logTitle: '💬 Conversación',
         clear: 'Limpiar',
         empty: 'Pulsa Iniciar para que el robot te salude primero.',
@@ -1380,6 +1422,14 @@
       it: {
         tagline: 'Connetti le lingue, senza limiti',
         uiLangLabel: '🌐 Lingua dell’app',
+        modelLabel: '🤖 Modello Gemini',
+        modelHelper: 'Cambio automatico attivo: se un modello dà 503, 429 o errore temporaneo, passa al successivo.',
+        sheetModel: 'Modello Gemini',
+        models: {
+          'gemini-3.8-flash': 'Consigliato • miglior livello bilingue e audio',
+          'gemini-3.1-flash-lite': 'Più veloce ed economico • audio e JSON',
+          'gemini-3.6-flash': 'Riserva stabile • audio e testo'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Incolla la tua API key di Gemini...',
         apiHelper: 'Nascosta sullo schermo e salvata solo nella memoria locale di questo dispositivo.',
@@ -1409,8 +1459,8 @@
         btnMuteOff: '🔇 Silenzio',
         btnSend: 'Invia ➤',
         placeholder: '💬 Oppure scrivi qui il tuo messaggio...',
-        rate: '⚡ Velocità:',
-        pitch: '🎵 Tono:',
+        rate: '⚡ Velocità',
+        pitch: '🎵 Tono',
         logTitle: '💬 Conversazione',
         clear: 'Pulisci',
         empty: 'Premi Inizia per farti salutare per primo dal robot.',
@@ -1448,6 +1498,14 @@
       en: {
         tagline: 'Connect languages, without limits',
         uiLangLabel: '🌐 App language',
+        modelLabel: '🤖 Gemini Model',
+        modelHelper: 'Auto-fallback enabled: if a model returns 503, 429, or a temporary error, it switches to the next one.',
+        sheetModel: 'Gemini Model',
+        models: {
+          'gemini-3.8-flash': 'Recommended • best bilingual quality & audio',
+          'gemini-3.1-flash-lite': 'Faster & cheaper • audio & JSON',
+          'gemini-3.6-flash': 'Stable backup • audio & text'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Paste your Gemini API key...',
         apiHelper: 'Hidden on screen and stored only in this device’s local memory.',
@@ -1477,8 +1535,8 @@
         btnMuteOff: '🔇 Muted',
         btnSend: 'Send ➤',
         placeholder: '💬 Or type your full message here...',
-        rate: '⚡ Speed:',
-        pitch: '🎵 Pitch:',
+        rate: '⚡ Speed',
+        pitch: '🎵 Pitch',
         logTitle: '💬 Conversation',
         clear: 'Clear',
         empty: 'Tap Start so the robot greets you first.',
@@ -1516,6 +1574,14 @@
       fr: {
         tagline: 'Connectez les langues, sans limites',
         uiLangLabel: '🌐 Langue de l’app',
+        modelLabel: '🤖 Modèle Gemini',
+        modelHelper: 'Bascule automatique active : en cas d’erreur 503, 429 ou temporaire, le modèle suivant est utilisé.',
+        sheetModel: 'Modèle Gemini',
+        models: {
+          'gemini-3.8-flash': 'Recommandé • meilleur niveau bilingue et audio',
+          'gemini-3.1-flash-lite': 'Plus rapide et économique • audio et JSON',
+          'gemini-3.6-flash': 'Secours stable • audio et texte'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Collez votre clé API Gemini...',
         apiHelper: 'Masquée à l’écran et enregistrée uniquement sur cet appareil.',
@@ -1545,8 +1611,8 @@
         btnMuteOff: '🔇 Silence',
         btnSend: 'Envoyer ➤',
         placeholder: '💬 Ou écrivez votre message ici...',
-        rate: '⚡ Vitesse :',
-        pitch: '🎵 Ton :',
+        rate: '⚡ Vitesse',
+        pitch: '🎵 Ton',
         logTitle: '💬 Conversation',
         clear: 'Effacer',
         empty: 'Appuyez sur Démarrer pour que le robot vous salue.',
@@ -1584,6 +1650,14 @@
       pt: {
         tagline: 'Conecte idiomas, sem limites',
         uiLangLabel: '🌐 Idioma do app',
+        modelLabel: '🤖 Modelo Gemini',
+        modelHelper: 'Troca automática ativa: se um modelo responder 503, 429 ou erro temporário, tenta o próximo.',
+        sheetModel: 'Modelo Gemini',
+        models: {
+          'gemini-3.8-flash': 'Recomendado • melhor nível bilíngue e áudio',
+          'gemini-3.1-flash-lite': 'Mais rápido e econômico • áudio e JSON',
+          'gemini-3.6-flash': 'Reserva estável • áudio e texto'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Cole sua chave API do Gemini...',
         apiHelper: 'Oculta na tela e salva apenas na memória local deste dispositivo.',
@@ -1613,8 +1687,8 @@
         btnMuteOff: '🔇 Silêncio',
         btnSend: 'Enviar ➤',
         placeholder: '💬 Ou escreva aqui sua mensagem completa...',
-        rate: '⚡ Velocidade:',
-        pitch: '🎵 Tom:',
+        rate: '⚡ Velocidade',
+        pitch: '🎵 Tom',
         logTitle: '💬 Conversa',
         clear: 'Limpar',
         empty: 'Toque em Iniciar para o robô te cumprimentar primeiro.',
@@ -1652,6 +1726,14 @@
       de: {
         tagline: 'Sprachen verbinden, ohne Grenzen',
         uiLangLabel: '🌐 App-Sprache',
+        modelLabel: '🤖 Gemini-Modell',
+        modelHelper: 'Automatischer Wechsel aktiv: bei 503, 429 oder temporärem Fehler wird das nächste Modell getestet.',
+        sheetModel: 'Gemini-Modell',
+        models: {
+          'gemini-3.8-flash': 'Empfohlen • beste zweisprachige Qualität & Audio',
+          'gemini-3.1-flash-lite': 'Schneller & günstiger • Audio & JSON',
+          'gemini-3.6-flash': 'Stabile Reserve • Audio & Text'
+        },
         apiKeyLabel: '🔑 Gemini API Key',
         apiKeyPlaceholder: 'Gemini API-Key einfügen...',
         apiHelper: 'Auf dem Bildschirm verborgen und nur lokal auf diesem Gerät gespeichert.',
@@ -1681,8 +1763,8 @@
         btnMuteOff: '🔇 Stumm',
         btnSend: 'Senden ➤',
         placeholder: '💬 Oder schreibe hier deine Nachricht...',
-        rate: '⚡ Tempo:',
-        pitch: '🎵 Tonhöhe:',
+        rate: '⚡ Tempo',
+        pitch: '🎵 Tonhöhe',
         logTitle: '💬 Gespräch',
         clear: 'Leeren',
         empty: 'Tippe auf Starten, damit der Roboter dich zuerst begrüßt.',
@@ -1722,6 +1804,7 @@
     const btnSettings = document.getElementById('btnSettings');
     const apiPanel = document.getElementById('apiPanel');
     const pickerUiLang = document.getElementById('pickerUiLang');
+    const pickerModel = document.getElementById('pickerModel');
     const apiKeyInput = document.getElementById('apiKey');
 
     const modeFriendBtn = document.getElementById('modeFriend');
@@ -1752,6 +1835,12 @@
 
     let uiLang = localStorage.getItem('tf_ui_lang') || 'es';
     if (!I18N[uiLang]) uiLang = 'es';
+
+    let selectedModel = localStorage.getItem('tf_model') || GEMINI_MODELS[0].id;
+    if (!GEMINI_MODELS.some(m => m.id === selectedModel)) {
+      selectedModel = GEMINI_MODELS[0].id;
+      localStorage.setItem('tf_model', selectedModel);
+    }
 
     let mode = 'friend'; // Izquierda por defecto: Modo Amigo Nativo
     let langACode = localStorage.getItem('tf_langA') || 'es-ES';
@@ -1790,6 +1879,10 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
+    function getCleanApiKey() {
+      return (apiKeyInput.value || '').replace(/\s+/g, '');
+    }
+
     function t(key, vars = {}) {
       const dict = I18N[uiLang] || I18N.es;
       let str = dict[key] != null ? dict[key] : (I18N.es[key] || '');
@@ -1818,6 +1911,14 @@
     function getLevelObj(val) {
       const map = (I18N[uiLang] && I18N[uiLang].levels) || I18N.es.levels;
       return map[val] || map.atento;
+    }
+
+    function getModelObj(id) {
+      return GEMINI_MODELS.find(m => m.id === id) || GEMINI_MODELS[0];
+    }
+
+    function getModelDesc(id) {
+      return (I18N[uiLang] && I18N[uiLang].models && I18N[uiLang].models[id]) || I18N.es.models[id] || '';
     }
 
     function escapeHtml(s) {
@@ -1971,6 +2072,10 @@
       document.getElementById('flagUi').textContent = u.flag;
       document.getElementById('labelUi').textContent = u.name;
 
+      const m = getModelObj(selectedModel);
+      document.getElementById('modelIco').textContent = m.ico;
+      document.getElementById('modelLabel').textContent = m.label;
+
       const a = findLang(langACode);
       const b = findLang(langBCode);
       document.getElementById('flagA').textContent = a.flag;
@@ -2019,6 +2124,8 @@
       document.documentElement.lang = uiLang;
       document.getElementById('brandTag').textContent = t('tagline');
       document.getElementById('lblUiLang').textContent = t('uiLangLabel');
+      document.getElementById('lblModel').textContent = t('modelLabel');
+      document.getElementById('modelHelper').textContent = t('modelHelper');
       document.getElementById('lblApiKey').textContent = t('apiKeyLabel');
       apiKeyInput.placeholder = t('apiKeyPlaceholder');
       document.getElementById('apiHelper').textContent = t('apiHelper');
@@ -2091,6 +2198,24 @@
       );
     });
 
+    pickerModel.addEventListener('click', () => {
+      openSheet(
+        t('sheetModel'),
+        GEMINI_MODELS.map(m => ({
+          value: m.id,
+          ico: m.ico,
+          label: m.label,
+          desc: getModelDesc(m.id)
+        })),
+        selectedModel,
+        (val) => {
+          selectedModel = val;
+          localStorage.setItem('tf_model', selectedModel);
+          syncSelectorsUI();
+        }
+      );
+    });
+
     pickerLangA.addEventListener('click', () => {
       openSheet(
         mode === 'friend' ? t('sheetLangA') : t('sheetLangA_live'),
@@ -2159,9 +2284,7 @@
           const changed = val !== topicValue;
           topicValue = val;
           localStorage.setItem('tf_topic', topicValue);
-          if (changed && mode === 'friend') {
-            friendStarted = false;
-          }
+          if (changed && mode === 'friend') friendStarted = false;
           syncSelectorsUI();
           updateMainButton();
           if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
@@ -2187,10 +2310,15 @@
       if (apiPanel.classList.contains('open')) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+    apiKeyInput.value = (localStorage.getItem('gemini_api_key') || '').replace(/\s+/g, '');
     if (!apiKeyInput.value) apiPanel.classList.add('open');
-    apiKeyInput.addEventListener('change', () => { localStorage.setItem('gemini_api_key', apiKeyInput.value.trim()); });
-    apiKeyInput.addEventListener('blur', () => { localStorage.setItem('gemini_api_key', apiKeyInput.value.trim()); });
+    const persistApiKey = () => {
+      const clean = getCleanApiKey();
+      apiKeyInput.value = clean;
+      localStorage.setItem('gemini_api_key', clean);
+    };
+    apiKeyInput.addEventListener('change', persistApiKey);
+    apiKeyInput.addEventListener('blur', persistApiKey);
 
     /* Silencio */
     btnMute.addEventListener('click', () => {
@@ -2222,9 +2350,25 @@
       syncModeUI();
     });
 
-    /* Sliders */
-    rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
-    pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
+    /* Sliders persistentes */
+    const savedRate = localStorage.getItem('tf_rate');
+    if (savedRate) {
+      rateInput.value = savedRate;
+      document.getElementById('rateVal').textContent = savedRate;
+    }
+    const savedPitch = localStorage.getItem('tf_pitch');
+    if (savedPitch) {
+      pitchInput.value = savedPitch;
+      document.getElementById('pitchVal').textContent = savedPitch;
+    }
+    rateInput.addEventListener('input', () => {
+      document.getElementById('rateVal').textContent = rateInput.value;
+      localStorage.setItem('tf_rate', rateInput.value);
+    });
+    pitchInput.addEventListener('input', () => {
+      document.getElementById('pitchVal').textContent = pitchInput.value;
+      localStorage.setItem('tf_pitch', pitchInput.value);
+    });
 
     function resizeTextInput() {
       textInput.style.height = 'auto';
@@ -2269,6 +2413,59 @@
       btnSend.disabled = busy;
       updateMainButton();
       syncLivePulse();
+    }
+
+    /* ==================== GEMINI API CON SALTO AUTOMÁTICO ==================== */
+    async function callGeminiAPI({ key, payload }) {
+      const validIds = GEMINI_MODELS.map(m => m.id);
+      const primary = validIds.includes(selectedModel) ? selectedModel : GEMINI_MODELS[0].id;
+      const order = [primary, ...validIds.filter(id => id !== primary)];
+
+      let lastError = null;
+      for (let i = 0; i < order.length; i++) {
+        const currentModel = order[i];
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:generateContent?key=${encodeURIComponent(key)}`;
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 28000) : null;
+        let res;
+        try {
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            ...(controller ? { signal: controller.signal } : {})
+          });
+        } catch (netErr) {
+          if (timer) clearTimeout(timer);
+          if (!navigator.onLine) throw new Error('OFFLINE');
+          lastError = new Error(netErr.name === 'AbortError' ? `Timeout (${currentModel})` : (netErr.message || 'Network error'));
+          continue;
+        }
+        if (timer) clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          return { data, usedModel: currentModel, didFallback: i > 0 };
+        }
+
+        const rawErr = await res.text().catch(() => '');
+        let msg = '';
+        try { msg = JSON.parse(rawErr)?.error?.message || ''; } catch {}
+        const cleanUrl = res.url ? res.url.split('?')[0] : endpoint.split('?')[0];
+        lastError = new Error(msg || `HTTP ${res.status} (${cleanUrl})`);
+
+        const isFatalKeyError =
+          res.status === 401 ||
+          res.status === 403 ||
+          (res.status === 400 && /api.?key|invalid argument|unauthenticated/i.test(msg));
+        if (isFatalKeyError) throw lastError;
+
+        const canRetryNext = [404, 405, 429, 500, 502, 503, 504].includes(res.status);
+        if (!canRetryNext) throw lastError;
+      }
+
+      throw lastError || new Error('No Gemini model responded.');
     }
 
     /* ==================== CONVERSACIÓN Y BOTÓN TRADUCIR ==================== */
@@ -2316,30 +2513,25 @@
     }
 
     async function fetchMissingTranslations(item) {
-      const key = apiKeyInput.value.trim();
+      const key = getCleanApiKey();
       if (!key) throw new Error('API_KEY_MISSING');
+      if (!navigator.onLine) throw new Error('OFFLINE');
+
       const lA = findLang(item.langA || langACode);
       const lB = findLang(item.langB || langBCode);
 
-      const prompt = `Devuelve únicamente un JSON válido con:
-{
-  "original_in_b": "${item.isStarter ? '' : `cómo decir de forma natural en ${lB.names.es}: ${item.original}`}",
-  "translation_to_a": "traducción natural al ${lA.names.es} de: ${item.output}"
-}`;
+      const prompt = item.isStarter
+        ? `Traduce de forma natural al ${lA.names.es} el siguiente texto:\n${item.output}\n\nDevuelve únicamente un JSON válido:\n{"original_in_b": "", "translation_to_a": "traducción natural al ${lA.names.es}"}`
+        : `Frase del usuario:\n${item.original}\n\nRespuesta / salida:\n${item.output}\n\nDevuelve únicamente un JSON válido:\n{"original_in_b": "cómo decir de forma natural en ${lB.names.es} la frase del usuario", "translation_to_a": "traducción natural al ${lA.names.es} de la respuesta / salida"}`;
 
-      const res = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+      const { data } = await callGeminiAPI({
+        key,
+        payload: {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
         }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      });
+
       const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = safeParseJSON(raw);
       item.originalInB = (parsed.original_in_b || '').trim();
@@ -2432,14 +2624,23 @@
         transBtn.classList.add('open');
         transBtn.textContent = '🌐 ' + t('hide');
 
-        const needsFetch = (!item.isStarter && !item.originalInB) && !item.translationToA;
+        const needsFetch = item.isStarter
+          ? !item.translationToA
+          : (!item.originalInB || !item.translationToA);
+
         if (needsFetch) {
           transBox.textContent = t('translatingCard');
           try {
             await fetchMissingTranslations(item);
             fillTranslationBox(transBox, item);
           } catch (err) {
-            transBox.textContent = err.message === 'API_KEY_MISSING' ? t('statusNoKey') : ('Error: ' + err.message);
+            if (err.message === 'API_KEY_MISSING') {
+              transBox.textContent = t('statusNoKey');
+            } else if (err.message === 'OFFLINE') {
+              transBox.textContent = t('statusOffline');
+            } else {
+              transBox.textContent = 'Error: ' + err.message;
+            }
           }
         } else {
           fillTranslationBox(transBox, item);
@@ -2605,9 +2806,9 @@
       }
     }
 
-    /* ==================== GEMINI API (gemini-3.5-flash-lite) ==================== */
+    /* ==================== CONSTRUCCIÓN DE PROMPT ==================== */
     async function askGemini({ text = null, audioBase64 = null, mimeType = 'audio/webm', isStarter = false }) {
-      const key = apiKeyInput.value.trim();
+      const key = getCleanApiKey();
       if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
 
@@ -2696,32 +2897,22 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         parts.push({ text });
       }
 
-      const res = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: instruction }] },
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+      const { data, usedModel, didFallback } = await callGeminiAPI({
+        key,
+        payload: {
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json' }
         }
-      );
+      });
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
       const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return safeParseJSON(raw);
+      return { parsed: safeParseJSON(raw), usedModel, didFallback };
     }
 
     async function startFriendConversation() {
       if (isBusy || isHolding) return;
-      if (!apiKeyInput.value.trim()) {
+      if (!getCleanApiKey()) {
         apiPanel.classList.add('open');
         setVisualState('error', t('statusNoKey'), 'error');
         return;
@@ -2736,7 +2927,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       setVisualState('thinking', t('statusGreeting'));
 
       try {
-        const result = await askGemini({ isStarter: true });
+        const { parsed: result, usedModel, didFallback } = await askGemini({ isStarter: true });
         const segments = (Array.isArray(result.segments) ? result.segments : [])
           .filter(s => s && s.text && s.text.trim())
           .map(s => ({ lang: findLang(s.lang || langBCode).code, text: s.text.trim() }));
@@ -2758,7 +2949,9 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           isStarter: true,
           langA: langACode,
           langB: langBCode,
-          meta: (result.direction || 'Fausto AI') + (isMuted ? ' • 🔇' : ''),
+          meta: (result.direction || 'Fausto AI')
+            + (isMuted ? ' • 🔇' : '')
+            + (didFallback ? ` • ⚡ ${usedModel.replace('gemini-', '')}` : ''),
           original: '',
           output: combinedText,
           originalInB: '',
@@ -2794,7 +2987,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       setVisualState('thinking', isTyped ? t('statusThinking') : t('statusThinkingAudio'));
 
       try {
-        const result = await askGemini({ text, audioBase64, mimeType, isStarter: false });
+        const { parsed: result, usedModel, didFallback } = await askGemini({ text, audioBase64, mimeType, isStarter: false });
         const heardText = (isTyped ? text : (result.heard || '')).trim();
         const segments = (Array.isArray(result.segments) ? result.segments : [])
           .filter(s => s && s.text && s.text.trim())
@@ -2818,7 +3011,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           isStarter: false,
           langA: langACode,
           langB: langBCode,
-          meta: (result.direction || 'Fausto AI') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
+          meta: (result.direction || 'Fausto AI')
+            + (isTyped ? ' • ⌨️' : ' • 🎤')
+            + (isMuted ? ' • 🔇' : '')
+            + (didFallback ? ` • ⚡ ${usedModel.replace('gemini-', '')}` : ''),
           original: heardText || '(audio)',
           output: combinedText,
           originalInB: (result.original_in_b || '').trim(),
@@ -2853,7 +3049,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (isBusy || isHolding) return;
       const val = textInput.value.trim();
       if (!val) return;
-      if (!apiKeyInput.value.trim()) {
+      if (!getCleanApiKey()) {
         apiPanel.classList.add('open');
         setVisualState('error', t('statusNoKey'), 'error');
         return;
@@ -2884,7 +3080,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (isStartMode()) return; // Deja que dispare click() para "Iniciar"
       e.preventDefault();
       if (isBusy || isHolding) return;
-      if (!apiKeyInput.value.trim()) {
+      if (!getCleanApiKey()) {
         apiPanel.classList.add('open');
         setVisualState('error', t('statusNoKey'), 'error');
         return;
