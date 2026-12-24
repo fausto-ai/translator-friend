@@ -38,7 +38,7 @@
     }
 
     body {
-      padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+      padding: 12px 12px calc(26px + env(safe-area-inset-bottom));
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
@@ -135,6 +135,21 @@
     }
     .panel.settings-inline.open { display: block; }
 
+    .settings-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .settings-divider {
+      height: 1px;
+      background: rgba(56, 189, 248, 0.2);
+      margin: 12px 0;
+    }
+
     .row {
       display: flex;
       gap: 8px;
@@ -171,30 +186,56 @@
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.24);
       padding: 11px 8px;
-      font-size: 13px;
-      line-height: 1.25;
+      font-size: 12.5px;
+      line-height: 1.2;
       border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s ease;
+      text-align: left;
     }
     .mode-tabs button small {
       display: block;
       font-weight: 500;
       font-size: 10.5px;
       opacity: 0.9;
+      margin-top: 2px;
     }
     .mode-tabs button .tab-ico {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1;
+      flex-shrink: 0;
     }
     .mode-tabs button.active {
       background: linear-gradient(135deg, #06b6d4, #6366f1 55%, #a855f7);
       color: #fff;
       border-color: rgba(165, 243, 252, 0.85);
       box-shadow: 0 0 20px rgba(6, 182, 212, 0.45), 0 0 14px rgba(168, 85, 247, 0.3);
+    }
+
+    .live-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      flex-shrink: 0;
+    }
+    body.live-active-pulse .live-dot {
+      animation: livePulse 0.95s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px rgba(239, 68, 68, 0.9); }
+      50% { transform: scale(1.38); opacity: 0.65; box-shadow: 0 0 16px rgba(248, 113, 113, 1); }
     }
 
     /* Botones selectores personalizados */
@@ -222,6 +263,11 @@
     }
     .picker-btn.violet {
       border-color: rgba(168, 85, 247, 0.5);
+    }
+    .picker-btn.topic-picked {
+      border-color: rgba(34, 211, 238, 0.72);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.18));
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
     }
     .picker-main {
       display: flex;
@@ -329,9 +375,7 @@
       user-select: none;
       transition: box-shadow 0.22s ease, transform 0.22s ease;
     }
-    .avatar-ring:active {
-      transform: scale(0.96);
-    }
+    .avatar-ring:active { transform: scale(0.96); }
     .avatar-inner {
       width: 100%;
       height: 100%;
@@ -375,18 +419,10 @@
       transform-origin: 120px 145px;
       animation: robotFloat 3.8s ease-in-out infinite;
     }
-    .listening #robotHeadGroup {
-      animation: robotListenHead 1.6s ease-in-out infinite;
-    }
-    .thinking #robotHeadGroup {
-      animation: robotThinkHead 2s ease-in-out infinite;
-    }
-    .talking #robotHeadGroup {
-      animation: robotSpeakBob 0.52s ease-in-out infinite alternate;
-    }
-    .wink #robotHeadGroup {
-      transform: rotate(-4deg) scale(1.02);
-    }
+    .listening #robotHeadGroup { animation: robotListenHead 1.6s ease-in-out infinite; }
+    .thinking #robotHeadGroup { animation: robotThinkHead 2s ease-in-out infinite; }
+    .talking #robotHeadGroup { animation: robotSpeakBob 0.52s ease-in-out infinite alternate; }
+    .wink #robotHeadGroup { transform: rotate(-4deg) scale(1.02); }
 
     @keyframes robotFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
@@ -417,7 +453,7 @@
     .status.error { color: #fca5a5; }
     .status.ok { color: var(--ok); }
 
-    /* Botón principal Push-to-talk */
+    /* Botón principal Iniciar / Mantén pulsado */
     #btnHold {
       width: 100%;
       padding: 15px 14px;
@@ -434,19 +470,33 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, box-shadow 0.2s ease;
+    }
+    #btnHold.start-ready {
+      background: linear-gradient(90deg, #06b6d4 0%, #10b981 55%, #06b6d4 100%);
+      background-size: 200% auto;
+      border-color: rgba(167, 243, 208, 0.9);
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.5), 0 0 18px rgba(34, 211, 238, 0.45);
+      animation: startShimmer 2.6s ease-in-out infinite;
+      touch-action: manipulation;
+    }
+    @keyframes startShimmer {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
     }
     #btnHold.holding {
       background: linear-gradient(90deg, #ef4444, #f97316);
       box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
       transform: scale(0.98);
+      animation: none;
     }
     #btnHold:disabled, #btnSend:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      animation: none;
     }
 
-    /* Caja de escritura: Silenciador y Enviar ARRIBA, texto COMPLETO en horizontal */
+    /* Caja de escritura */
     .compose-box {
       display: flex;
       flex-direction: column;
@@ -517,9 +567,7 @@
       background: transparent;
       accent-color: #22d3ee;
     }
-    .sliders label:last-child input[type="range"] {
-      accent-color: #a855f7;
-    }
+    .sliders label:last-child input[type="range"] { accent-color: #a855f7; }
 
     /* Conversación */
     .log-header {
@@ -544,7 +592,7 @@
       border-radius: 999px;
     }
     .log-list {
-      max-height: 310px;
+      max-height: 360px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -560,20 +608,19 @@
       background: rgba(4, 10, 26, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.25);
       border-left: 3px solid #22d3ee;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 14px;
       font-size: 14px;
       line-height: 1.4;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
     }
-    .msg-body { flex: 1; min-width: 0; }
+    .msg.bridge-msg {
+      border-left-color: #a855f7;
+    }
     .msg .meta {
       font-size: 11px;
       color: #7dd3fc;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      font-weight: 600;
     }
     .msg .orig {
       font-size: 12.5px;
@@ -589,31 +636,84 @@
     .msg .corr {
       color: #fde68a;
       font-size: 12px;
-      margin-top: 5px;
+      margin-top: 6px;
       font-style: italic;
     }
-    .msg-actions {
+
+    /* Botones debajo de cada mensaje: Reproducir, Traducir, Copiar */
+    .msg-actions-row {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
     }
-    .msg-act-btn {
-      width: 32px;
-      height: 32px;
+    .msg-pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 28, 62, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #e0f2fe;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .msg-pill-btn:active { transform: scale(0.95); }
+    .msg-pill-btn.play {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: rgba(34, 211, 238, 0.62);
+    }
+    .msg-pill-btn.translate.open {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: rgba(192, 132, 252, 0.78);
+      color: #f5d0fe;
+    }
+
+    .msg-trans-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(18, 30, 66, 0.78);
+      border: 1px dashed rgba(168, 85, 247, 0.48);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.42;
+    }
+    .msg-trans-box.open { display: block; }
+    .trans-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .trans-line + .trans-line {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .trans-line strong {
+      color: #67e8f9;
+      font-size: 11.5px;
+      display: block;
+      margin-bottom: 1px;
+    }
+    .mini-play-btn {
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       padding: 0;
-      font-size: 13px;
-      display: flex;
+      font-size: 11px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 28, 62, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(6, 182, 212, 0.24);
+      border: 1px solid rgba(34, 211, 238, 0.58);
       color: #e0f2fe;
-    }
-    .msg-act-btn.play {
-      background: rgba(6, 182, 212, 0.22);
-      border-color: rgba(34, 211, 238, 0.65);
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .helper-note {
@@ -624,7 +724,7 @@
       line-height: 1.35;
     }
 
-    /* Bottom Sheet (selectores cristal neón) */
+    /* Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -783,31 +883,50 @@
       <div>
         <div class="brand-title">Fausto <span>AI</span></div>
         <div class="brand-sub">Friend Translator</div>
-        <div class="brand-tag">Conecta idiomas, sin límites</div>
+        <div class="brand-tag" id="brandTag">Conecta idiomas, sin límites</div>
       </div>
     </div>
-    <button id="btnSettings" class="icon-btn" title="API Key">⚙️</button>
+    <button id="btnSettings" class="icon-btn" title="Configuración">⚙️</button>
   </div>
 
-  <!-- Panel rápido solo para API Key (se abre con ⚙️) -->
+  <!-- Panel Configuración: Idioma de la app + API Key oculta -->
   <div class="panel settings-inline" id="apiPanel">
-    <div style="font-size: 12.5px; font-weight: 700; color: #e0f2fe; margin-bottom: 6px;">🔑 Gemini API Key</div>
+    <div class="settings-label" id="lblUiLang">🌐 Idioma de la app</div>
     <div class="row">
-      <input id="apiKey" type="password" placeholder="Pega tu Gemini API key..." />
+      <button id="pickerUiLang" class="picker-btn" type="button">
+        <span class="picker-main">
+          <span class="picker-flag" id="flagUi">🇪🇸</span>
+          <span class="picker-label" id="labelUi">Español</span>
+        </span>
+        <span class="picker-chev">▾</span>
+      </button>
     </div>
-    <div class="helper-note">Se guarda únicamente en la memoria local de este dispositivo.</div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-label" id="lblApiKey">🔑 Gemini API Key</div>
+    <div class="row">
+      <input id="apiKey" type="password" autocomplete="off" placeholder="Pega tu Gemini API key..." />
+    </div>
+    <div class="helper-note" id="apiHelper">Oculta en pantalla y guardada únicamente en la memoria local de este dispositivo.</div>
   </div>
 
-  <!-- Modos + Selectores cristal neón -->
+  <!-- Modos (izquierda: Amigo Nativo | derecha: Traductor Live 🔴) + Idiomas + Nivel + Tema -->
   <div class="panel">
     <div class="row mode-tabs">
-      <button id="modeBridge" class="active" type="button">
-        <span class="tab-ico">💬</span>
-        <span>Modo Puente<small>(2 idiomas)</small></span>
-      </button>
-      <button id="modeFriend" type="button">
+      <button id="modeFriend" class="active" type="button">
         <span class="tab-ico">👥</span>
-        <span>Modo Amigo<small>(bilingüe)</small></span>
+        <span>
+          <span id="txtModeFriend">Modo Amigo Nativo</span>
+          <small id="txtModeFriendSub">(bilingüe)</small>
+        </span>
+      </button>
+      <button id="modeBridge" type="button">
+        <span class="tab-ico">💬</span>
+        <span>
+          <span class="live-title-wrap"><span id="txtModeBridge">Modo Traductor Live</span><span class="live-dot" aria-hidden="true"></span></span>
+          <small id="txtModeBridgeSub">(2 idiomas)</small>
+        </span>
       </button>
     </div>
 
@@ -831,7 +950,7 @@
       </button>
     </div>
 
-    <div class="row" id="levelRow" style="display:none;">
+    <div class="row" id="levelRow">
       <button id="pickerLevel" class="picker-btn violet" type="button">
         <span class="picker-main">
           <span class="picker-flag" id="levelIco">🎧</span>
@@ -840,9 +959,20 @@
         <span class="picker-chev">▾</span>
       </button>
     </div>
+
+    <!-- Desplegable Tema (visible y opcional en Modo Amigo Nativo, sin palabras clave) -->
+    <div class="row" id="topicRow">
+      <button id="pickerTopic" class="picker-btn" type="button">
+        <span class="picker-main">
+          <span class="picker-flag" id="topicIco">🏷️</span>
+          <span class="picker-label" id="topicLabel">Tema</span>
+        </span>
+        <span class="picker-chev">▾</span>
+      </button>
+    </div>
   </div>
 
-  <!-- Escenario principal: Robot 3D animado + Ondas + Voz + Escritura horizontal -->
+  <!-- Escenario principal: Robot 3D animado + Ondas + Iniciar/Voz + Escritura horizontal -->
   <div class="panel" id="stagePanel">
     <div class="avatar-stage">
       <div class="avatar-row">
@@ -850,7 +980,7 @@
           <span></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <div class="avatar-ring" id="robotRing" role="button" tabindex="0" aria-label="Compañero robot Fausto AI">
+        <div class="avatar-ring" id="robotRing" role="button" tabindex="0" aria-label="Fausto AI">
           <div class="avatar-inner">
             <svg class="robot-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
@@ -968,12 +1098,10 @@
               </defs>
 
               <g clip-path="url(#avatarClip)">
-                <!-- Fondo cósmico -->
                 <rect x="0" y="0" width="240" height="240" fill="url(#bgCosmic)" />
                 <rect x="0" y="0" width="240" height="240" fill="url(#auraLeft)" />
                 <rect x="0" y="0" width="240" height="240" fill="url(#auraRight)" />
 
-                <!-- Partículas estelares -->
                 <circle cx="32" cy="48" r="1.1" fill="#7dd3fc" opacity="0.45" />
                 <circle cx="204" cy="42" r="1.3" fill="#d8b4fe" opacity="0.45" />
                 <circle cx="28" cy="186" r="1" fill="#5ef2ff" opacity="0.35" />
@@ -981,7 +1109,6 @@
                 <circle cx="72" cy="24" r="0.9" fill="#e0f2fe" opacity="0.4" />
                 <circle cx="174" cy="22" r="0.9" fill="#f3e8ff" opacity="0.38" />
 
-                <!-- Cuello metálico y hombros -->
                 <g id="robotBodyGroup">
                   <rect x="102" y="170" width="36" height="30" rx="10" fill="url(#metalNeck)" />
                   <path d="M 103 182 Q 120 187 137 182" fill="none" stroke="#1e293b" stroke-width="2.5" opacity="0.7" />
@@ -998,7 +1125,6 @@
                   <path d="M 96 199 L 107 209 Q 120 213 133 209 L 144 199" fill="none" stroke="#5ef2ff" stroke-width="2.6" stroke-linecap="round" filter="url(#glowCyan)" />
                 </g>
 
-                <!-- Cabeza animada -->
                 <g id="robotHeadGroup">
                   <path d="M 44 122 C 42 42, 198 42, 196 122" fill="none" stroke="#334155" stroke-width="22" stroke-linecap="round" />
                   <path d="M 44 120 C 41 36, 199 36, 196 120" fill="none" stroke="url(#headbandGrad)" stroke-width="15" stroke-linecap="round" />
@@ -1007,7 +1133,6 @@
                   <rect x="33" y="96" width="14" height="30" rx="5" fill="#94a3b8" stroke="#64748b" stroke-width="0.8" />
                   <rect x="193" y="96" width="14" height="30" rx="5" fill="#94a3b8" stroke="#64748b" stroke-width="0.8" />
 
-                  <!-- Auricular izquierdo (cian) -->
                   <g>
                     <rect x="42" y="98" width="16" height="52" rx="8" fill="#1e293b" />
                     <rect x="27" y="97" width="21" height="54" rx="10" fill="url(#earCupMetal)" stroke="#cbd5e1" stroke-width="0.8" />
@@ -1016,7 +1141,6 @@
                     <path d="M 38 103 L 38 145" stroke="#ffffff" stroke-width="1.5" opacity="0.45" stroke-linecap="round" />
                   </g>
 
-                  <!-- Auricular derecho (violeta) -->
                   <g>
                     <rect x="182" y="98" width="16" height="52" rx="8" fill="#1e293b" />
                     <rect x="192" y="97" width="21" height="54" rx="10" fill="url(#earCupMetal)" stroke="#cbd5e1" stroke-width="0.8" />
@@ -1025,21 +1149,18 @@
                     <path d="M 202 103 L 202 145" stroke="#ffffff" stroke-width="1.5" opacity="0.45" stroke-linecap="round" />
                   </g>
 
-                  <!-- Casco / cabeza blanca brillante -->
                   <rect x="52" y="64" width="136" height="114" rx="52" fill="url(#headShell)" />
                   <rect x="52" y="64" width="136" height="114" rx="52" fill="none" stroke="url(#headRimLight)" stroke-width="3" opacity="0.82" />
                   <path d="M 92 68 Q 84 79 80 88" fill="none" stroke="#a6b5cc" stroke-width="1.4" opacity="0.55" />
                   <path d="M 148 68 Q 156 79 160 88" fill="none" stroke="#a6b5cc" stroke-width="1.4" opacity="0.55" />
                   <ellipse cx="118" cy="73" rx="34" ry="6.5" fill="#ffffff" opacity="0.82" />
 
-                  <!-- Visor de cristal oscuro -->
                   <rect x="63" y="79" width="114" height="86" rx="35" fill="url(#bezelGrad)" />
                   <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorGlass)" />
                   <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorBounceL)" />
                   <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorBounceR)" />
                   <path d="M 78 103 C 82 86, 158 86, 162 103 C 142 93, 98 93, 78 103 Z" fill="url(#visorReflect)" />
 
-                  <!-- Ojos -->
                   <g id="robotEyesHappy" filter="url(#glowSoft)">
                     <path d="M 80 116 Q 94 98 108 116" fill="none" stroke="#22f0ff" stroke-width="7.2" stroke-linecap="round" />
                     <path d="M 80 116 Q 94 98 108 116" fill="none" stroke="#d8ffff" stroke-width="2.4" stroke-linecap="round" />
@@ -1076,7 +1197,6 @@
                     <path d="M 157 118 L 135 108" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" />
                   </g>
 
-                  <!-- Boca animada -->
                   <g id="robotMouthGroup" filter="url(#glowSoft)">
                     <path id="mouthSmile" d="M 103 135 Q 120 148 137 135" fill="none" stroke="#22f0ff" stroke-width="6.4" stroke-linecap="round" />
                     <path id="mouthSmileCore" d="M 103 135 Q 120 148 137 135" fill="none" stroke="#d8ffff" stroke-width="2.1" stroke-linecap="round" />
@@ -1108,26 +1228,26 @@
         </div>
       </div>
 
-      <div id="status" class="status">Listo. Mantén pulsado o escribe abajo.</div>
+      <div id="status" class="status">Pulsa Iniciar para que te salude.</div>
     </div>
 
     <div class="row">
-      <button id="btnHold" type="button">🎙️ Mantén pulsado para hablar</button>
+      <button id="btnHold" class="start-ready" type="button">▶ Iniciar</button>
     </div>
 
     <div class="compose-box">
       <div class="compose-actions">
-        <button id="btnMute" type="button" title="Activar o silenciar voz">🔊 Voz ON</button>
+        <button id="btnMute" type="button">🔊 Voz ON</button>
         <button id="btnSend" type="button">Enviar ➤</button>
       </div>
       <textarea id="textInput" rows="1" placeholder="💬 O escribe aquí tu mensaje completo..."></textarea>
     </div>
 
     <div class="sliders">
-      <label>⚡ Velocidad: <span id="rateVal">1.0</span>
+      <label><span id="lblRate">⚡ Velocidad:</span> <span id="rateVal">1.0</span>
         <input id="rate" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
-      <label>🎵 Tono: <span id="pitchVal">1.0</span>
+      <label><span id="lblPitch">🎵 Tono:</span> <span id="pitchVal">1.0</span>
         <input id="pitch" type="range" min="0.7" max="1.3" step="0.1" value="1.0" />
       </label>
     </div>
@@ -1136,13 +1256,13 @@
   <!-- Conversación -->
   <div class="panel">
     <div class="log-header">
-      <span class="log-title">💬 Conversación</span>
+      <span class="log-title" id="logTitle">💬 Conversación</span>
       <button id="btnClear" class="tiny-btn" type="button">Limpiar</button>
     </div>
     <div id="log" class="log-list"></div>
   </div>
 
-  <!-- Bottom Sheet reutilizable para selectores cristal neón -->
+  <!-- Bottom Sheet reutilizable -->
   <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1155,36 +1275,464 @@
   </div>
 
   <script>
-    const LANGS = [
-      { code: 'es-ES', short: 'es', name: 'Español', flag: '🇪🇸' },
-      { code: 'it-IT', short: 'it', name: 'Italiano', flag: '🇮🇹' },
-      { code: 'en-US', short: 'en', name: 'Inglés', flag: '🇺🇸' },
-      { code: 'fr-FR', short: 'fr', name: 'Francés', flag: '🇫🇷' },
-      { code: 'de-DE', short: 'de', name: 'Alemán', flag: '🇩🇪' },
-      { code: 'zh-CN', short: 'zh', name: 'Chino', flag: '🇨🇳' },
-      { code: 'ar-SA', short: 'ar', name: 'Árabe', flag: '🇸🇦' },
-      { code: 'pt-BR', short: 'pt', name: 'Portugués', flag: '🇧🇷' },
-      { code: 'ko-KR', short: 'ko', name: 'Coreano', flag: '🇰🇷' },
-      { code: 'ja-JP', short: 'ja', name: 'Japonés', flag: '🇯🇵' }
+    const UI_LANGS = [
+      { code: 'es', name: 'Español', flag: '🇪🇸' },
+      { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+      { code: 'en', name: 'English', flag: '🇺🇸' },
+      { code: 'fr', name: 'Français', flag: '🇫🇷' },
+      { code: 'pt', name: 'Português', flag: '🇧🇷' },
+      { code: 'de', name: 'Deutsch', flag: '🇩🇪' }
     ];
 
-    const LEVELS = [
-      { value: 'relax', ico: '😌', label: 'Amigo relax (casi no corrige)', desc: 'Charla fluida y natural con mínimas interrupciones' },
-      { value: 'atento', ico: '🎧', label: 'Amigo atento (corrección suave)', desc: 'Te corrige hablado de forma breve cuando hace falta' },
-      { value: 'practica', ico: '✨', label: 'Modo práctica (corrige y sugiere)', desc: 'Corrige hablando y sugiere frases más naturales' }
+    const LANGS = [
+      { code: 'es-ES', short: 'es', flag: '🇪🇸', names: { es: 'Español', it: 'Spagnolo', en: 'Spanish', fr: 'Espagnol', pt: 'Espanhol', de: 'Spanisch' } },
+      { code: 'it-IT', short: 'it', flag: '🇮🇹', names: { es: 'Italiano', it: 'Italiano', en: 'Italian', fr: 'Italien', pt: 'Italiano', de: 'Italienisch' } },
+      { code: 'en-US', short: 'en', flag: '🇺🇸', names: { es: 'Inglés', it: 'Inglese', en: 'English', fr: 'Anglais', pt: 'Inglês', de: 'Englisch' } },
+      { code: 'fr-FR', short: 'fr', flag: '🇫🇷', names: { es: 'Francés', it: 'Francese', en: 'French', fr: 'Français', pt: 'Francês', de: 'Französisch' } },
+      { code: 'de-DE', short: 'de', flag: '🇩🇪', names: { es: 'Alemán', it: 'Tedesco', en: 'German', fr: 'Allemand', pt: 'Alemão', de: 'Deutsch' } },
+      { code: 'zh-CN', short: 'zh', flag: '🇨🇳', names: { es: 'Chino', it: 'Cinese', en: 'Chinese', fr: 'Chinois', pt: 'Chinês', de: 'Chinesisch' } },
+      { code: 'ar-SA', short: 'ar', flag: '🇸🇦', names: { es: 'Árabe', it: 'Arabo', en: 'Arabic', fr: 'Arabe', pt: 'Árabe', de: 'Arabisch' } },
+      { code: 'pt-BR', short: 'pt', flag: '🇧🇷', names: { es: 'Portugués', it: 'Portoghese', en: 'Portuguese', fr: 'Portugais', pt: 'Português', de: 'Portugiesisch' } },
+      { code: 'ko-KR', short: 'ko', flag: '🇰🇷', names: { es: 'Coreano', it: 'Coreano', en: 'Korean', fr: 'Coréen', pt: 'Coreano', de: 'Koreanisch' } },
+      { code: 'ja-JP', short: 'ja', flag: '🇯🇵', names: { es: 'Japonés', it: 'Giapponese', en: 'Japanese', fr: 'Japonais', pt: 'Japonês', de: 'Japanisch' } }
     ];
+
+    const TOPICS = [
+      { id: 'none', ico: '💬', promptHint: '' },
+      { id: 'trabajo', ico: '💼', promptHint: 'trabajo (por ejemplo, preguntando cómo le fue hoy en el trabajo o qué tal su día laboral)' },
+      { id: 'deporte', ico: '⚽', promptHint: 'deporte (por ejemplo, preguntando si hizo ejercicio o qué deporte le gusta)' },
+      { id: 'cafe', ico: '☕', promptHint: 'café (por ejemplo, como si tomaran un café juntos, preguntando cómo le gusta)' },
+      { id: 'cita', ico: '❤️', promptHint: 'cita (rompiendo el hielo de forma amable y respetuosa como en una cita)' },
+      { id: 'entrevista', ico: '🎯', promptHint: 'entrevista (iniciando de forma cercana una práctica de entrevista laboral)' },
+      { id: 'tiempo_libre', ico: '🌿', promptHint: 'tiempo libre (preguntando qué le gusta hacer para relajarse en su tiempo libre)' },
+      { id: 'cine', ico: '🎬', promptHint: 'cine (preguntando si vio alguna buena película recientemente)' }
+    ];
+
+    const I18N = {
+      es: {
+        tagline: 'Conecta idiomas, sin límites',
+        uiLangLabel: '🌐 Idioma de la app',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Pega tu Gemini API key...',
+        apiHelper: 'Oculta en pantalla y guardada únicamente en la memoria local de este dispositivo.',
+        modeFriend: 'Modo Amigo Nativo',
+        modeFriendSub: '(bilingüe)',
+        modeBridge: 'Modo Traductor Live',
+        modeBridgeSub: '(2 idiomas)',
+        sheetUiLang: 'Idioma de la app',
+        sheetLangA: 'Tu idioma base',
+        sheetLangA_live: 'Primer idioma',
+        sheetLangB: 'Idioma que practicas',
+        sheetLangB_live: 'Segundo idioma',
+        sheetLevel: 'Nivel de práctica',
+        sheetTopic: 'Tema',
+        topicBtn: 'Tema',
+        topics: { none: 'Ninguno', trabajo: 'Trabajo', deporte: 'Deporte', cafe: 'Café', cita: 'Cita', entrevista: 'Entrevista', tiempo_libre: 'Tiempo libre', cine: 'Cine' },
+        levels: {
+          relax: { label: 'Amigo relax (casi no corrige)', desc: 'Charla fluida y natural con mínimas interrupciones' },
+          atento: { label: 'Amigo atento (corrección suave)', desc: 'Te corrige hablado de forma breve cuando hace falta' },
+          practica: { label: 'Modo práctica (corrige y sugiere)', desc: 'Corrige hablando y sugiere frases más naturales' }
+        },
+        btnStart: '▶ Iniciar',
+        btnHold: '🎙️ Mantén pulsado para hablar',
+        btnHolding: '🔴 Grabando... suelta para enviar',
+        btnBusy: '⏳ Procesando...',
+        btnMuteOn: '🔊 Voz ON',
+        btnMuteOff: '🔇 Silencio',
+        btnSend: 'Enviar ➤',
+        placeholder: '💬 O escribe aquí tu mensaje completo...',
+        rate: '⚡ Velocidad:',
+        pitch: '🎵 Tono:',
+        logTitle: '💬 Conversación',
+        clear: 'Limpiar',
+        empty: 'Pulsa Iniciar para que el robot te salude primero.',
+        emptyLive: 'Mantén pulsado el botón o escribe arriba para traducir en vivo.',
+        play: 'Reproducir',
+        translate: 'Traducir',
+        hide: 'Ocultar',
+        copy: 'Copiar',
+        copied: 'Copiado',
+        translatingCard: 'Traduciendo...',
+        howToSay: 'Cómo decirlo en',
+        meaningIn: 'En',
+        starterBadge: '👋 Saludo inicial',
+        statusStart: 'Pulsa Iniciar para que te salude.',
+        statusStartTopic: 'Tema: {topic}. Pulsa Iniciar.',
+        statusReady: 'Listo. Mantén pulsado o escribe abajo.',
+        statusMuted: 'Modo silencio activo (solo texto).',
+        statusUnmuted: 'Voz activada.',
+        statusStopped: 'Voz detenida.',
+        statusCleared: 'Conversación limpiada.',
+        statusListening: 'Escuchando...',
+        statusThinking: 'Traduciendo con contexto...',
+        statusThinkingAudio: 'Escuchando audio con Gemini...',
+        statusGreeting: 'Preparando saludo...',
+        statusSpeaking: 'Hablando en {lang}...',
+        statusNoVoice: 'Sin voz instalada para {lang} (solo texto).',
+        statusNoSpeech: 'No se escuchó voz clara. Mantén pulsado de nuevo.',
+        statusShortHold: 'Mantén pulsado un poco más al hablar.',
+        statusNoKey: 'Pega primero tu Gemini API key arriba.',
+        statusOffline: 'Falla de señal 🚧',
+        statusNoMic: 'Este navegador no soporta grabación de audio.',
+        statusMicDenied: 'Permiso de micrófono denegado.',
+        statusAudioErr: 'No se pudo procesar el audio.'
+      },
+      it: {
+        tagline: 'Connetti le lingue, senza limiti',
+        uiLangLabel: '🌐 Lingua dell’app',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Incolla la tua API key di Gemini...',
+        apiHelper: 'Nascosta sullo schermo e salvata solo nella memoria locale di questo dispositivo.',
+        modeFriend: 'Modalità Amico Nativo',
+        modeFriendSub: '(bilingue)',
+        modeBridge: 'Modalità Traduttore Live',
+        modeBridgeSub: '(2 lingue)',
+        sheetUiLang: 'Lingua dell’app',
+        sheetLangA: 'La tua lingua base',
+        sheetLangA_live: 'Prima lingua',
+        sheetLangB: 'Lingua che pratichi',
+        sheetLangB_live: 'Seconda lingua',
+        sheetLevel: 'Livello di pratica',
+        sheetTopic: 'Tema',
+        topicBtn: 'Tema',
+        topics: { none: 'Nessuno', trabajo: 'Lavoro', deporte: 'Sport', cafe: 'Caffè', cita: 'Appuntamento', entrevista: 'Colloquio', tiempo_libre: 'Tempo libero', cine: 'Cinema' },
+        levels: {
+          relax: { label: 'Amico relax (corregge poco)', desc: 'Chiacchierata fluida con minime interruzioni' },
+          atento: { label: 'Amico attento (correzione lieve)', desc: 'Ti corregge brevemente a voce quando serve' },
+          practica: { label: 'Modalità pratica (corregge e suggerisce)', desc: 'Corregge e propone frasi più naturali' }
+        },
+        btnStart: '▶ Inizia',
+        btnHold: '🎙️ Tieni premuto per parlare',
+        btnHolding: '🔴 Registrazione... rilascia per inviare',
+        btnBusy: '⏳ Elaborazione...',
+        btnMuteOn: '🔊 Voce ON',
+        btnMuteOff: '🔇 Silenzio',
+        btnSend: 'Invia ➤',
+        placeholder: '💬 Oppure scrivi qui il tuo messaggio...',
+        rate: '⚡ Velocità:',
+        pitch: '🎵 Tono:',
+        logTitle: '💬 Conversazione',
+        clear: 'Pulisci',
+        empty: 'Premi Inizia per farti salutare per primo dal robot.',
+        emptyLive: 'Tieni premuto o scrivi sopra per tradurre dal vivo.',
+        play: 'Riproduci',
+        translate: 'Traduci',
+        hide: 'Nascondi',
+        copy: 'Copia',
+        copied: 'Copiato',
+        translatingCard: 'Traduzione...',
+        howToSay: 'Come dirlo in',
+        meaningIn: 'In',
+        starterBadge: '👋 Saluto iniziale',
+        statusStart: 'Premi Inizia per farti salutare.',
+        statusStartTopic: 'Tema: {topic}. Premi Inizia.',
+        statusReady: 'Pronto. Tieni premuto o scrivi sotto.',
+        statusMuted: 'Modalità silenzio attiva (solo testo).',
+        statusUnmuted: 'Voce attivata.',
+        statusStopped: 'Voce fermata.',
+        statusCleared: 'Conversazione pulita.',
+        statusListening: 'In ascolto...',
+        statusThinking: 'Traduzione con contesto...',
+        statusThinkingAudio: 'Ascolto audio con Gemini...',
+        statusGreeting: 'Preparo il saluto...',
+        statusSpeaking: 'Parlando in {lang}...',
+        statusNoVoice: 'Nessuna voce installata per {lang}.',
+        statusNoSpeech: 'Nessuna voce chiara rilevata. Riprova.',
+        statusShortHold: 'Tieni premuto un po’ di più mentre parli.',
+        statusNoKey: 'Incolla prima la tua API key Gemini qui sopra.',
+        statusOffline: 'Segnale assente 🚧',
+        statusNoMic: 'Browser non compatibile con la registrazione.',
+        statusMicDenied: 'Permesso microfono negato.',
+        statusAudioErr: 'Impossibile elaborare l’audio.'
+      },
+      en: {
+        tagline: 'Connect languages, without limits',
+        uiLangLabel: '🌐 App language',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Paste your Gemini API key...',
+        apiHelper: 'Hidden on screen and stored only in this device’s local memory.',
+        modeFriend: 'Native Friend Mode',
+        modeFriendSub: '(bilingual)',
+        modeBridge: 'Live Translator Mode',
+        modeBridgeSub: '(2 languages)',
+        sheetUiLang: 'App language',
+        sheetLangA: 'Your base language',
+        sheetLangA_live: 'First language',
+        sheetLangB: 'Language you practice',
+        sheetLangB_live: 'Second language',
+        sheetLevel: 'Practice level',
+        sheetTopic: 'Topic',
+        topicBtn: 'Topic',
+        topics: { none: 'None', trabajo: 'Work', deporte: 'Sport', cafe: 'Coffee', cita: 'Date', entrevista: 'Interview', tiempo_libre: 'Free time', cine: 'Cinema' },
+        levels: {
+          relax: { label: 'Relaxed friend (rarely corrects)', desc: 'Natural conversation with minimal interruptions' },
+          atento: { label: 'Attentive friend (gentle feedback)', desc: 'Briefly corrects out loud when needed' },
+          practica: { label: 'Practice mode (corrects & suggests)', desc: 'Corrects and suggests more natural phrases' }
+        },
+        btnStart: '▶ Start',
+        btnHold: '🎙️ Hold to speak',
+        btnHolding: '🔴 Recording... release to send',
+        btnBusy: '⏳ Processing...',
+        btnMuteOn: '🔊 Voice ON',
+        btnMuteOff: '🔇 Muted',
+        btnSend: 'Send ➤',
+        placeholder: '💬 Or type your full message here...',
+        rate: '⚡ Speed:',
+        pitch: '🎵 Pitch:',
+        logTitle: '💬 Conversation',
+        clear: 'Clear',
+        empty: 'Tap Start so the robot greets you first.',
+        emptyLive: 'Hold the button or type above to translate live.',
+        play: 'Play',
+        translate: 'Translate',
+        hide: 'Hide',
+        copy: 'Copy',
+        copied: 'Copied',
+        translatingCard: 'Translating...',
+        howToSay: 'How to say it in',
+        meaningIn: 'In',
+        starterBadge: '👋 Opening greeting',
+        statusStart: 'Tap Start so the robot greets you.',
+        statusStartTopic: 'Topic: {topic}. Tap Start.',
+        statusReady: 'Ready. Hold to speak or type below.',
+        statusMuted: 'Mute mode on (text only).',
+        statusUnmuted: 'Voice enabled.',
+        statusStopped: 'Speech stopped.',
+        statusCleared: 'Conversation cleared.',
+        statusListening: 'Listening...',
+        statusThinking: 'Translating with context...',
+        statusThinkingAudio: 'Listening with Gemini...',
+        statusGreeting: 'Preparing greeting...',
+        statusSpeaking: 'Speaking in {lang}...',
+        statusNoVoice: 'No installed voice for {lang}.',
+        statusNoSpeech: 'No clear speech heard. Try again.',
+        statusShortHold: 'Hold a bit longer while speaking.',
+        statusNoKey: 'Paste your Gemini API key above first.',
+        statusOffline: 'Connection lost 🚧',
+        statusNoMic: 'This browser does not support audio recording.',
+        statusMicDenied: 'Microphone permission denied.',
+        statusAudioErr: 'Could not process audio.'
+      },
+      fr: {
+        tagline: 'Connectez les langues, sans limites',
+        uiLangLabel: '🌐 Langue de l’app',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Collez votre clé API Gemini...',
+        apiHelper: 'Masquée à l’écran et enregistrée uniquement sur cet appareil.',
+        modeFriend: 'Mode Ami Natif',
+        modeFriendSub: '(bilingue)',
+        modeBridge: 'Mode Traducteur Live',
+        modeBridgeSub: '(2 langues)',
+        sheetUiLang: 'Langue de l’app',
+        sheetLangA: 'Votre langue de base',
+        sheetLangA_live: 'Première langue',
+        sheetLangB: 'Langue pratiquée',
+        sheetLangB_live: 'Deuxième langue',
+        sheetLevel: 'Niveau de pratique',
+        sheetTopic: 'Thème',
+        topicBtn: 'Thème',
+        topics: { none: 'Aucun', trabajo: 'Travail', deporte: 'Sport', cafe: 'Café', cita: 'Rendez-vous', entrevista: 'Entretien', tiempo_libre: 'Temps libre', cine: 'Cinéma' },
+        levels: {
+          relax: { label: 'Ami détendu (corrige peu)', desc: 'Discussion fluide avec peu d’interruptions' },
+          atento: { label: 'Ami attentif (correction douce)', desc: 'Corrige brièvement à l’oral si besoin' },
+          practica: { label: 'Mode pratique (corrige et suggère)', desc: 'Corrige et propose des tournures naturelles' }
+        },
+        btnStart: '▶ Démarrer',
+        btnHold: '🎙️ Maintenir pour parler',
+        btnHolding: '🔴 Enregistrement... relâchez pour envoyer',
+        btnBusy: '⏳ Traitement...',
+        btnMuteOn: '🔊 Voix ON',
+        btnMuteOff: '🔇 Silence',
+        btnSend: 'Envoyer ➤',
+        placeholder: '💬 Ou écrivez votre message ici...',
+        rate: '⚡ Vitesse :',
+        pitch: '🎵 Ton :',
+        logTitle: '💬 Conversation',
+        clear: 'Effacer',
+        empty: 'Appuyez sur Démarrer pour que le robot vous salue.',
+        emptyLive: 'Maintenez le bouton ou écrivez pour traduire en direct.',
+        play: 'Écouter',
+        translate: 'Traduire',
+        hide: 'Masquer',
+        copy: 'Copier',
+        copied: 'Copié',
+        translatingCard: 'Traduction...',
+        howToSay: 'Comment le dire en',
+        meaningIn: 'En',
+        starterBadge: '👋 Salutation',
+        statusStart: 'Appuyez sur Démarrer pour commencer.',
+        statusStartTopic: 'Thème : {topic}. Appuyez sur Démarrer.',
+        statusReady: 'Prêt. Maintenez pour parler ou écrivez.',
+        statusMuted: 'Mode silencieux actif (texte seul).',
+        statusUnmuted: 'Voix activée.',
+        statusStopped: 'Voix arrêtée.',
+        statusCleared: 'Conversation effacée.',
+        statusListening: 'Écoute...',
+        statusThinking: 'Traduction en cours...',
+        statusThinkingAudio: 'Analyse audio avec Gemini...',
+        statusGreeting: 'Préparation du message...',
+        statusSpeaking: 'Parle en {lang}...',
+        statusNoVoice: 'Aucune voix installée pour {lang}.',
+        statusNoSpeech: 'Aucune voix claire. Réessayez.',
+        statusShortHold: 'Maintenez un peu plus longtemps.',
+        statusNoKey: 'Collez d’abord votre clé API Gemini ci-dessus.',
+        statusOffline: 'Pas de réseau 🚧',
+        statusNoMic: 'Enregistrement audio non pris en charge.',
+        statusMicDenied: 'Autorisation micro refusée.',
+        statusAudioErr: 'Impossible de traiter l’audio.'
+      },
+      pt: {
+        tagline: 'Conecte idiomas, sem limites',
+        uiLangLabel: '🌐 Idioma do app',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Cole sua chave API do Gemini...',
+        apiHelper: 'Oculta na tela e salva apenas na memória local deste dispositivo.',
+        modeFriend: 'Modo Amigo Nativo',
+        modeFriendSub: '(bilíngue)',
+        modeBridge: 'Modo Tradutor Live',
+        modeBridgeSub: '(2 idiomas)',
+        sheetUiLang: 'Idioma do app',
+        sheetLangA: 'Seu idioma base',
+        sheetLangA_live: 'Primeiro idioma',
+        sheetLangB: 'Idioma que pratica',
+        sheetLangB_live: 'Segundo idioma',
+        sheetLevel: 'Nível de prática',
+        sheetTopic: 'Tema',
+        topicBtn: 'Tema',
+        topics: { none: 'Nenhum', trabajo: 'Trabalho', deporte: 'Esporte', cafe: 'Café', cita: 'Encontro', entrevista: 'Entrevista', tiempo_libre: 'Tempo livre', cine: 'Cinema' },
+        levels: {
+          relax: { label: 'Amigo tranquilo (quase não corrige)', desc: 'Conversa fluida com poucas interrupções' },
+          atento: { label: 'Amigo atento (correção leve)', desc: 'Corrige brevemente falando quando precisa' },
+          practica: { label: 'Modo prática (corrige e sugere)', desc: 'Corrige e sugere frases mais naturais' }
+        },
+        btnStart: '▶ Iniciar',
+        btnHold: '🎙️ Segure para falar',
+        btnHolding: '🔴 Gravando... solte para enviar',
+        btnBusy: '⏳ Processando...',
+        btnMuteOn: '🔊 Voz ON',
+        btnMuteOff: '🔇 Silêncio',
+        btnSend: 'Enviar ➤',
+        placeholder: '💬 Ou escreva aqui sua mensagem completa...',
+        rate: '⚡ Velocidade:',
+        pitch: '🎵 Tom:',
+        logTitle: '💬 Conversa',
+        clear: 'Limpar',
+        empty: 'Toque em Iniciar para o robô te cumprimentar primeiro.',
+        emptyLive: 'Segure o botão ou escreva acima para traduzir ao vivo.',
+        play: 'Ouvir',
+        translate: 'Traduzir',
+        hide: 'Ocultar',
+        copy: 'Copiar',
+        copied: 'Copiado',
+        translatingCard: 'Traduzindo...',
+        howToSay: 'Como dizer em',
+        meaningIn: 'Em',
+        starterBadge: '👋 Saudação inicial',
+        statusStart: 'Toque em Iniciar para começar.',
+        statusStartTopic: 'Tema: {topic}. Toque em Iniciar.',
+        statusReady: 'Pronto. Segure para falar ou escreva abaixo.',
+        statusMuted: 'Modo silencioso ativo (só texto).',
+        statusUnmuted: 'Voz ativada.',
+        statusStopped: 'Voz interrompida.',
+        statusCleared: 'Conversa limpa.',
+        statusListening: 'Ouvindo...',
+        statusThinking: 'Traduzindo com contexto...',
+        statusThinkingAudio: 'Ouvindo áudio com Gemini...',
+        statusGreeting: 'Preparando saudação...',
+        statusSpeaking: 'Falando em {lang}...',
+        statusNoVoice: 'Sem voz instalada para {lang}.',
+        statusNoSpeech: 'Não ouvi voz clara. Tente novamente.',
+        statusShortHold: 'Segure um pouco mais ao falar.',
+        statusNoKey: 'Cole primeiro sua chave API do Gemini acima.',
+        statusOffline: 'Sem conexão 🚧',
+        statusNoMic: 'Este navegador não suporta gravação de áudio.',
+        statusMicDenied: 'Permissão do microfone negada.',
+        statusAudioErr: 'Não foi possível processar o áudio.'
+      },
+      de: {
+        tagline: 'Sprachen verbinden, ohne Grenzen',
+        uiLangLabel: '🌐 App-Sprache',
+        apiKeyLabel: '🔑 Gemini API Key',
+        apiKeyPlaceholder: 'Gemini API-Key einfügen...',
+        apiHelper: 'Auf dem Bildschirm verborgen und nur lokal auf diesem Gerät gespeichert.',
+        modeFriend: 'Nativer Freund-Modus',
+        modeFriendSub: '(zweisprachig)',
+        modeBridge: 'Live-Übersetzer-Modus',
+        modeBridgeSub: '(2 Sprachen)',
+        sheetUiLang: 'App-Sprache',
+        sheetLangA: 'Deine Ausgangssprache',
+        sheetLangA_live: 'Erste Sprache',
+        sheetLangB: 'Sprache, die du übst',
+        sheetLangB_live: 'Zweite Sprache',
+        sheetLevel: 'Übungsstufe',
+        sheetTopic: 'Thema',
+        topicBtn: 'Thema',
+        topics: { none: 'Keines', trabajo: 'Arbeit', deporte: 'Sport', cafe: 'Kaffee', cita: 'Date', entrevista: 'Vorstellungsgespräch', tiempo_libre: 'Freizeit', cine: 'Kino' },
+        levels: {
+          relax: { label: 'Entspannter Freund (korrigiert kaum)', desc: 'Flüssiges Gespräch mit wenigen Unterbrechungen' },
+          atento: { label: 'Aufmerksamer Freund (sanfte Korrektur)', desc: 'Korrigiert bei Bedarf kurz mündlich' },
+          practica: { label: 'Übungsmodus (korrigiert & schlägt vor)', desc: 'Korrigiert und schlägt natürlichere Sätze vor' }
+        },
+        btnStart: '▶ Starten',
+        btnHold: '🎙️ Zum Sprechen gedrückt halten',
+        btnHolding: '🔴 Aufnahme... zum Senden loslassen',
+        btnBusy: '⏳ Verarbeitung...',
+        btnMuteOn: '🔊 Stimme AN',
+        btnMuteOff: '🔇 Stumm',
+        btnSend: 'Senden ➤',
+        placeholder: '💬 Oder schreibe hier deine Nachricht...',
+        rate: '⚡ Tempo:',
+        pitch: '🎵 Tonhöhe:',
+        logTitle: '💬 Gespräch',
+        clear: 'Leeren',
+        empty: 'Tippe auf Starten, damit der Roboter dich zuerst begrüßt.',
+        emptyLive: 'Halte die Taste gedrückt oder schreibe für Live-Übersetzung.',
+        play: 'Anhören',
+        translate: 'Übersetzen',
+        hide: 'Ausblenden',
+        copy: 'Kopieren',
+        copied: 'Kopiert',
+        translatingCard: 'Übersetze...',
+        howToSay: 'So sagt man es auf',
+        meaningIn: 'Auf',
+        starterBadge: '👋 Begrüßung',
+        statusStart: 'Tippe auf Starten für die Begrüßung.',
+        statusStartTopic: 'Thema: {topic}. Tippe auf Starten.',
+        statusReady: 'Bereit. Halten zum Sprechen oder unten schreiben.',
+        statusMuted: 'Stummmodus aktiv (nur Text).',
+        statusUnmuted: 'Stimme aktiviert.',
+        statusStopped: 'Wiedergabe gestoppt.',
+        statusCleared: 'Gespräch geleert.',
+        statusListening: 'Ich höre zu...',
+        statusThinking: 'Übersetze mit Kontext...',
+        statusThinkingAudio: 'Höre Audio mit Gemini...',
+        statusGreeting: 'Begrüßung wird vorbereitet...',
+        statusSpeaking: 'Spricht auf {lang}...',
+        statusNoVoice: 'Keine Stimme für {lang} installiert.',
+        statusNoSpeech: 'Keine klare Sprache erkannt. Erneut versuchen.',
+        statusShortHold: 'Beim Sprechen etwas länger halten.',
+        statusNoKey: 'Füge zuerst oben deinen Gemini API-Key ein.',
+        statusOffline: 'Keine Verbindung 🚧',
+        statusNoMic: 'Dieser Browser unterstützt keine Audioaufnahme.',
+        statusMicDenied: 'Mikrofonberechtigung verweigert.',
+        statusAudioErr: 'Audio konnte nicht verarbeitet werden.'
+      }
+    };
 
     const btnSettings = document.getElementById('btnSettings');
     const apiPanel = document.getElementById('apiPanel');
+    const pickerUiLang = document.getElementById('pickerUiLang');
     const apiKeyInput = document.getElementById('apiKey');
 
-    const modeBridgeBtn = document.getElementById('modeBridge');
     const modeFriendBtn = document.getElementById('modeFriend');
+    const modeBridgeBtn = document.getElementById('modeBridge');
     const pickerLangA = document.getElementById('pickerLangA');
     const pickerLangB = document.getElementById('pickerLangB');
     const btnSwap = document.getElementById('btnSwap');
     const levelRow = document.getElementById('levelRow');
     const pickerLevel = document.getElementById('pickerLevel');
+    const topicRow = document.getElementById('topicRow');
+    const pickerTopic = document.getElementById('pickerTopic');
 
     const stagePanel = document.getElementById('stagePanel');
     const robotRing = document.getElementById('robotRing');
@@ -1202,15 +1750,22 @@
     const sheetOptions = document.getElementById('sheetOptions');
     const sheetClose = document.getElementById('sheetClose');
 
-    let mode = 'bridge';
+    let uiLang = localStorage.getItem('tf_ui_lang') || 'es';
+    if (!I18N[uiLang]) uiLang = 'es';
+
+    let mode = 'friend'; // Izquierda por defecto: Modo Amigo Nativo
     let langACode = localStorage.getItem('tf_langA') || 'es-ES';
     let langBCode = localStorage.getItem('tf_langB') || 'it-IT';
     let levelValue = localStorage.getItem('tf_level') || 'atento';
+    let topicValue = localStorage.getItem('tf_topic') || 'none';
+    if (!TOPICS.some(x => x.id === topicValue)) topicValue = 'none';
 
+    let friendStarted = false;
     let isHolding = false;
     let isBusy = false;
     let isMuted = localStorage.getItem('tf_muted') === '1';
     let activeSpeechFinish = null;
+    let currentUtterance = null;
     let mediaRecorder = null;
     let mediaStream = null;
     let audioChunks = [];
@@ -1219,6 +1774,7 @@
     let conversationHistory = [];
     const MAX_HISTORY_TURNS = 6;
     let messagesLog = safeLoadJSON('tf_messages', []);
+    const openTranslations = new Set();
 
     function safeLoadJSON(key, fallback) {
       try {
@@ -1234,6 +1790,15 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
+    function t(key, vars = {}) {
+      const dict = I18N[uiLang] || I18N.es;
+      let str = dict[key] != null ? dict[key] : (I18N.es[key] || '');
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+      });
+      return str;
+    }
+
     function findLang(codeOrShort) {
       if (!codeOrShort) return LANGS[0];
       const low = String(codeOrShort).toLowerCase();
@@ -1242,8 +1807,25 @@
         || LANGS[0];
     }
 
+    function getLangName(langObj) {
+      return (langObj.names && langObj.names[uiLang]) || langObj.names.es;
+    }
+
+    function getTopicLabel(id) {
+      return (I18N[uiLang] && I18N[uiLang].topics && I18N[uiLang].topics[id]) || I18N.es.topics[id] || '';
+    }
+
+    function getLevelObj(val) {
+      const map = (I18N[uiLang] && I18N[uiLang].levels) || I18N.es.levels;
+      return map[val] || map.atento;
+    }
+
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function isStartMode() {
+      return mode === 'friend' && !friendStarted;
     }
 
     /* ==================== EXPRESIONES Y BOCA DEL ROBOT 3D ==================== */
@@ -1289,10 +1871,7 @@
     }
 
     function stopTalkAnimation() {
-      if (mouthInterval) {
-        clearInterval(mouthInterval);
-        mouthInterval = null;
-      }
+      if (mouthInterval) { clearInterval(mouthInterval); mouthInterval = null; }
     }
 
     function startTalkAnimation() {
@@ -1315,9 +1894,7 @@
         if (robotState === 'idle' || robotState === 'talking') {
           showEyes('blink');
           setTimeout(() => {
-            if (robotState === 'idle' || robotState === 'talking') {
-              showEyes('happy');
-            }
+            if (robotState === 'idle' || robotState === 'talking') showEyes('happy');
           }, 135);
         }
         scheduleBlink();
@@ -1343,27 +1920,132 @@
           activeSpeechFinish = null;
           fn();
         }
-        setVisualState('idle', 'Voz detenida.');
+        setVisualState('idle', t('statusStopped'));
       } else {
         triggerWink();
       }
     });
 
-    /* Render selectores */
+    /* ==================== UI / I18N / MODOS ==================== */
+    function getIdleStatusMessage() {
+      if (isStartMode()) {
+        if (topicValue !== 'none') {
+          return t('statusStartTopic', { topic: getTopicLabel(topicValue) });
+        }
+        return t('statusStart');
+      }
+      return isMuted ? t('statusMuted') : t('statusReady');
+    }
+
+    function updateMainButton() {
+      if (isBusy) {
+        btnHold.classList.remove('start-ready', 'holding');
+        btnHold.textContent = t('btnBusy');
+        btnHold.disabled = true;
+        return;
+      }
+      btnHold.disabled = false;
+      if (isHolding) {
+        btnHold.classList.remove('start-ready');
+        btnHold.classList.add('holding');
+        btnHold.textContent = t('btnHolding');
+        return;
+      }
+      btnHold.classList.remove('holding');
+      if (isStartMode()) {
+        btnHold.classList.add('start-ready');
+        btnHold.textContent = t('btnStart');
+      } else {
+        btnHold.classList.remove('start-ready');
+        btnHold.textContent = t('btnHold');
+      }
+    }
+
+    function syncLivePulse() {
+      const shouldPulse = mode === 'bridge' && (isHolding || isBusy);
+      document.body.classList.toggle('live-active-pulse', shouldPulse);
+    }
+
     function syncSelectorsUI() {
+      const u = UI_LANGS.find(x => x.code === uiLang) || UI_LANGS[0];
+      document.getElementById('flagUi').textContent = u.flag;
+      document.getElementById('labelUi').textContent = u.name;
+
       const a = findLang(langACode);
       const b = findLang(langBCode);
       document.getElementById('flagA').textContent = a.flag;
-      document.getElementById('labelA').textContent = a.name;
+      document.getElementById('labelA').textContent = getLangName(a);
       document.getElementById('flagB').textContent = b.flag;
-      document.getElementById('labelB').textContent = b.name;
+      document.getElementById('labelB').textContent = getLangName(b);
 
-      const lv = LEVELS.find(l => l.value === levelValue) || LEVELS[1];
-      document.getElementById('levelIco').textContent = lv.ico;
-      document.getElementById('levelLabel').textContent = lv.label;
+      const lvIcoMap = { relax: '😌', atento: '🎧', practica: '✨' };
+      const lvObj = getLevelObj(levelValue);
+      document.getElementById('levelIco').textContent = lvIcoMap[levelValue] || '🎧';
+      document.getElementById('levelLabel').textContent = lvObj.label;
+
+      const tp = TOPICS.find(x => x.id === topicValue) || TOPICS[0];
+      if (tp.id === 'none') {
+        document.getElementById('topicIco').textContent = '🏷️';
+        document.getElementById('topicLabel').textContent = t('topicBtn');
+        pickerTopic.classList.remove('topic-picked');
+      } else {
+        document.getElementById('topicIco').textContent = tp.ico;
+        document.getElementById('topicLabel').textContent = `${t('topicBtn')}: ${getTopicLabel(tp.id)}`;
+        pickerTopic.classList.add('topic-picked');
+      }
     }
 
-    /* Bottom Sheet personalizado */
+    function syncModeUI() {
+      const isFriend = mode === 'friend';
+      modeFriendBtn.classList.toggle('active', isFriend);
+      modeBridgeBtn.classList.toggle('active', !isFriend);
+      levelRow.style.display = isFriend ? 'flex' : 'none';
+      topicRow.style.display = isFriend ? 'flex' : 'none';
+      updateMainButton();
+      syncLivePulse();
+      if (!isHolding && !isBusy && robotState === 'idle') {
+        statusEl.className = 'status';
+        statusEl.textContent = getIdleStatusMessage();
+      }
+      renderLog();
+    }
+
+    function updateMuteUI() {
+      btnMute.textContent = isMuted ? t('btnMuteOff') : t('btnMuteOn');
+      btnMute.classList.toggle('muted', isMuted);
+    }
+
+    function applyI18N() {
+      document.documentElement.lang = uiLang;
+      document.getElementById('brandTag').textContent = t('tagline');
+      document.getElementById('lblUiLang').textContent = t('uiLangLabel');
+      document.getElementById('lblApiKey').textContent = t('apiKeyLabel');
+      apiKeyInput.placeholder = t('apiKeyPlaceholder');
+      document.getElementById('apiHelper').textContent = t('apiHelper');
+
+      document.getElementById('txtModeFriend').textContent = t('modeFriend');
+      document.getElementById('txtModeFriendSub').textContent = t('modeFriendSub');
+      document.getElementById('txtModeBridge').textContent = t('modeBridge');
+      document.getElementById('txtModeBridgeSub').textContent = t('modeBridgeSub');
+
+      btnSend.textContent = t('btnSend');
+      textInput.placeholder = t('placeholder');
+      document.getElementById('lblRate').textContent = t('rate');
+      document.getElementById('lblPitch').textContent = t('pitch');
+      document.getElementById('logTitle').textContent = t('logTitle');
+      document.getElementById('btnClear').textContent = t('clear');
+
+      updateMuteUI();
+      syncSelectorsUI();
+      updateMainButton();
+      if (!isHolding && !isBusy && robotState === 'idle') {
+        statusEl.className = 'status';
+        statusEl.textContent = getIdleStatusMessage();
+      }
+      renderLog();
+    }
+
+    /* Bottom Sheet */
     function openSheet(title, options, currentVal, onSelect) {
       sheetTitle.textContent = title;
       sheetOptions.innerHTML = '';
@@ -1391,52 +2073,69 @@
       sheetOptions.scrollTop = 0;
     }
 
-    function closeSheet() {
-      sheetBackdrop.classList.remove('open');
-    }
-
+    function closeSheet() { sheetBackdrop.classList.remove('open'); }
     sheetClose.addEventListener('click', closeSheet);
-    sheetBackdrop.addEventListener('click', (e) => {
-      if (e.target === sheetBackdrop) closeSheet();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sheetBackdrop.classList.contains('open')) closeSheet();
+    sheetBackdrop.addEventListener('click', (e) => { if (e.target === sheetBackdrop) closeSheet(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetBackdrop.classList.contains('open')) closeSheet(); });
+
+    pickerUiLang.addEventListener('click', () => {
+      openSheet(
+        t('sheetUiLang'),
+        UI_LANGS.map(l => ({ value: l.code, ico: l.flag, label: l.name })),
+        uiLang,
+        (val) => {
+          uiLang = val;
+          localStorage.setItem('tf_ui_lang', uiLang);
+          applyI18N();
+        }
+      );
     });
 
     pickerLangA.addEventListener('click', () => {
       openSheet(
-        mode === 'friend' ? 'Tu idioma base' : 'Primer idioma',
-        LANGS.map(l => ({ value: l.code, ico: l.flag, label: l.name })),
+        mode === 'friend' ? t('sheetLangA') : t('sheetLangA_live'),
+        LANGS.map(l => ({ value: l.code, ico: l.flag, label: getLangName(l) })),
         langACode,
         (val) => {
-          langACode = val;
-          localStorage.setItem('tf_langA', langACode);
-          syncSelectorsUI();
+          if (val !== langACode) {
+            langACode = val;
+            localStorage.setItem('tf_langA', langACode);
+            if (mode === 'friend') friendStarted = false;
+            syncSelectorsUI();
+            updateMainButton();
+            if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
+          }
         }
       );
     });
 
     pickerLangB.addEventListener('click', () => {
       openSheet(
-        mode === 'friend' ? 'Idioma que practicas' : 'Segundo idioma',
-        LANGS.map(l => ({ value: l.code, ico: l.flag, label: l.name })),
+        mode === 'friend' ? t('sheetLangB') : t('sheetLangB_live'),
+        LANGS.map(l => ({ value: l.code, ico: l.flag, label: getLangName(l) })),
         langBCode,
         (val) => {
-          langBCode = val;
-          localStorage.setItem('tf_langB', langBCode);
-          syncSelectorsUI();
+          if (val !== langBCode) {
+            langBCode = val;
+            localStorage.setItem('tf_langB', langBCode);
+            if (mode === 'friend') friendStarted = false;
+            syncSelectorsUI();
+            updateMainButton();
+            if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
+          }
         }
       );
     });
 
     pickerLevel.addEventListener('click', () => {
+      const lvIcoMap = { relax: '😌', atento: '🎧', practica: '✨' };
       openSheet(
-        'Nivel de práctica',
-        LEVELS.map(l => ({
-          value: l.value,
-          ico: l.ico,
-          label: l.label,
-          desc: l.desc
+        t('sheetLevel'),
+        ['relax', 'atento', 'practica'].map(v => ({
+          value: v,
+          ico: lvIcoMap[v],
+          label: getLevelObj(v).label,
+          desc: getLevelObj(v).desc
         })),
         levelValue,
         (val) => {
@@ -1447,13 +2146,39 @@
       );
     });
 
+    pickerTopic.addEventListener('click', () => {
+      openSheet(
+        t('sheetTopic'),
+        TOPICS.map(tp => ({
+          value: tp.id,
+          ico: tp.ico,
+          label: getTopicLabel(tp.id)
+        })),
+        topicValue,
+        (val) => {
+          const changed = val !== topicValue;
+          topicValue = val;
+          localStorage.setItem('tf_topic', topicValue);
+          if (changed && mode === 'friend') {
+            friendStarted = false;
+          }
+          syncSelectorsUI();
+          updateMainButton();
+          if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
+        }
+      );
+    });
+
     btnSwap.addEventListener('click', () => {
       const tmp = langACode;
       langACode = langBCode;
       langBCode = tmp;
       localStorage.setItem('tf_langA', langACode);
       localStorage.setItem('tf_langB', langBCode);
+      if (mode === 'friend') friendStarted = false;
       syncSelectorsUI();
+      updateMainButton();
+      if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
     });
 
     /* API Key */
@@ -1464,20 +2189,10 @@
 
     apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
     if (!apiKeyInput.value) apiPanel.classList.add('open');
-    apiKeyInput.addEventListener('change', () => {
-      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
-    });
-    apiKeyInput.addEventListener('blur', () => {
-      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
-    });
+    apiKeyInput.addEventListener('change', () => { localStorage.setItem('gemini_api_key', apiKeyInput.value.trim()); });
+    apiKeyInput.addEventListener('blur', () => { localStorage.setItem('gemini_api_key', apiKeyInput.value.trim()); });
 
     /* Silencio */
-    function updateMuteUI() {
-      btnMute.textContent = isMuted ? '🔇 Silencio' : '🔊 Voz ON';
-      btnMute.classList.toggle('muted', isMuted);
-    }
-    updateMuteUI();
-
     btnMute.addEventListener('click', () => {
       isMuted = !isMuted;
       localStorage.setItem('tf_muted', isMuted ? '1' : '0');
@@ -1489,40 +2204,35 @@
           activeSpeechFinish = null;
           fn();
         }
-        if (!isHolding && !isBusy) {
-          setVisualState('idle', 'Modo silencio activo (solo texto).');
-        }
+        if (!isHolding && !isBusy) setVisualState('idle', t('statusMuted'));
       } else if (!isHolding && !isBusy) {
-        setVisualState('idle', 'Voz activada.');
+        setVisualState('idle', t('statusUnmuted'));
       }
     });
 
-    /* Modos */
-    modeBridgeBtn.addEventListener('click', () => {
-      mode = 'bridge';
-      modeBridgeBtn.classList.add('active');
-      modeFriendBtn.classList.remove('active');
-      levelRow.style.display = 'none';
-    });
+    /* Cambio de modo */
     modeFriendBtn.addEventListener('click', () => {
+      if (mode === 'friend') return;
       mode = 'friend';
-      modeFriendBtn.classList.add('active');
-      modeBridgeBtn.classList.remove('active');
-      levelRow.style.display = 'flex';
+      syncModeUI();
+    });
+    modeBridgeBtn.addEventListener('click', () => {
+      if (mode === 'bridge') return;
+      mode = 'bridge';
+      syncModeUI();
     });
 
     /* Sliders */
     rateInput.addEventListener('input', () => { document.getElementById('rateVal').textContent = rateInput.value; });
     pitchInput.addEventListener('input', () => { document.getElementById('pitchVal').textContent = pitchInput.value; });
 
-    /* Auto-resize del textarea */
     function resizeTextInput() {
       textInput.style.height = 'auto';
       textInput.style.height = Math.min(textInput.scrollHeight, 110) + 'px';
     }
     textInput.addEventListener('input', resizeTextInput);
 
-    /* Estados visuales y expresiones del robot */
+    /* Estados visuales */
     function setVisualState(newState, message, kind = '') {
       robotState = newState;
       stopTalkAnimation();
@@ -1556,16 +2266,16 @@
 
     function setBusyUI(busy) {
       isBusy = busy;
-      btnHold.disabled = busy;
       btnSend.disabled = busy;
-      btnHold.textContent = busy ? '⏳ Procesando...' : '🎙️ Mantén pulsado para hablar';
+      updateMainButton();
+      syncLivePulse();
     }
 
-    /* Conversación */
+    /* ==================== CONVERSACIÓN Y BOTÓN TRADUCIR ==================== */
     function copyText(text, btn) {
       const done = () => {
         const old = btn.textContent;
-        btn.textContent = '✓';
+        btn.textContent = '✓ ' + t('copied');
         setTimeout(() => { btn.textContent = old; }, 1100);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1587,29 +2297,153 @@
       done();
     }
 
+    function safeParseJSON(rawText) {
+      const cleaned = String(rawText || '')
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if (m) {
+          try { return JSON.parse(m[0]); } catch {}
+        }
+        return {};
+      }
+    }
+
+    async function fetchMissingTranslations(item) {
+      const key = apiKeyInput.value.trim();
+      if (!key) throw new Error('API_KEY_MISSING');
+      const lA = findLang(item.langA || langACode);
+      const lB = findLang(item.langB || langBCode);
+
+      const prompt = `Devuelve únicamente un JSON válido con:
+{
+  "original_in_b": "${item.isStarter ? '' : `cómo decir de forma natural en ${lB.names.es}: ${item.original}`}",
+  "translation_to_a": "traducción natural al ${lA.names.es} de: ${item.output}"
+}`;
+
+      const res = await fetch(
+        `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(key)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = safeParseJSON(raw);
+      item.originalInB = (parsed.original_in_b || '').trim();
+      item.translationToA = (parsed.translation_to_a || '').trim();
+      saveJSON('tf_messages', messagesLog);
+    }
+
+    function fillTranslationBox(box, item) {
+      const lA = findLang(item.langA || langACode);
+      const lB = findLang(item.langB || langBCode);
+      const lines = [];
+
+      if (!item.isStarter && item.originalInB) {
+        lines.push(`
+          <div class="trans-line">
+            <div>
+              <strong>${lB.flag} ${escapeHtml(t('howToSay'))} ${escapeHtml(getLangName(lB))}:</strong>
+              <span>${escapeHtml(item.originalInB)}</span>
+            </div>
+            <button class="mini-play-btn" type="button" data-play-b="1" title="${escapeHtml(t('play'))}">▶</button>
+          </div>
+        `);
+      }
+
+      if (item.translationToA) {
+        lines.push(`
+          <div class="trans-line">
+            <div>
+              <strong>${lA.flag} ${escapeHtml(t('meaningIn'))} ${escapeHtml(getLangName(lA))}:</strong>
+              <span>${escapeHtml(item.translationToA)}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      box.innerHTML = lines.length ? lines.join('') : '—';
+      const miniPlay = box.querySelector('[data-play-b]');
+      if (miniPlay && item.originalInB) {
+        miniPlay.addEventListener('click', () => {
+          speakSegments([{ lang: lB.code, text: item.originalInB }], () => {
+            if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
+          }, true);
+        });
+      }
+    }
+
     function createMessageCard(item) {
       const card = document.createElement('div');
-      card.className = 'msg';
+      card.className = 'msg' + (item.mode === 'bridge' ? ' bridge-msg' : '');
+      const isOpen = openTranslations.has(item.id);
+      const origDisplay = item.isStarter ? t('starterBadge') : item.original;
+
       card.innerHTML = `
-        <div class="msg-body">
-          <div class="meta">${escapeHtml(item.meta)}</div>
-          <div class="orig">${escapeHtml(item.original)}</div>
-          <div class="tr">${escapeHtml(item.output)}</div>
-          ${item.correction ? `<div class="corr">💡 ${escapeHtml(item.correction)}</div>` : ''}
+        <div class="meta">${escapeHtml(item.meta)}</div>
+        <div class="orig">${escapeHtml(origDisplay)}</div>
+        <div class="tr">${escapeHtml(item.output)}</div>
+        ${item.correction ? `<div class="corr">💡 ${escapeHtml(item.correction)}</div>` : ''}
+        <div class="msg-actions-row">
+          <button class="msg-pill-btn play" type="button">▶ ${escapeHtml(t('play'))}</button>
+          <button class="msg-pill-btn translate${isOpen ? ' open' : ''}" type="button">🌐 ${escapeHtml(isOpen ? t('hide') : t('translate'))}</button>
+          <button class="msg-pill-btn copy" type="button">⧉ ${escapeHtml(t('copy'))}</button>
         </div>
-        <div class="msg-actions">
-          <button class="msg-act-btn play" type="button" title="Escuchar">▶</button>
-          <button class="msg-act-btn copy" type="button" title="Copiar">⧉</button>
-        </div>
+        <div class="msg-trans-box${isOpen ? ' open' : ''}"></div>
       `;
+
+      const transBox = card.querySelector('.msg-trans-box');
+      const transBtn = card.querySelector('.translate');
+      if (isOpen) fillTranslationBox(transBox, item);
 
       card.querySelector('.play').addEventListener('click', () => {
         const segs = Array.isArray(item.segments) && item.segments.length
           ? item.segments
           : [{ lang: langBCode, text: item.output }];
         speakSegments(segs, () => {
-          if (!isHolding && !isBusy) setVisualState('idle', isMuted ? 'Listo (modo silencio).' : 'Listo. Mantén pulsado o escribe abajo.');
+          if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
         }, true);
+      });
+
+      transBtn.addEventListener('click', async () => {
+        if (openTranslations.has(item.id)) {
+          openTranslations.delete(item.id);
+          transBox.classList.remove('open');
+          transBtn.classList.remove('open');
+          transBtn.textContent = '🌐 ' + t('translate');
+          return;
+        }
+
+        openTranslations.add(item.id);
+        transBox.classList.add('open');
+        transBtn.classList.add('open');
+        transBtn.textContent = '🌐 ' + t('hide');
+
+        const needsFetch = (!item.isStarter && !item.originalInB) && !item.translationToA;
+        if (needsFetch) {
+          transBox.textContent = t('translatingCard');
+          try {
+            await fetchMissingTranslations(item);
+            fillTranslationBox(transBox, item);
+          } catch (err) {
+            transBox.textContent = err.message === 'API_KEY_MISSING' ? t('statusNoKey') : ('Error: ' + err.message);
+          }
+        } else {
+          fillTranslationBox(transBox, item);
+        }
       });
 
       card.querySelector('.copy').addEventListener('click', (e) => {
@@ -1625,7 +2459,7 @@
       if (!items.length) {
         const p = document.createElement('div');
         p.className = 'empty-msg';
-        p.textContent = 'Aún no hay mensajes. Mantén pulsado el botón o escribe arriba.';
+        p.textContent = mode === 'friend' ? t('empty') : t('emptyLive');
         logEl.appendChild(p);
         return;
       }
@@ -1635,12 +2469,15 @@
     document.getElementById('btnClear').addEventListener('click', () => {
       messagesLog = [];
       conversationHistory = [];
+      openTranslations.clear();
+      friendStarted = false;
       saveJSON('tf_messages', messagesLog);
+      updateMainButton();
       renderLog();
-      setVisualState('idle', 'Conversación limpiada.');
+      setVisualState('idle', isStartMode() ? getIdleStatusMessage() : t('statusCleared'));
     });
 
-    /* Una sola voz nativa y natural por idioma (sin alterar tono artificialmente) */
+    /* ==================== UNA SOLA VOZ NATIVA Y NATURAL ==================== */
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
     }
@@ -1669,25 +2506,27 @@
         if (/espeak|compact|eloquence/i.test(name)) score -= 30;
         if (v.default) score += 5;
 
-        if (score > bestScore) {
-          bestScore = score;
-          best = v;
-        }
+        if (score > bestScore) { bestScore = score; best = v; }
       });
-
       return best;
     }
 
-    function speakSegments(segments, onDone, forceSpeak = false) {
-      if (isMuted && !forceSpeak) {
-        onDone();
-        return;
-      }
+    function unlockMobileSpeech() {
+      if (isMuted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        const primer = new SpeechSynthesisUtterance(' ');
+        primer.volume = 0;
+        window.speechSynthesis.speak(primer);
+      } catch {}
+    }
 
+    function speakSegments(segments, onDone, forceSpeak = false) {
+      if (isMuted && !forceSpeak) { onDone(); return; }
       const list = (segments || []).filter(s => s && s.text && s.text.trim());
       if (list.length === 0) { onDone(); return; }
 
-      window.speechSynthesis.cancel();
+      try { window.speechSynthesis.cancel(); } catch {}
       let idx = 0;
       let cancelled = false;
       let segTimer = null;
@@ -1695,21 +2534,24 @@
       activeSpeechFinish = () => {
         cancelled = true;
         clearTimeout(segTimer);
+        currentUtterance = null;
         onDone();
       };
 
       function next() {
         if (cancelled || (isMuted && !forceSpeak) || idx >= list.length) {
           clearTimeout(segTimer);
+          currentUtterance = null;
           activeSpeechFinish = null;
           onDone();
           return;
         }
         const seg = list[idx++];
         const voice = pickNativeVoice(seg.lang || langBCode);
+        const langObj = findLang(seg.lang || langBCode);
 
         if (!voice) {
-          setVisualState('idle', `Sin voz instalada para ${seg.lang} (solo texto).`);
+          setVisualState('idle', t('statusNoVoice', { lang: getLangName(langObj) }));
           segTimer = setTimeout(next, 650);
           return;
         }
@@ -1719,6 +2561,7 @@
         utter.lang = voice.lang;
         utter.rate = parseFloat(rateInput.value) || 1.0;
         utter.pitch = Math.max(0.7, Math.min(1.3, parseFloat(pitchInput.value) || 1.0));
+        currentUtterance = utter;
 
         let done = false;
         const finishSeg = () => {
@@ -1728,10 +2571,10 @@
           next();
         };
 
-        utter.onstart = () => setVisualState('talking', `Hablando en ${findLang(seg.lang).name}...`);
+        utter.onstart = () => setVisualState('talking', t('statusSpeaking', { lang: getLangName(langObj) }));
         utter.onend = finishSeg;
         utter.onerror = finishSeg;
-        segTimer = setTimeout(finishSeg, Math.max(3500, seg.text.length * 140));
+        segTimer = setTimeout(finishSeg, Math.max(3500, seg.text.length * 145));
         try {
           window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
@@ -1740,7 +2583,7 @@
         }
       }
 
-      next();
+      setTimeout(next, 65);
     }
 
     function blobToBase64(blob) {
@@ -1762,28 +2605,51 @@
       }
     }
 
-    async function askGemini({ text = null, audioBase64 = null, mimeType = 'audio/webm' }) {
+    /* ==================== GEMINI API (gemini-3.5-flash-lite) ==================== */
+    async function askGemini({ text = null, audioBase64 = null, mimeType = 'audio/webm', isStarter = false }) {
       const key = apiKeyInput.value.trim();
       if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
 
       const langA = findLang(langACode);
       const langB = findLang(langBCode);
+      const langAEs = langA.names.es;
+      const langBEs = langB.names.es;
+      const topicObj = TOPICS.find(x => x.id === topicValue) || TOPICS[0];
 
       const historyBlock = conversationHistory.length
-        ? `\nCONTEXTO RECIENTE (últimos turnos):\n${conversationHistory.map(t => `- Usuario: "${t.user}" | Respuesta: "${t.assistant}"`).join('\n')}\n`
+        ? `\nCONTEXTO RECIENTE (últimos turnos):\n${conversationHistory.map(turn => `- Usuario: "${turn.user}" | Respuesta: "${turn.assistant}"`).join('\n')}\n`
         : '';
 
       const inputRule = audioBase64
-        ? `REGLA DE AUDIO BILINGÜE: Escucha el audio adjunto con atención. El usuario puede hablar en ${langA.name}, en ${langB.name}, o mezclar ambos idiomas en la misma frase. Transcribe lo que realmente quiso decir (usando el contexto si alguna palabra suena poco clara) en el campo "heard". Si solo hay silencio o ruido sin palabras, devuelve "heard": "" y "segments": [].`
+        ? `REGLA DE AUDIO BILINGÜE: Escucha el audio adjunto con atención. El usuario puede hablar en ${langAEs}, en ${langBEs}, o mezclar ambos idiomas en la misma frase. Transcribe lo que realmente quiso decir en "heard". Si solo hay silencio o ruido sin palabras, devuelve "heard": "" y "segments": [].`
         : `El usuario escribió el mensaje de texto directamente.`;
 
       let instruction = '';
-      if (mode === 'bridge') {
-        instruction = `Eres un intérprete en vivo bidireccional entre ${langA.name} (${langA.code}) y ${langB.name} (${langB.code}).
+      if (isStarter) {
+        const topicRule = topicObj.id !== 'none'
+          ? `Abre la conversación saludando con cercanía y haciendo una sola pregunta amable para romper el hielo sobre el tema: ${topicObj.promptHint}.`
+          : `Abre la conversación únicamente con un saludo cálido, natural y cercano (sin forzar un tema específico) y una pregunta breve tipo "¿Cómo estás hoy?" en ${langBEs}.`;
+
+        instruction = `Eres Fausto AI, un amigo nativo cálido, amable y bilingüe que habla ${langBEs} (${langB.code}) con alguien cuya lengua base es ${langAEs} (${langA.code}).
+${topicRule}
+Habla de forma natural y breve (1 o 2 frases cortas) en ${langBEs}.
+Responde ÚNICAMENTE en JSON válido con este formato:
+{
+  "heard": "",
+  "direction": "Fausto AI (${getLangName(langB)})${topicObj.id !== 'none' ? ' • ' + getTopicLabel(topicObj.id) : ''}",
+  "segments": [
+    {"lang": "${langB.code}", "text": "saludo natural en ${langBEs}"}
+  ],
+  "original_in_b": "",
+  "translation_to_a": "traducción natural al ${langAEs} de tu saludo",
+  "correction": ""
+}`;
+      } else if (mode === 'bridge') {
+        instruction = `Eres un intérprete en vivo bidireccional entre ${langAEs} (${langA.code}) y ${langBEs} (${langB.code}).
 ${inputRule}
 ${historyBlock}
-REGLA CLAVE DE TURNOS: No asumas turnos fijos. Detecta SIEMPRE en qué idioma habló o escribió el usuario EN ESTE MENSAJE (aunque haya hablado dos o más veces seguidas en el mismo idioma) y tradúcelo al otro idioma de forma natural y breve.
+REGLA CLAVE DE TURNOS: No asumas turnos fijos. Detecta SIEMPRE en qué idioma habló o escribió el usuario EN ESTE MENSAJE y tradúcelo al otro idioma de forma natural y breve.
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
@@ -1791,32 +2657,39 @@ Responde ÚNICAMENTE en JSON válido con este formato:
   "segments": [
     {"lang": "codigo_bcp47_del_idioma_destino", "text": "traducción natural"}
   ],
+  "original_in_b": "cómo se dice de forma natural el mensaje del usuario en ${langBEs}",
+  "translation_to_a": "significado en ${langAEs} de la traducción o del mensaje original",
   "correction": ""
 }`;
       } else {
-        instruction = `Eres Fausto AI, un amigo bilingüe cálido, cercano y amistoso, nativo en ${langB.name} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langA.name} (${langA.code}).
+        instruction = `Eres Fausto AI, un amigo nativo bilingüe cálido, cercano y amistoso, nativo en ${langBEs} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langAEs} (${langA.code}).
 Nivel de corrección: ${levelValue}.
+${topicObj.id !== 'none' ? `Tema activo de la charla: ${topicObj.promptHint}.` : ''}
 ${inputRule}
 ${historyBlock}
 REGLAS:
-1. El usuario puede mezclar ${langA.name} y ${langB.name} en la misma frase; comprende ambos idiomas sin confundirte.
-2. Conversa de forma natural, cercana y breve (1 o 2 frases) en ${langB.name}.
-3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langA.name}, respóndele primero en ${langA.name} (breve y claro), y luego continúa la charla en ${langB.name}.
-4. Si el usuario comete un error claro al intentar hablar ${langB.name}, incluye una corrección corta hablada en su propio segmento antes de seguir la charla, y pon esa misma corrección en "correction".
+1. El usuario puede mezclar ${langAEs} y ${langBEs} en la misma frase; comprende ambos idiomas sin confundirte.
+2. Conversa de forma natural, cercana y breve (1 o 2 frases) en ${langBEs}.
+3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langAEs}, respóndele primero en ${langAEs} (breve y claro), y luego continúa la charla en ${langBEs}.
+4. Si el usuario comete un error claro al intentar hablar ${langBEs}, incluye una corrección corta hablada antes de seguir la charla, y pon esa misma corrección en "correction".
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
-  "direction": "Fausto AI (${langA.name} ↔ ${langB.name})",
+  "direction": "Fausto AI (${getLangName(langA)} ↔ ${getLangName(langB)})",
   "segments": [
     {"lang": "${langA.code} o ${langB.code}", "text": "frase en ese idioma exacto"},
-    {"lang": "${langB.code}", "text": "continuación natural en ${langB.name}"}
+    {"lang": "${langB.code}", "text": "continuación natural en ${langBEs}"}
   ],
+  "original_in_b": "versión natural en ${langBEs} de lo que dijo o escribió el usuario",
+  "translation_to_a": "traducción natural al ${langAEs} de tu respuesta completa (segments)",
   "correction": "corrección breve opcional o vacío"
 }`;
       }
 
       const parts = [];
-      if (audioBase64) {
+      if (isStarter) {
+        parts.push({ text: 'Inicia la conversación ahora siguiendo exactamente las instrucciones y devuelve el JSON.' });
+      } else if (audioBase64) {
         parts.push({ inline_data: { mime_type: mimeType, data: audioBase64 } });
         parts.push({ text: 'Escucha este audio y responde en el JSON indicado.' });
       } else {
@@ -1824,7 +2697,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
+        `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(key)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1842,39 +2715,55 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
 
       const data = await res.json();
-      let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      raw = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-      return JSON.parse(raw);
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return safeParseJSON(raw);
     }
 
-    async function processInteraction({ text = null, audioBase64 = null, mimeType = 'audio/webm', isTyped = false }) {
+    async function startFriendConversation() {
+      if (isBusy || isHolding) return;
+      if (!apiKeyInput.value.trim()) {
+        apiPanel.classList.add('open');
+        setVisualState('error', t('statusNoKey'), 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        setVisualState('error', t('statusOffline'), 'error');
+        return;
+      }
+
+      unlockMobileSpeech();
       setBusyUI(true);
-      setVisualState('thinking', isTyped ? 'Traduciendo con contexto...' : 'Escuchando audio con Gemini...');
+      setVisualState('thinking', t('statusGreeting'));
 
       try {
-        const result = await askGemini({ text, audioBase64, mimeType });
-        const heardText = (isTyped ? text : (result.heard || '')).trim();
+        const result = await askGemini({ isStarter: true });
         const segments = (Array.isArray(result.segments) ? result.segments : [])
           .filter(s => s && s.text && s.text.trim())
           .map(s => ({ lang: findLang(s.lang || langBCode).code, text: s.text.trim() }));
 
-        if (!heardText && segments.length === 0) {
+        if (!segments.length) {
           setBusyUI(false);
-          setVisualState('idle', 'No se escuchó voz clara. Mantén pulsado de nuevo.');
+          setVisualState('idle', getIdleStatusMessage());
           return;
         }
 
         const combinedText = segments.map(s => s.text).join(' ');
-
-        conversationHistory.push({ user: heardText, assistant: combinedText });
+        friendStarted = true;
+        conversationHistory.push({ user: '(saludo inicial)', assistant: combinedText });
         if (conversationHistory.length > MAX_HISTORY_TURNS) conversationHistory.shift();
 
         const entry = {
           id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          meta: (result.direction || 'Respuesta') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
-          original: heardText || '(audio)',
+          mode: 'friend',
+          isStarter: true,
+          langA: langACode,
+          langB: langBCode,
+          meta: (result.direction || 'Fausto AI') + (isMuted ? ' • 🔇' : ''),
+          original: '',
           output: combinedText,
-          correction: result.correction || '',
+          originalInB: '',
+          translationToA: (result.translation_to_a || '').trim(),
+          correction: '',
           segments
         };
 
@@ -1885,15 +2774,75 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
         speakSegments(segments, () => {
           setBusyUI(false);
-          setVisualState('idle', isMuted ? 'Listo (modo silencio).' : 'Listo. Mantén pulsado o escribe abajo.');
+          setVisualState('idle', getIdleStatusMessage());
         }, false);
       } catch (err) {
         setBusyUI(false);
         if (err.message === 'API_KEY_MISSING') {
           apiPanel.classList.add('open');
-          setVisualState('error', 'Falta tu clave API de Gemini.', 'error');
+          setVisualState('error', t('statusNoKey'), 'error');
         } else if (err.message === 'OFFLINE' || !navigator.onLine) {
-          setVisualState('error', 'Falla de señal 🚧', 'error');
+          setVisualState('error', t('statusOffline'), 'error');
+        } else {
+          setVisualState('error', 'Error: ' + err.message, 'error');
+        }
+      }
+    }
+
+    async function processInteraction({ text = null, audioBase64 = null, mimeType = 'audio/webm', isTyped = false }) {
+      setBusyUI(true);
+      setVisualState('thinking', isTyped ? t('statusThinking') : t('statusThinkingAudio'));
+
+      try {
+        const result = await askGemini({ text, audioBase64, mimeType, isStarter: false });
+        const heardText = (isTyped ? text : (result.heard || '')).trim();
+        const segments = (Array.isArray(result.segments) ? result.segments : [])
+          .filter(s => s && s.text && s.text.trim())
+          .map(s => ({ lang: findLang(s.lang || langBCode).code, text: s.text.trim() }));
+
+        if (!heardText && segments.length === 0) {
+          setBusyUI(false);
+          setVisualState('idle', t('statusNoSpeech'));
+          return;
+        }
+
+        const combinedText = segments.map(s => s.text).join(' ');
+        if (mode === 'friend') friendStarted = true;
+
+        conversationHistory.push({ user: heardText, assistant: combinedText });
+        if (conversationHistory.length > MAX_HISTORY_TURNS) conversationHistory.shift();
+
+        const entry = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          mode,
+          isStarter: false,
+          langA: langACode,
+          langB: langBCode,
+          meta: (result.direction || 'Fausto AI') + (isTyped ? ' • ⌨️' : ' • 🎤') + (isMuted ? ' • 🔇' : ''),
+          original: heardText || '(audio)',
+          output: combinedText,
+          originalInB: (result.original_in_b || '').trim(),
+          translationToA: (result.translation_to_a || '').trim(),
+          correction: (result.correction || '').trim(),
+          segments
+        };
+
+        messagesLog.unshift(entry);
+        if (messagesLog.length > 60) messagesLog.pop();
+        saveJSON('tf_messages', messagesLog);
+        renderLog();
+
+        speakSegments(segments, () => {
+          setBusyUI(false);
+          setVisualState('idle', getIdleStatusMessage());
+        }, false);
+      } catch (err) {
+        setBusyUI(false);
+        if (err.message === 'API_KEY_MISSING') {
+          apiPanel.classList.add('open');
+          setVisualState('error', t('statusNoKey'), 'error');
+        } else if (err.message === 'OFFLINE' || !navigator.onLine) {
+          setVisualState('error', t('statusOffline'), 'error');
         } else {
           setVisualState('error', 'Error: ' + err.message, 'error');
         }
@@ -1906,9 +2855,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (!val) return;
       if (!apiKeyInput.value.trim()) {
         apiPanel.classList.add('open');
-        setVisualState('error', 'Pega primero tu Gemini API key arriba.', 'error');
+        setVisualState('error', t('statusNoKey'), 'error');
         return;
       }
+      unlockMobileSpeech();
       textInput.value = '';
       resizeTextInput();
       processInteraction({ text: val, isTyped: true });
@@ -1931,35 +2881,36 @@ Responde ÚNICAMENTE en JSON válido con este formato:
     }
 
     async function startHold(e) {
+      if (isStartMode()) return; // Deja que dispare click() para "Iniciar"
       e.preventDefault();
       if (isBusy || isHolding) return;
       if (!apiKeyInput.value.trim()) {
         apiPanel.classList.add('open');
-        setVisualState('error', 'Pega primero tu Gemini API key arriba.', 'error');
+        setVisualState('error', t('statusNoKey'), 'error');
         return;
       }
       if (!navigator.onLine) {
-        setVisualState('error', 'Falla de señal 🚧', 'error');
+        setVisualState('error', t('statusOffline'), 'error');
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-        setVisualState('error', 'Este navegador no soporta grabación de audio.', 'error');
+        setVisualState('error', t('statusNoMic'), 'error');
         return;
       }
 
       isHolding = true;
       audioChunks = [];
       holdStartTime = Date.now();
-      btnHold.classList.add('holding');
-      btnHold.textContent = '🔴 Grabando... suelta para enviar';
-      setVisualState('listening', 'Escuchando...', 'ok');
+      updateMainButton();
+      syncLivePulse();
+      setVisualState('listening', t('statusListening'), 'ok');
 
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!isHolding) {
           stopMediaStream();
-          btnHold.classList.remove('holding');
-          btnHold.textContent = '🎙️ Mantén pulsado para hablar';
+          updateMainButton();
+          syncLivePulse();
           return;
         }
         const mimeType = getSupportedMimeType();
@@ -1974,7 +2925,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           stopMediaStream();
           const durationMs = Date.now() - holdStartTime;
           if (audioChunks.length === 0 || durationMs < 250) {
-            setVisualState('idle', 'Mantén pulsado un poco más al hablar.');
+            setVisualState('idle', t('statusShortHold'));
             return;
           }
           const blob = new Blob(audioChunks, { type: finalMime });
@@ -1983,7 +2934,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
             const base64 = await blobToBase64(blob);
             processInteraction({ audioBase64: base64, mimeType: cleanMime, isTyped: false });
           } catch {
-            setVisualState('error', 'No se pudo procesar el audio.', 'error');
+            setVisualState('error', t('statusAudioErr'), 'error');
           }
         };
 
@@ -1991,18 +2942,19 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       } catch {
         isHolding = false;
         stopMediaStream();
-        btnHold.classList.remove('holding');
-        btnHold.textContent = '🎙️ Mantén pulsado para hablar';
-        setVisualState('error', 'Permiso de micrófono denegado.', 'error');
+        updateMainButton();
+        syncLivePulse();
+        setVisualState('error', t('statusMicDenied'), 'error');
       }
     }
 
     function endHold(e) {
+      if (isStartMode()) return;
       if (e) e.preventDefault();
       if (!isHolding) return;
       isHolding = false;
-      btnHold.classList.remove('holding');
-      btnHold.textContent = '🎙️ Mantén pulsado para hablar';
+      updateMainButton();
+      syncLivePulse();
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         try { mediaRecorder.stop(); } catch { stopMediaStream(); }
       } else {
@@ -2010,6 +2962,11 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       }
     }
 
+    btnHold.addEventListener('click', () => {
+      if (isStartMode() && !isBusy && !isHolding) {
+        startFriendConversation();
+      }
+    });
     btnHold.addEventListener('pointerdown', startHold);
     btnHold.addEventListener('pointerup', endHold);
     btnHold.addEventListener('pointercancel', endHold);
@@ -2018,12 +2975,12 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
     window.addEventListener('offline', () => {
       if (isHolding) endHold();
-      setVisualState('error', 'Falla de señal 🚧', 'error');
+      setVisualState('error', t('statusOffline'), 'error');
     });
 
     /* Inicialización */
-    syncSelectorsUI();
-    renderLog();
+    applyI18N();
+    syncModeUI();
     scheduleBlink();
   </script>
 </body>
