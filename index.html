@@ -14,8 +14,8 @@
       --bg-glow-1: rgba(0, 212, 255, 0.16);
       --bg-glow-2: rgba(139, 92, 246, 0.2);
       --bg-glow-pink: rgba(232, 121, 249, 0.12);
-      --card: rgba(9, 19, 46, 0.82);
-      --border: rgba(56, 189, 248, 0.3);
+      --card: rgba(9, 19, 46, 0.62);
+      --border: rgba(56, 189, 248, 0.34);
       --border-violet: rgba(168, 85, 247, 0.5);
       --text: #f8fafc;
       --muted: #93c5fd;
@@ -38,6 +38,7 @@
     }
 
     body {
+      position: relative;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       height: 100dvh;
@@ -52,6 +53,39 @@
         radial-gradient(circle at 86% 18%, var(--bg-glow-2), transparent 44%),
         radial-gradient(circle at 50% 62%, var(--bg-glow-pink), transparent 48%),
         var(--bg);
+    }
+
+    /* ==================== FONDO VITRINA ROTATIVO ==================== */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 16% 6%, var(--bg-glow-1), transparent 40%),
+        radial-gradient(circle at 86% 18%, var(--bg-glow-2), transparent 44%),
+        radial-gradient(circle at 50% 62%, var(--bg-glow-pink), transparent 48%),
+        var(--bg);
+    }
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.4s ease-in-out;
+      transform: scale(1.02);
+    }
+    .bg-layer.active { opacity: 1; }
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 9, 26, 0.56) 0%, rgba(4, 9, 26, 0.46) 45%, rgba(4, 9, 26, 0.68) 100%);
     }
 
     /* ==================== HEADER ==================== */
@@ -81,6 +115,7 @@
       letter-spacing: -0.4px;
       line-height: 1.05;
       color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     }
     .brand-title span {
       background: linear-gradient(90deg, #22d3ee, #c084fc);
@@ -93,6 +128,7 @@
       font-weight: 600;
       color: #67e8f9;
       margin-top: 1px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
     }
 
     .icon-btn {
@@ -133,7 +169,7 @@
       max-height: calc(100dvh - 80px);
       overflow-y: auto;
       z-index: 80;
-      background: linear-gradient(180deg, rgba(16, 22, 56, 0.98), rgba(6, 11, 28, 0.98));
+      background: linear-gradient(180deg, rgba(16, 22, 56, 0.96), rgba(6, 11, 28, 0.97));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-radius: 20px;
@@ -179,6 +215,24 @@
       height: 1px;
       background: rgba(168, 85, 247, 0.24);
       margin: 11px 0;
+    }
+    .bg-controls-row {
+      display: flex;
+      gap: 8px;
+    }
+    .bg-ctrl-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 26, 56, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #e0f2fe;
+    }
+    .bg-ctrl-btn.paused {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
     }
 
     input, textarea, button {
@@ -237,8 +291,8 @@
     /* ==================== BARRA COMPACTA MODOS + IDIOMAS ==================== */
     .top-controls {
       background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-radius: 16px;
       padding: 8px;
       border: 1px solid var(--border);
@@ -320,7 +374,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: rgba(6, 14, 34, 0.9);
+      background: rgba(6, 14, 34, 0.84);
       border: 1px solid rgba(56, 189, 248, 0.36);
       border-radius: 12px;
       padding: 8px 10px;
@@ -330,9 +384,7 @@
       text-align: left;
       min-width: 0;
     }
-    .picker-btn.violet {
-      border-color: rgba(192, 132, 252, 0.55);
-    }
+    .picker-btn.violet { border-color: rgba(192, 132, 252, 0.55); }
     .picker-btn.topic-picked {
       border-color: rgba(34, 211, 238, 0.72);
       background: linear-gradient(90deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.18));
@@ -357,7 +409,7 @@
       height: 34px;
       padding: 0;
       border-radius: 50%;
-      background: rgba(6, 182, 212, 0.14);
+      background: rgba(6, 182, 212, 0.16);
       border: 1px solid rgba(34, 211, 238, 0.55);
       color: #67e8f9;
       font-size: 15px;
@@ -367,12 +419,14 @@
     }
     #btnSwap:active { transform: rotate(180deg); transition: transform 0.2s ease; }
 
-    /* ==================== ESCENARIO ROBOT COMPACTO (CRECE AL PLEGAR) ==================== */
+    /* ==================== ESCENARIO ROBOT COMPACTO ==================== */
     .stage-strip {
       display: flex;
       flex-direction: column;
       align-items: center;
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 7px 10px 6px;
@@ -386,31 +440,11 @@
       gap: 8px;
       width: 100%;
     }
-    .side-left {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-    }
-    .side-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-    .center-robot {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: center;
-    }
+    .side-left { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+    .side-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .center-robot { display: flex; align-items: center; gap: 8px; justify-content: center; }
 
-    .wave {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      height: 36px;
-    }
+    .wave { display: flex; align-items: center; gap: 3px; height: 36px; }
     .wave span {
       display: block;
       width: 3px;
@@ -453,13 +487,8 @@
       user-select: none;
       transition: width 0.25s ease, height 0.25s ease, box-shadow 0.22s ease, transform 0.22s ease;
     }
-    body.composer-collapsed .avatar-ring {
-      width: 148px;
-      height: 148px;
-    }
-    body.composer-collapsed .stage-strip {
-      padding: 12px 10px 10px;
-    }
+    body.composer-collapsed .avatar-ring { width: 148px; height: 148px; }
+    body.composer-collapsed .stage-strip { padding: 12px 10px 10px; }
     .avatar-ring:active { transform: scale(0.95); }
     .avatar-inner {
       width: 100%;
@@ -519,7 +548,7 @@
     }
 
     #btnMute {
-      background: rgba(12, 24, 54, 0.92);
+      background: rgba(12, 24, 54, 0.88);
       color: #e0f2fe;
       border: 1px solid rgba(56, 189, 248, 0.45);
       padding: 7px 10px;
@@ -537,7 +566,7 @@
     }
 
     .tiny-btn {
-      background: rgba(12, 24, 54, 0.88);
+      background: rgba(12, 24, 54, 0.84);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 6px 10px;
@@ -563,8 +592,10 @@
     .chat-panel {
       flex: 1;
       min-height: 0;
-      background: rgba(6, 14, 34, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.26);
+      background: rgba(6, 14, 34, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 18px;
       display: flex;
       flex-direction: column;
@@ -584,17 +615,12 @@
       margin: auto;
       text-align: center;
       font-size: 13.5px;
-      color: rgba(147, 197, 253, 0.75);
+      color: rgba(186, 230, 253, 0.86);
       padding: 18px 14px;
       line-height: 1.45;
     }
 
-    /* Turno de burbujas estilo mensajería */
-    .turn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .turn-group { display: flex; flex-direction: column; gap: 8px; }
 
     .user-bubble-row {
       display: flex;
@@ -602,13 +628,15 @@
       justify-content: flex-end;
       gap: 8px;
     }
+
+    /* Botón (!) ámbar */
     .corr-bang-btn {
       width: 28px;
       height: 28px;
       border-radius: 50%;
       padding: 0;
       flex-shrink: 0;
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.22);
       border: 1.5px solid #f59e0b;
       color: #fbbf24;
       font-size: 15px;
@@ -625,9 +653,31 @@
       color: #091026;
     }
 
+    /* Aspita sutil (✓) integrada con estética neón cuando está correcto */
+    .ok-check-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      padding: 0;
+      flex-shrink: 0;
+      background: rgba(94, 234, 212, 0.14);
+      border: 1.5px solid rgba(94, 234, 212, 0.82);
+      color: #5eead4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(94, 234, 212, 0.28);
+      cursor: default;
+    }
+    .ok-check-badge svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
     .user-bubble {
       max-width: 82%;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.92));
       color: #fff;
       padding: 10px 13px;
       border-radius: 16px 16px 4px 16px;
@@ -636,25 +686,47 @@
       box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
       word-break: break-word;
     }
+
+    /* Caja desplegable del (!) con corrección + cómo decirlo en el idioma objetivo */
     .user-corr-box {
       display: none;
       align-self: flex-end;
-      max-width: 88%;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      max-width: 90%;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(34, 24, 10, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
       font-size: 12.5px;
-      line-height: 1.38;
+      line-height: 1.4;
+      gap: 7px;
+      flex-direction: column;
     }
-    .user-corr-box.open { display: block; }
+    .user-corr-box.open { display: flex; }
+    .corr-explain { color: #fde68a; }
+    .corr-better {
+      padding-top: 7px;
+      border-top: 1px dashed rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f8fafc;
+    }
+    .corr-better strong {
+      display: block;
+      font-size: 11px;
+      color: #67e8f9;
+      margin-bottom: 2px;
+    }
 
     .bot-bubble {
       align-self: flex-start;
       max-width: 90%;
-      background: rgba(15, 29, 60, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 29, 60, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 16px 16px 16px 4px;
       padding: 10px 12px;
       font-size: 14.5px;
@@ -662,9 +734,7 @@
       color: #f8fafc;
       word-break: break-word;
     }
-    .bot-bubble.bridge-msg {
-      border-color: rgba(248, 113, 113, 0.45);
-    }
+    .bot-bubble.bridge-msg { border-color: rgba(248, 113, 113, 0.45); }
     .bot-meta {
       font-size: 10.5px;
       color: #7dd3fc;
@@ -686,7 +756,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(8, 18, 42, 0.92);
+      background: rgba(8, 18, 42, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.34);
       color: #e0f2fe;
     }
@@ -731,11 +801,11 @@
       margin-bottom: 1px;
     }
     .mini-play-btn {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       padding: 0;
-      font-size: 10px;
+      font-size: 10.5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -743,35 +813,30 @@
       border: 1px solid rgba(34, 211, 238, 0.58);
       color: #e0f2fe;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
-    /* ==================== DOCK INFERIOR (INPUT CON ENVIAR + HOLD ABAJO) ==================== */
+    /* ==================== DOCK INFERIOR ==================== */
     .bottom-dock {
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       gap: 7px;
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 8px;
     }
 
-    .compose-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-    }
-    body.composer-collapsed .compose-wrap {
-      display: none;
-    }
+    .compose-row { display: flex; align-items: flex-end; gap: 6px; }
+    body.composer-collapsed .compose-wrap { display: none; }
     .compose-wrap {
       position: relative;
       flex: 1;
       display: flex;
       align-items: flex-end;
-      background: rgba(4, 10, 26, 0.94);
+      background: rgba(4, 10, 26, 0.88);
       border: 1px solid rgba(56, 189, 248, 0.42);
       border-radius: 16px;
       padding: 4px 4px 4px 12px;
@@ -811,17 +876,13 @@
     }
     #btnSend:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .hold-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
+    .hold-row { display: flex; align-items: center; gap: 7px; }
     #btnToggleComposer {
       flex: 0 0 44px;
       height: 46px;
       border-radius: 14px;
       padding: 0;
-      background: rgba(15, 28, 62, 0.92);
+      background: rgba(15, 28, 62, 0.88);
       border: 1px solid rgba(168, 85, 247, 0.5);
       color: #e9d5ff;
       font-size: 17px;
@@ -983,6 +1044,13 @@
 </head>
 <body>
 
+  <!-- Capas de fondo futurista rotativo cada 60 s -->
+  <div class="bg-stage" aria-hidden="true">
+    <div id="bgLayerA" class="bg-layer"></div>
+    <div id="bgLayerB" class="bg-layer"></div>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
   <!-- Header -->
   <div class="header">
     <div class="brand">
@@ -1077,6 +1145,15 @@
 
     <div class="settings-divider"></div>
 
+    <div class="settings-label" id="lblBgSetting">🌌 Fondo futurista</div>
+    <div class="bg-controls-row">
+      <button type="button" id="btnNextBg" class="bg-ctrl-btn">Siguiente fondo</button>
+      <button type="button" id="btnToggleBgAuto" class="bg-ctrl-btn">Auto: ON</button>
+    </div>
+    <div class="helper-note" id="bgHelper">Rota cada 60 s con imágenes en bg/1.jpg, bg/2.jpg, bg/3.jpg...</div>
+
+    <div class="settings-divider"></div>
+
     <div class="settings-label" id="lblApiKey">🔑 Gemini API Key</div>
     <div class="row">
       <input id="apiKey" type="password" autocomplete="off" placeholder="Pega tu Gemini API key..." />
@@ -1117,7 +1194,7 @@
     </div>
   </div>
 
-  <!-- Zona compacta del robotcito + Voz ON a un costado -->
+  <!-- Zona compacta del robotcito + Voz ON -->
   <div class="stage-strip" id="stagePanel">
     <div class="avatar-row">
       <div class="side-left">
@@ -1312,12 +1389,12 @@
     <div id="status" class="status">Pulsa Iniciar para que te salude.</div>
   </div>
 
-  <!-- Chat protagonista en el centro -->
+  <!-- Chat protagonista -->
   <div class="chat-panel">
     <div id="log" class="log-list"></div>
   </div>
 
-  <!-- Dock inferior: campo de texto con Enviar adentro + Mantén pulsado + botón plegar -->
+  <!-- Dock inferior -->
   <div class="bottom-dock">
     <div class="compose-row">
       <div class="compose-wrap">
@@ -1346,6 +1423,73 @@
   <script>
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+    /* ==================== FONDOS FUTURISTAS ROTATIVOS ==================== */
+    const BG_IMAGES = [
+      'bg/1.jpg',
+      'bg/2.jpg',
+      'bg/3.jpg',
+      'bg/4.jpg'
+    ];
+    const BG_ROTATE_MS = 60000;
+    const bgLayerA = document.getElementById('bgLayerA');
+    const bgLayerB = document.getElementById('bgLayerB');
+    const btnNextBg = document.getElementById('btnNextBg');
+    const btnToggleBgAuto = document.getElementById('btnToggleBgAuto');
+
+    let bgIndex = parseInt(localStorage.getItem('tf_bg_idx') || '0', 10);
+    if (isNaN(bgIndex) || bgIndex < 0 || bgIndex >= BG_IMAGES.length) bgIndex = 0;
+    let bgActiveIsA = true;
+    let bgAuto = localStorage.getItem('tf_bg_auto') !== '0';
+    let bgTimer = null;
+
+    function applyBackground(idx) {
+      if (!BG_IMAGES.length) return;
+      const src = BG_IMAGES[idx % BG_IMAGES.length];
+      const probe = new Image();
+      probe.onload = () => {
+        const nextLayer = bgActiveIsA ? bgLayerB : bgLayerA;
+        const currLayer = bgActiveIsA ? bgLayerA : bgLayerB;
+        nextLayer.style.backgroundImage = `url("${src}")`;
+        nextLayer.classList.add('active');
+        currLayer.classList.remove('active');
+        bgActiveIsA = !bgActiveIsA;
+      };
+      probe.onerror = () => {
+        // Si aún no existen los archivos en bg/, mantiene el degradado base sin errores.
+      };
+      probe.src = src;
+    }
+
+    function nextBackground() {
+      bgIndex = (bgIndex + 1) % BG_IMAGES.length;
+      localStorage.setItem('tf_bg_idx', String(bgIndex));
+      applyBackground(bgIndex);
+    }
+
+    function restartBgTimer() {
+      clearInterval(bgTimer);
+      bgTimer = null;
+      if (bgAuto && BG_IMAGES.length > 1) {
+        bgTimer = setInterval(nextBackground, BG_ROTATE_MS);
+      }
+      btnToggleBgAuto.textContent = bgAuto ? 'Auto: ON' : 'Auto: OFF';
+      btnToggleBgAuto.classList.toggle('paused', !bgAuto);
+    }
+
+    btnNextBg.addEventListener('click', () => {
+      nextBackground();
+      restartBgTimer();
+    });
+    btnToggleBgAuto.addEventListener('click', () => {
+      bgAuto = !bgAuto;
+      localStorage.setItem('tf_bg_auto', bgAuto ? '1' : '0');
+      restartBgTimer();
+    });
+
+    applyBackground(bgIndex);
+    restartBgTimer();
+
+    /* ==================== CONFIGURACIÓN E IDIOMAS ==================== */
     const UI_LANGS = [
       { code: 'es', name: 'Español', flag: '🇪🇸' },
       { code: 'it', name: 'Italiano', flag: '🇮🇹' },
@@ -1999,9 +2143,7 @@
     /* ==================== UI / I18N / MODOS ==================== */
     function getIdleStatusMessage() {
       if (isStartMode()) {
-        if (topicValue !== 'none') {
-          return t('statusStartTopic', { topic: getTopicLabel(topicValue) });
-        }
+        if (topicValue !== 'none') return t('statusStartTopic', { topic: getTopicLabel(topicValue) });
         return t('statusStart');
       }
       return isMuted ? t('statusMuted') : t('statusReady');
@@ -2391,7 +2533,7 @@
       throw new Error(msg || `HTTP ${res.status}`);
     }
 
-    /* ==================== CONVERSACIÓN EN BURBUJAS + BOTÓN (!) ==================== */
+    /* ==================== CONVERSACIÓN EN BURBUJAS + (!) COMPLETO + ASPITA ==================== */
     function copyText(text, btn) {
       const done = () => {
         const old = btn.textContent;
@@ -2507,13 +2649,16 @@
 
       const isOpen = openTranslations.has(item.id);
       const isCorrOpen = openCorrections.has(item.id);
+      const lB = findLang(item.langB || langBCode);
+      const hasCorrection = Boolean(item.correction && item.correction.trim());
 
-      // Burbuja del usuario (derecha) + botón (!) de corrección
+      // Burbuja del usuario (derecha) + botón (!) o aspita sutil (✓)
       if (!item.isStarter && item.original) {
         const userRow = document.createElement('div');
         userRow.className = 'user-bubble-row';
 
-        if (item.correction) {
+        let corrBox = null;
+        if (hasCorrection) {
           const bang = document.createElement('button');
           bang.type = 'button';
           bang.className = 'corr-bang-btn' + (isCorrOpen ? ' open' : '');
@@ -2531,6 +2676,12 @@
             }
           });
           userRow.appendChild(bang);
+        } else if (item.mode === 'friend') {
+          const check = document.createElement('span');
+          check.className = 'ok-check-badge';
+          check.title = 'Correcto';
+          check.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          userRow.appendChild(check);
         }
 
         const userBubble = document.createElement('div');
@@ -2539,10 +2690,33 @@
         userRow.appendChild(userBubble);
         group.appendChild(userRow);
 
-        if (item.correction) {
-          var corrBox = document.createElement('div');
+        if (hasCorrection) {
+          corrBox = document.createElement('div');
           corrBox.className = 'user-corr-box' + (isCorrOpen ? ' open' : '');
-          corrBox.textContent = '💡 ' + item.correction;
+
+          const explain = document.createElement('div');
+          explain.className = 'corr-explain';
+          explain.textContent = '💡 ' + item.correction;
+          corrBox.appendChild(explain);
+
+          if (item.originalInB && item.originalInB.trim()) {
+            const better = document.createElement('div');
+            better.className = 'corr-better';
+            better.innerHTML = `
+              <div>
+                <strong>${lB.flag} ${escapeHtml(t('howToSay'))} ${escapeHtml(getLangName(lB))}:</strong>
+                <span>${escapeHtml(item.originalInB)}</span>
+              </div>
+              <button class="mini-play-btn" type="button" title="${escapeHtml(t('play'))}">▶</button>
+            `;
+            better.querySelector('.mini-play-btn').addEventListener('click', () => {
+              speakSegments([{ lang: lB.code, text: item.originalInB }], () => {
+                if (!isHolding && !isBusy) setVisualState('idle', getIdleStatusMessage());
+              }, true);
+            });
+            corrBox.appendChild(better);
+          }
+
           group.appendChild(corrBox);
         }
       }
@@ -2617,7 +2791,7 @@
 
     function renderLog() {
       logEl.innerHTML = '';
-      const items = messagesLog.slice(0, 20).reverse(); // orden cronológico de chat (nuevo abajo)
+      const items = messagesLog.slice(0, 20).reverse();
       if (!items.length) {
         const p = document.createElement('div');
         p.className = 'empty-msg';
@@ -2831,7 +3005,7 @@ REGLAS:
 1. El usuario puede mezclar ${langAEs} y ${langBEs} en la misma frase; comprende ambos idiomas sin confundirte.
 2. Conversa de forma natural, cercana y breve (1 o 2 frases) en ${langBEs}.
 3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langAEs}, respóndele primero en ${langAEs} (breve y claro), y luego continúa la charla en ${langBEs}.
-4. Si el usuario comete un error claro al intentar hablar ${langBEs}, explica la corrección brevemente en "correction" (en ${langAEs}). Si su frase está bien, deja "correction" vacío "".
+4. Si el usuario comete un error claro al intentar hablar ${langBEs}, explica la corrección brevemente en "correction" (en ${langAEs}) y pon la frase completa natural en ${langBEs} en "original_in_b". Si su frase está correcta y natural, deja "correction" vacío "".
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
@@ -2962,6 +3136,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         conversationHistory.push({ user: heardText, assistant: combinedText });
         if (conversationHistory.length > MAX_HISTORY_TURNS) conversationHistory.shift();
 
+        const correctionText = (result.correction || '').trim();
         const entry = {
           id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
           mode,
@@ -2973,9 +3148,12 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           output: combinedText,
           originalInB: (result.original_in_b || '').trim(),
           translationToA: (result.translation_to_a || '').trim(),
-          correction: (result.correction || '').trim(),
+          correction: correctionText,
           segments
         };
+
+        // Abre automáticamente el (!) del último mensaje con corrección para que sea visible al instante
+        if (correctionText) openCorrections.add(entry.id);
 
         messagesLog.unshift(entry);
         if (messagesLog.length > 60) messagesLog.pop();
