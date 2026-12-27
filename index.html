@@ -55,37 +55,28 @@
         var(--bg);
     }
 
-    /* ==================== FONDO VITRINA ROTATIVO ==================== */
+    /* ==================== FONDO VITRINA ÚNICO ==================== */
     .bg-stage {
       position: fixed;
       inset: 0;
       z-index: -2;
       pointer-events: none;
-      overflow: hidden;
-      background:
+      background-color: var(--bg);
+      background-image:
+        url("bg/fondo.png"),
         radial-gradient(circle at 16% 6%, var(--bg-glow-1), transparent 40%),
         radial-gradient(circle at 86% 18%, var(--bg-glow-2), transparent 44%),
-        radial-gradient(circle at 50% 62%, var(--bg-glow-pink), transparent 48%),
-        var(--bg);
-    }
-    .bg-layer {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
+        radial-gradient(circle at 50% 62%, var(--bg-glow-pink), transparent 48%);
+      background-size: cover, auto, auto, auto;
+      background-position: center, center, center, center;
       background-repeat: no-repeat;
-      opacity: 0;
-      transition: opacity 1.4s ease-in-out;
-      transform: scale(1.02);
     }
-    .bg-layer.active { opacity: 1; }
     .bg-scrim {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background:
-        linear-gradient(180deg, rgba(4, 9, 26, 0.56) 0%, rgba(4, 9, 26, 0.46) 45%, rgba(4, 9, 26, 0.68) 100%);
+      background: linear-gradient(180deg, rgba(4, 9, 26, 0.52) 0%, rgba(4, 9, 26, 0.42) 45%, rgba(4, 9, 26, 0.64) 100%);
     }
 
     /* ==================== HEADER ==================== */
@@ -215,24 +206,6 @@
       height: 1px;
       background: rgba(168, 85, 247, 0.24);
       margin: 11px 0;
-    }
-    .bg-controls-row {
-      display: flex;
-      gap: 8px;
-    }
-    .bg-ctrl-btn {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(15, 26, 56, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      color: #e0f2fe;
-    }
-    .bg-ctrl-btn.paused {
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fde68a;
     }
 
     input, textarea, button {
@@ -419,8 +392,9 @@
     }
     #btnSwap:active { transform: rotate(180deg); transition: transform 0.2s ease; }
 
-    /* ==================== ESCENARIO ROBOT COMPACTO ==================== */
+    /* ==================== ESCENARIO ROBOT CON BOTONES EN ESQUINAS ==================== */
     .stage-strip {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -429,20 +403,34 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 7px 10px 6px;
+      padding: 10px 10px 7px;
       flex-shrink: 0;
       transition: padding 0.22s ease;
     }
     .avatar-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
       width: 100%;
     }
-    .side-left { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
-    .side-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-    .center-robot { display: flex; align-items: center; gap: 8px; justify-content: center; }
+    .side-left {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 2;
+    }
+    .side-right {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 2;
+    }
+    .center-robot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
 
     .wave { display: flex; align-items: center; gap: 3px; height: 36px; }
     .wave span {
@@ -488,7 +476,7 @@
       transition: width 0.25s ease, height 0.25s ease, box-shadow 0.22s ease, transform 0.22s ease;
     }
     body.composer-collapsed .avatar-ring { width: 148px; height: 148px; }
-    body.composer-collapsed .stage-strip { padding: 12px 10px 10px; }
+    body.composer-collapsed .stage-strip { padding: 14px 10px 10px; }
     .avatar-ring:active { transform: scale(0.95); }
     .avatar-inner {
       width: 100%;
@@ -551,7 +539,7 @@
       background: rgba(12, 24, 54, 0.88);
       color: #e0f2fe;
       border: 1px solid rgba(56, 189, 248, 0.45);
-      padding: 7px 10px;
+      padding: 6px 10px;
       font-size: 11.5px;
       border-radius: 999px;
       display: inline-flex;
@@ -579,7 +567,7 @@
       font-size: 12px;
       font-weight: 600;
       color: #67e8f9;
-      margin-top: 4px;
+      margin-top: 5px;
       text-align: center;
       min-height: 16px;
       line-height: 1.25;
@@ -592,7 +580,7 @@
     .chat-panel {
       flex: 1;
       min-height: 0;
-      background: rgba(6, 14, 34, 0.58);
+      background: rgba(6, 14, 34, 0.56);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.28);
@@ -653,7 +641,7 @@
       color: #091026;
     }
 
-    /* Aspita sutil (✓) integrada con estética neón cuando está correcto */
+    /* Aspita sutil (✓) integrada con estética neón */
     .ok-check-badge {
       width: 26px;
       height: 26px;
@@ -687,7 +675,7 @@
       word-break: break-word;
     }
 
-    /* Caja desplegable del (!) con corrección + cómo decirlo en el idioma objetivo */
+    /* Caja desplegable del (!) con corrección + cómo decirlo */
     .user-corr-box {
       display: none;
       align-self: flex-end;
@@ -1044,11 +1032,8 @@
 </head>
 <body>
 
-  <!-- Capas de fondo futurista rotativo cada 60 s -->
-  <div class="bg-stage" aria-hidden="true">
-    <div id="bgLayerA" class="bg-layer"></div>
-    <div id="bgLayerB" class="bg-layer"></div>
-  </div>
+  <!-- Fondo vitrina fijo (guarda tu imagen como bg/fondo.png) -->
+  <div class="bg-stage" aria-hidden="true"></div>
   <div class="bg-scrim" aria-hidden="true"></div>
 
   <!-- Header -->
@@ -1145,15 +1130,6 @@
 
     <div class="settings-divider"></div>
 
-    <div class="settings-label" id="lblBgSetting">🌌 Fondo futurista</div>
-    <div class="bg-controls-row">
-      <button type="button" id="btnNextBg" class="bg-ctrl-btn">Siguiente fondo</button>
-      <button type="button" id="btnToggleBgAuto" class="bg-ctrl-btn">Auto: ON</button>
-    </div>
-    <div class="helper-note" id="bgHelper">Rota cada 60 s con imágenes en bg/1.jpg, bg/2.jpg, bg/3.jpg...</div>
-
-    <div class="settings-divider"></div>
-
     <div class="settings-label" id="lblApiKey">🔑 Gemini API Key</div>
     <div class="row">
       <input id="apiKey" type="password" autocomplete="off" placeholder="Pega tu Gemini API key..." />
@@ -1194,13 +1170,16 @@
     </div>
   </div>
 
-  <!-- Zona compacta del robotcito + Voz ON -->
+  <!-- Zona del robotcito con Limpiar y Voz ON en esquinas superiores -->
   <div class="stage-strip" id="stagePanel">
-    <div class="avatar-row">
-      <div class="side-left">
-        <button id="btnClear" class="tiny-btn" type="button">Limpiar</button>
-      </div>
+    <div class="side-left">
+      <button id="btnClear" class="tiny-btn" type="button">Limpiar</button>
+    </div>
+    <div class="side-right">
+      <button id="btnMute" type="button">🔊 Voz ON</button>
+    </div>
 
+    <div class="avatar-row">
       <div class="center-robot">
         <div class="wave" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
@@ -1380,10 +1359,6 @@
           <span></span><span></span><span></span><span></span><span></span>
         </div>
       </div>
-
-      <div class="side-right">
-        <button id="btnMute" type="button">🔊 Voz ON</button>
-      </div>
     </div>
 
     <div id="status" class="status">Pulsa Iniciar para que te salude.</div>
@@ -1422,72 +1397,6 @@
 
   <script>
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-
-    /* ==================== FONDOS FUTURISTAS ROTATIVOS ==================== */
-    const BG_IMAGES = [
-      'bg/1.jpg',
-      'bg/2.jpg',
-      'bg/3.jpg',
-      'bg/4.jpg'
-    ];
-    const BG_ROTATE_MS = 60000;
-    const bgLayerA = document.getElementById('bgLayerA');
-    const bgLayerB = document.getElementById('bgLayerB');
-    const btnNextBg = document.getElementById('btnNextBg');
-    const btnToggleBgAuto = document.getElementById('btnToggleBgAuto');
-
-    let bgIndex = parseInt(localStorage.getItem('tf_bg_idx') || '0', 10);
-    if (isNaN(bgIndex) || bgIndex < 0 || bgIndex >= BG_IMAGES.length) bgIndex = 0;
-    let bgActiveIsA = true;
-    let bgAuto = localStorage.getItem('tf_bg_auto') !== '0';
-    let bgTimer = null;
-
-    function applyBackground(idx) {
-      if (!BG_IMAGES.length) return;
-      const src = BG_IMAGES[idx % BG_IMAGES.length];
-      const probe = new Image();
-      probe.onload = () => {
-        const nextLayer = bgActiveIsA ? bgLayerB : bgLayerA;
-        const currLayer = bgActiveIsA ? bgLayerA : bgLayerB;
-        nextLayer.style.backgroundImage = `url("${src}")`;
-        nextLayer.classList.add('active');
-        currLayer.classList.remove('active');
-        bgActiveIsA = !bgActiveIsA;
-      };
-      probe.onerror = () => {
-        // Si aún no existen los archivos en bg/, mantiene el degradado base sin errores.
-      };
-      probe.src = src;
-    }
-
-    function nextBackground() {
-      bgIndex = (bgIndex + 1) % BG_IMAGES.length;
-      localStorage.setItem('tf_bg_idx', String(bgIndex));
-      applyBackground(bgIndex);
-    }
-
-    function restartBgTimer() {
-      clearInterval(bgTimer);
-      bgTimer = null;
-      if (bgAuto && BG_IMAGES.length > 1) {
-        bgTimer = setInterval(nextBackground, BG_ROTATE_MS);
-      }
-      btnToggleBgAuto.textContent = bgAuto ? 'Auto: ON' : 'Auto: OFF';
-      btnToggleBgAuto.classList.toggle('paused', !bgAuto);
-    }
-
-    btnNextBg.addEventListener('click', () => {
-      nextBackground();
-      restartBgTimer();
-    });
-    btnToggleBgAuto.addEventListener('click', () => {
-      bgAuto = !bgAuto;
-      localStorage.setItem('tf_bg_auto', bgAuto ? '1' : '0');
-      restartBgTimer();
-    });
-
-    applyBackground(bgIndex);
-    restartBgTimer();
 
     /* ==================== CONFIGURACIÓN E IDIOMAS ==================== */
     const UI_LANGS = [
@@ -2607,9 +2516,10 @@
     function fillTranslationBox(box, item) {
       const lA = findLang(item.langA || langACode);
       const lB = findLang(item.langB || langBCode);
+      const hasCorrection = Boolean(item.correction && item.correction.trim());
       const lines = [];
 
-      if (!item.isStarter && item.originalInB) {
+      if (!item.isStarter && item.originalInB && !hasCorrection) {
         lines.push(`
           <div class="trans-line">
             <div>
@@ -3152,7 +3062,6 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           segments
         };
 
-        // Abre automáticamente el (!) del último mensaje con corrección para que sea visible al instante
         if (correctionText) openCorrections.add(entry.id);
 
         messagesLog.unshift(entry);
