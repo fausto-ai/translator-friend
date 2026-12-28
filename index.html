@@ -3024,7 +3024,9 @@
       const inputRule = audioBase64
         ? `REGLA DE AUDIO BILINGÜE: Escucha el audio adjunto con atención. El usuario puede hablar en ${langAEs}, en ${langBEs}, o mezclar ambos idiomas en la misma frase. Transcribe lo que realmente quiso decir en "heard". Si solo hay silencio o ruido sin palabras, devuelve "heard": "" y "segments": [].`
         : `El usuario escribió el mensaje de texto directamente.`;
-
+        const curProg = getLangProgress(langBCode);
+        const cefr = getCefrInfo(curProg.level);
+      
       let instruction = '';
       if (isStarter) {
         const topicRule = topicObj.id !== 'none'
