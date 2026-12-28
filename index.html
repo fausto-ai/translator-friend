@@ -147,64 +147,64 @@
         0 0 22px rgba(232, 121, 249, 0.95),
         0 0 36px rgba(168, 85, 247, 0.6);
     }
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.level-pill {
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(34, 211, 238, 0.8);
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.35));
-  color: #f8fafc;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.3);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-}
-.level-pill:active { transform: scale(0.94); }
-.level-pill.bump {
-  animation: lvlBump 0.55s ease;
-  box-shadow: 0 0 26px rgba(94, 234, 212, 0.9), 0 0 34px rgba(192, 132, 252, 0.75);
-}
-@keyframes lvlBump {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .level-pill {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(34, 211, 238, 0.8);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.35));
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .level-pill:active { transform: scale(0.94); }
+    .level-pill.bump {
+      animation: lvlBump 0.55s ease;
+      box-shadow: 0 0 26px rgba(94, 234, 212, 0.9), 0 0 34px rgba(192, 132, 252, 0.75);
+    }
+    @keyframes lvlBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
 
-.level-toast {
-  position: fixed;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-16px);
-  z-index: 120;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(6, 182, 212, 0.95), rgba(124, 58, 237, 0.95));
-  border: 1.5px solid rgba(165, 243, 252, 0.95);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(34, 211, 238, 0.6);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  white-space: nowrap;
-}
-.level-toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+    .level-toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 120;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.95), rgba(124, 58, 237, 0.95));
+      border: 1.5px solid rgba(165, 243, 252, 0.95);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(34, 211, 238, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .level-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     /* ==================== PANEL CONFIGURACIÓN ==================== */
     .settings-inline {
@@ -1126,10 +1126,12 @@
         <div class="brand-title">Fausto <span>AI</span></div>
         <div class="brand-sub" id="brandTag">Conecta idiomas, sin límites</div>
       </div>
-        <div class="header-actions">
+    </div>
+    <div class="header-actions">
       <button id="levelBadge" class="level-pill" type="button" title="Progreso">Nv 1</button>
       <button id="btnSettings" class="icon-btn" title="Configuración">⚙️</button>
     </div>
+  </div>
 
   <!-- Panel Ajustes (flotante, violeta neón) -->
   <div class="settings-inline" id="apiPanel">
@@ -1948,6 +1950,7 @@
     let messagesLog = safeLoadJSON('tf_messages', []);
     const openTranslations = new Set();
     const openCorrections = new Set();
+
     /* ==================== SISTEMA DE NIVELES (1–100 / A1–C2) ==================== */
     const levelBadge = document.getElementById('levelBadge');
     const levelToast = document.getElementById('levelToast');
@@ -2261,11 +2264,7 @@
         document.getElementById('topicLabel').textContent = `${t('topicBtn')}: ${getTopicLabel(tp.id)}`;
         pickerTopic.classList.add('topic-picked');
       }
-              pickerTopic.classList.add('topic-p...
-      }
       updateLevelBadge();
-    }
-    
     }
 
     function syncModeUI() {
@@ -3024,9 +3023,10 @@
       const inputRule = audioBase64
         ? `REGLA DE AUDIO BILINGÜE: Escucha el audio adjunto con atención. El usuario puede hablar en ${langAEs}, en ${langBEs}, o mezclar ambos idiomas en la misma frase. Transcribe lo que realmente quiso decir en "heard". Si solo hay silencio o ruido sin palabras, devuelve "heard": "" y "segments": [].`
         : `El usuario escribió el mensaje de texto directamente.`;
-        const curProg = getLangProgress(langBCode);
-        const cefr = getCefrInfo(curProg.level);
-      
+
+      const curProg = getLangProgress(langBCode);
+      const cefr = getCefrInfo(curProg.level);
+
       let instruction = '';
       if (isStarter) {
         const topicRule = topicObj.id !== 'none'
@@ -3070,6 +3070,10 @@ REGLAS:
 2. Conversa de forma natural, cercana y breve (1 o 2 frases) en ${langBEs}.
 3. Si el usuario pregunta el significado de una palabra, cómo se dice algo o pide ayuda en ${langAEs}, respóndele primero en ${langAEs} (breve y claro), y luego continúa la charla en ${langBEs}.
 4. Si el usuario comete un error claro al intentar hablar ${langBEs}, explica la corrección brevemente en "correction" (en ${langAEs}) y pon la frase completa natural en ${langBEs} en "original_in_b". Si su frase está correcta y natural, deja "correction" vacío "".
+5. NIVEL ACTUAL DEL USUARIO: Nv ${curProg.level}/100 (equivalente ${cefr.code}).
+   - Adapta la complejidad de tu respuesta al nivel ${cefr.code}.
+   - Evalúa dificultad para XP según este criterio: ${cefr.rule}
+   - Pon "counts_for_xp": true SOLO si la frase es correcta (sin "correction") Y cumple la complejidad de ${cefr.code}. Si la frase es correcta pero demasiado básica para ese nivel (ej. solo decir hola en niveles altos), pon "counts_for_xp": false.
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
@@ -3080,7 +3084,8 @@ Responde ÚNICAMENTE en JSON válido con este formato:
   ],
   "original_in_b": "versión natural en ${langBEs} de lo que dijo o escribió el usuario",
   "translation_to_a": "traducción natural al ${langAEs} de tu respuesta completa (segments)",
-  "correction": "corrección breve opcional o vacío"
+  "correction": "corrección breve opcional o vacío",
+  "counts_for_xp": true
 }`;
       }
 
@@ -3217,6 +3222,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         };
 
         if (correctionText) openCorrections.add(entry.id);
+        applyXpFromTurn(correctionText, result.counts_for_xp === true);
 
         messagesLog.unshift(entry);
         if (messagesLog.length > 60) messagesLog.pop();
