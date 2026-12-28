@@ -1,1 +1,10 @@
+{
+  "name": "Fausto AI",
+  "short_name": "Fausto AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#04091a",
+  "theme_color": "#04091a",
+  "orientation": "portrait"
+}
 
