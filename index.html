@@ -3015,7 +3015,6 @@
 
     async function fetchMissingTranslations(item) {
       const key = getCleanApiKey();
-      if (!key) throw new Error('API_KEY_MISSING');
       if (!navigator.onLine) throw new Error('OFFLINE');
 
       const lA = findLang(item.langA || langACode);
@@ -3383,7 +3382,7 @@
     /* ==================== PROMPTS ==================== */
     async function askGemini({ text = null, audioBase64 = null, mimeType = 'audio/webm', isStarter = false }) {
       const key = getCleanApiKey();
-      if (!key) throw new Error('API_KEY_MISSING');
+      
       if (!navigator.onLine) throw new Error('OFFLINE');
 
       const langA = findLang(langACode);
