@@ -3638,6 +3638,20 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       installBanner.classList.remove('show');
       deferredInstallPrompt = null;
     });
+const ua = navigator.userAgent || '';
+const isInAppBrowser = /FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+const isAndroid = /android/i.test(ua);
+
+if (isInAppBrowser) {
+  const fbBar = document.createElement('div');
+  fbBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:200;background:#1e1b4b;border-bottom:1.5px solid #22d3ee;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.5);';
+  fbBar.innerHTML = isAndroid
+    ? `<span>Ábrela en <b>Chrome</b> para instalarla y entrar en 1 clic</span>
+       <a href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end"
+          style="background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#fff;padding:7px 12px;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;">Abrir</a>`
+    : `<span>Toca <b>⋮</b> arriba y elige <b>Abrir en el navegador</b> para instalar la app</span>`;
+  document.body.prepend(fbBar);
+}
 
   </script>
 </body>
