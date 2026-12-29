@@ -3858,5 +3858,59 @@ if (isInAppBrowser) {
     }
 
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBCOElwAu-p3gWscFFhy0c175bV9jA5sW4",
+    authDomain: "gioh-ai.firebaseapp.com",
+    projectId: "gioh-ai",
+    storageBucket: "gioh-ai.firebasestorage.app",
+    messagingSenderId: "137374382761",
+    appId: "1:137374382761:web:15d5eef7664291693947b8",
+    measurementId: "G-8D4LZ3JL2Y"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const btnLogin = document.getElementById('btnLoginGoogle');
+  const btnLogout = document.getElementById('btnLogout');
+
+  if (btnLogin) {
+    btnLogin.addEventListener('click', async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error('Error al iniciar sesión:', err);
+        alert('No se pudo iniciar sesión: ' + (err.message || err.code));
+      }
+    });
+  }
+
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error('Error al cerrar sesión:', err);
+      }
+    });
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (typeof window.updateAccountUI === 'function') {
+      window.updateAccountUI(user, 'free');
+    }
+  });
+</script>
 </body>
 </html>
