@@ -1653,6 +1653,15 @@
     </div>
   </div>
   <div id="levelToast" class="level-toast" role="status" aria-live="polite"></div>
+  <div id="installBanner" class="install-banner" role="dialog" aria-label="Instalar Fausto AI">
+    <img src="icon.png" alt="Fausto AI" class="install-icon" />
+    <div class="install-text">
+      <div class="install-title">Instala Fausto AI</div>
+      <div class="install-sub" id="installSub">Úsala en pantalla completa como una app</div>
+    </div>
+    <button id="btnInstallApp" class="install-go-btn" type="button">Instalar</button>
+    <button id="btnInstallClose" class="install-close-btn" type="button" aria-label="Cerrar">✕</button>
+  </div>
 
   <script>
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
