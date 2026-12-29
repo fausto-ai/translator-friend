@@ -3816,6 +3816,46 @@ if (isInAppBrowser) {
     : `<span>Toca <b>⋮</b> arriba y elige <b>Abrir en el navegador</b> para instalar la app</span>`;
   document.body.prepend(fbBar);
 }
+    /* ==================== CUENTA & ADMIN EN AJUSTES ==================== */
+    const ADMIN_EMAIL = 'faustolute@gmail.com';
+    const btnLoginGoogle = document.getElementById('btnLoginGoogle');
+    const accountLoggedCard = document.getElementById('accountLoggedCard');
+    const accAvatar = document.getElementById('accAvatar');
+    const accUserName = document.getElementById('accUserName');
+    const accUserEmail = document.getElementById('accUserEmail');
+    const accUserPlan = document.getElementById('accUserPlan');
+    const adminApiSection = document.getElementById('adminApiSection');
+
+    function updateAccountUI(user, plan = 'free') {
+      if (!user) {
+        btnLoginGoogle.style.display = 'flex';
+        accountLoggedCard.style.display = 'none';
+        adminApiSection.style.display = 'none';
+        return;
+      }
+
+      btnLoginGoogle.style.display = 'none';
+      accountLoggedCard.style.display = 'block';
+      accUserName.textContent = user.displayName || 'Usuario';
+      accUserEmail.textContent = user.email || '';
+
+      if (user.photoURL) {
+        accAvatar.innerHTML = `<img src="${user.photoURL}" alt="Perfil" class="account-avatar" />`;
+      } else {
+        accAvatar.textContent = (user.displayName || 'U')[0].toUpperCase();
+      }
+
+      const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
+      adminApiSection.style.display = isAdmin ? 'block' : 'none';
+
+      if (isAdmin) {
+        accUserPlan.className = 'account-plan-pill pro';
+        accUserPlan.textContent = 'ADMIN';
+      } else {
+        accUserPlan.className = 'account-plan-pill ' + (plan === 'pro' ? 'pro' : plan === 'plus' ? 'plus' : '');
+        accUserPlan.textContent = plan === 'pro' ? '👑 PRO' : plan === 'plus' ? 'PLUS' : 'GRATIS';
+      }
+    }
 
   </script>
 </body>
