@@ -1334,7 +1334,7 @@
       <summary>📖 Instrucciones y cómo funcionan los niveles</summary>
       <div class="guide-content">
         <div class="guide-item">
-          <strong>💬 Modo Amigo:</strong> charla natural con Fausto AI en el idioma que practicas. Puedes mezclar tu idioma base si necesitas ayuda o preguntar cómo se dice algo. Si hay un error, aparece el botón <strong>(!)</strong> con la corrección; si la frase está bien, aparece la aspita <strong>(✓)</strong>.
+          <strong>💬 Modo Amigo:</strong> charla natural con Gioh AI en el idioma que practicas. Puedes mezclar tu idioma base si necesitas ayuda o preguntar cómo se dice algo. Si hay un error, aparece el botón <strong>(!)</strong> con la corrección; si la frase está bien, aparece la aspita <strong>(✓)</strong>.
         </div>
         <div class="guide-item">
           <strong>🔴 Modo Traductor:</strong> intérprete en vivo bidireccional. Detecta automáticamente en cuál de los dos idiomas hablaste o escribiste y lo traduce al otro en tiempo real. No afecta tu nivel.
@@ -1443,7 +1443,7 @@
           <span></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <div class="avatar-ring" id="robotRing" role="button" tabindex="0" aria-label="Fausto AI">
+        <div class="avatar-ring" id="robotRing" role="button" tabindex="0" aria-label="Gioh AI">
           <div class="avatar-inner">
             <svg class="robot-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
@@ -1653,10 +1653,10 @@
     </div>
   </div>
   <div id="levelToast" class="level-toast" role="status" aria-live="polite"></div>
-  <div id="installBanner" class="install-banner" role="dialog" aria-label="Instalar Fausto AI">
-    <img src="icon.png" alt="Fausto AI" class="install-icon" />
+  <div id="installBanner" class="install-banner" role="dialog" aria-label="Instalar Gioh AI">
+    <img src="icon.png" alt="Gioh AI" class="install-icon" />
     <div class="install-text">
-      <div class="install-title">Instala Fausto AI</div>
+      <div class="install-title">Instala Gioh AI</div>
       <div class="install-sub" id="installSub">Úsala en pantalla completa como una app</div>
     </div>
     <button id="btnInstallApp" class="install-go-btn" type="button">Instalar</button>
@@ -2988,7 +2988,7 @@
         }
       }
 
-      // Burbuja de Fausto AI (izquierda)
+      // Burbuja de Gioh AI (izquierda)
       const botBubble = document.createElement('div');
       botBubble.className = 'bot-bubble' + (item.mode === 'bridge' ? ' bridge-msg' : '');
       botBubble.innerHTML = `
@@ -3239,13 +3239,13 @@
           ? `Abre la conversación saludando con cercanía y haciendo una sola pregunta amable para romper el hielo sobre el tema: ${topicObj.promptHint}.`
           : `Abre la conversación únicamente con un saludo cálido, natural y cercano (sin forzar un tema específico) y una pregunta breve tipo "¿Cómo estás hoy?" en ${langBEs}.`;
 
-        instruction = `Eres Fausto AI, un amigo nativo cálido, amable y bilingüe que habla ${langBEs} (${langB.code}) con alguien cuya lengua base es ${langAEs} (${langA.code}).
+        instruction = `Eres Gioh AI, un amigo nativo cálido, amable y bilingüe que habla ${langBEs} (${langB.code}) con alguien cuya lengua base es ${langAEs} (${langA.code}).
 ${topicRule}
 Habla de forma natural y breve (1 o 2 frases cortas) en ${langBEs}.
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "",
-  "direction": "Fausto AI (${getLangName(langB)})",
+  "direction": "Gioh AI (${getLangName(langB)})",
   "segments": [{"lang": "${langB.code}", "text": "saludo natural en ${langBEs}"}],
   "original_in_b": "",
   "translation_to_a": "traducción natural al ${langAEs} de tu saludo",
@@ -3266,7 +3266,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
   "correction": ""
 }`;
       } else {
-        instruction = `Eres Fausto AI, un amigo nativo bilingüe cálido, cercano y amistoso, nativo en ${langBEs} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langAEs} (${langA.code}).
+        instruction = `Eres Gioh AI, un amigo nativo bilingüe cálido, cercano y amistoso, nativo en ${langBEs} (${langB.code}) que ayuda a practicar a alguien cuya lengua base es ${langAEs} (${langA.code}).
 Nivel de corrección: ${levelValue}.
 ${topicObj.id !== 'none' ? `Tema activo de la charla: ${topicObj.promptHint}.` : ''}
 ${inputRule}
@@ -3283,7 +3283,7 @@ REGLAS:
 Responde ÚNICAMENTE en JSON válido con este formato:
 {
   "heard": "transcripción fiel del mensaje del usuario",
-  "direction": "Fausto AI (${getLangName(langA)} ↔ ${getLangName(langB)})",
+  "direction": "Gioh AI (${getLangName(langA)} ↔ ${getLangName(langB)})",
   "segments": [
     {"lang": "${langA.code} o ${langB.code}", "text": "frase en ese idioma exacto"},
     {"lang": "${langB.code}", "text": "continuación natural en ${langBEs}"}
@@ -3357,7 +3357,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           isStarter: true,
           langA: langACode,
           langB: langBCode,
-          meta: result.direction || 'Fausto AI',
+          meta: result.direction || 'Gioh AI',
           original: '',
           output: combinedText,
           originalInB: '',
@@ -3418,7 +3418,7 @@ Responde ÚNICAMENTE en JSON válido con este formato:
           isStarter: false,
           langA: langACode,
           langB: langBCode,
-          meta: result.direction || 'Fausto AI',
+          meta: result.direction || 'Gioh AI',
           original: heardText || '(audio)',
           output: combinedText,
           originalInB: (result.original_in_b || '').trim(),
