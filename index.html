@@ -2931,9 +2931,15 @@
       syncLivePulse();
     }
 
-    /* ==================== GEMINI API (MODELO ÚNICO) ==================== */
+    /* ==================== GEMINI API (PUENTE SEGURO + ADMIN) ==================== */
+    const GIOH_PROXY_URL = 'https://gioh-api.faustolute.workers.dev';
+
     async function callGeminiAPI({ key, payload }) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(key)}`;
+      const hasLocalKey = typeof key === 'string' && key.trim().length > 10;
+      const endpoint = hasLocalKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(key.trim())}`
+        : GIOH_PROXY_URL;
+
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), 28000) : null;
 
@@ -2959,7 +2965,7 @@
 
       const rawErr = await res.text().catch(() => '');
       let msg = '';
-      try { msg = JSON.parse(rawErr)?.error?.message || ''; } catch {}
+      try { msg = JSON.parse(rawErr)?.error?.message || JSON.parse(rawErr)?.error || ''; } catch {}
       throw new Error(msg || `HTTP ${res.status}`);
     }
 
