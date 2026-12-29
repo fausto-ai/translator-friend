@@ -3586,7 +3586,59 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
-    
+        /* ==================== AVISO INSTALAR APP (PWA) ==================== */
+    const installBanner = document.getElementById('installBanner');
+    const installSub = document.getElementById('installSub');
+    const btnInstallApp = document.getElementById('btnInstallApp');
+    const btnInstallClose = document.getElementById('btnInstallClose');
+    let deferredInstallPrompt = null;
+
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const installDismissed = localStorage.getItem('tf_install_dismissed') === '1';
+
+    function showInstallBanner(iosMode = false) {
+      if (isStandaloneApp || installDismissed) return;
+      if (iosMode) {
+        installSub.textContent = 'En iPhone: toca Compartir (↑) y luego "Añadir a pantalla de inicio"';
+        btnInstallApp.style.display = 'none';
+      } else {
+        installSub.textContent = 'Úsala en pantalla completa como una app';
+        btnInstallApp.style.display = 'inline-flex';
+      }
+      installBanner.classList.add('show');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallBanner(false);
+    });
+
+    if (isIosDevice && !isStandaloneApp && !installDismissed) {
+      setTimeout(() => showInstallBanner(true), 1200);
+    }
+
+    btnInstallApp.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch {}
+      deferredInstallPrompt = null;
+      installBanner.classList.remove('show');
+    });
+
+    btnInstallClose.addEventListener('click', () => {
+      installBanner.classList.remove('show');
+      localStorage.setItem('tf_install_dismissed', '1');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBanner.classList.remove('show');
+      deferredInstallPrompt = null;
+    });
+
   </script>
 </body>
 </html>
