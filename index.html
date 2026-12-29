@@ -3502,6 +3502,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
     applyI18N();
     syncModeUI();
     scheduleBlink();
+        if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+    
   </script>
 </body>
 </html>
