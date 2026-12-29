@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gioh AI — Planes PRO</title>
+  <meta name="theme-color" content="#04091a" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d24 50%, #04091a 100%);
+      color: #f8fafc;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap { width: 100%; max-width: 460px; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .back-btn {
+      color: #bae6fd;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    h1 {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde047, #22d3ee, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .billing-toggle {
+      display: flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 22px;
+    }
+    .billing-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .billing-btn.active {
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+    .save-badge {
+      font-size: 10px;
+      background: #facc15;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      font-weight: 900;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .card.pro {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: linear-gradient(155deg, rgba(30, 27, 75, 0.95), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 12px 32px rgba(250, 204, 21, 0.16);
+    }
+    .popular {
+      position: absolute;
+      top: -11px;
+      right: 18px;
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .plan-name { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+    .price { font-size: 32px; font-weight: 900; color: #fff; }
+    .period { font-size: 13px; color: #94a3b8; font-weight: 700; }
+    .price-note { font-size: 11.5px; color: #67e8f9; margin-bottom: 14px; min-height: 16px; }
+    .card.pro .price-note { color: #fde047; }
+    ul { list-style: none; margin-bottom: 18px; }
+    li {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      margin-bottom: 9px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.35;
+    }
+    .cta {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #06b6d4, #6366f1);
+      border: none;
+      cursor: pointer;
+    }
+    .card.pro .cta {
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="index.html" class="back-btn">← Volver</a>
+      <div class="brand">
+        <img src="icon.png" alt="Gioh AI" />
+        <span>Gioh AI</span>
+      </div>
+    </div>
+
+    <h1>Conecta idiomas, sin límites</h1>
+    <p class="subtitle">Elige tu plan para practicar con Amigo IA y usar el Traductor en vivo en cualquier lugar.</p>
+
+    <div class="billing-toggle">
+      <button id="btnMonthly" class="billing-btn active" type="button">Mensual</button>
+      <button id="btnYearly" class="billing-btn" type="button">Anual <span class="save-badge">2 meses gratis</span></button>
+    </div>
+
+    <!-- PLAN PLUS -->
+    <div class="card">
+      <div class="plan-name">Plus</div>
+      <div class="price-row">
+        <span class="price" id="plusPrice">€5.99</span>
+        <span class="period" id="plusPeriod">/ mes</span>
+      </div>
+      <div class="price-note" id="plusNote">Cancela cuando quieras</div>
+      <ul>
+        <li><span>✅</span> <span><b>Traductor Live ilimitado</b> para conversaciones reales</span></li>
+        <li><span>✅</span> <span>Modo <b>Amigo IA</b> con correcciones al instante</span></li>
+        <li><span>✅</span> <span>Subida de niveles y sistema de XP</span></li>
+      </ul>
+      <a id="plusLink" href="#" class="cta">Elegir Plus</a>
+    </div>
+
+    <!-- PLAN PRO -->
+    <div class="card pro">
+      <div class="popular">👑 Sin límites</div>
+      <div class="plan-name">Pro</div>
+      <div class="price-row">
+        <span class="price" id="proPrice">€9.99</span>
+        <span class="period" id="proPeriod">/ mes</span>
+      </div>
+      <div class="price-note" id="proNote">Ideal para uso intensivo y competitivo</div>
+      <ul>
+        <li><span>👑</span> <span><b>Modo Amigo SIN LÍMITES</b> todo el día</span></li>
+        <li><span>✅</span> <span><b>Traductor Live ilimitado</b></span></li>
+        <li><span>✅</span> <span>Sube de nivel sin frenos</span></li>
+        <li><span>✅</span> <span>Prioridad en nuevas funciones e idiomas</span></li>
+      </ul>
+      <a id="proLink" href="#" class="cta">Elegir Pro</a>
+    </div>
+
+    <p class="footer-note">
+      Pago seguro con Stripe. Sin permanencia.<br />
+      Puedes cambiar o cancelar tu suscripción en cualquier momento.
+    </p>
+  </div>
+
+  <script>
+    const STRIPE_LINKS = {
+      plusMonthly: '#stripe-plus-mensual',
+      plusYearly: '#stripe-plus-anual',
+      proMonthly: '#stripe-pro-mensual',
+      proYearly: '#stripe-pro-anual'
+    };
+
+    const btnMonthly = document.getElementById('btnMonthly');
+    const btnYearly = document.getElementById('btnYearly');
+    const plusPrice = document.getElementById('plusPrice');
+    const plusPeriod = document.getElementById('plusPeriod');
+    const plusNote = document.getElementById('plusNote');
+    const plusLink = document.getElementById('plusLink');
+    const proPrice = document.getElementById('proPrice');
+    const proPeriod = document.getElementById('proPeriod');
+    const proNote = document.getElementById('proNote');
+    const proLink = document.getElementById('proLink');
+
+    function setBilling(yearly) {
+      btnMonthly.classList.toggle('active', !yearly);
+      btnYearly.classList.toggle('active', yearly);
+      if (yearly) {
+        plusPrice.textContent = '€59';
+        plusPeriod.textContent = '/ año';
+        plusNote.textContent = 'Equivale a €4.92/mes — 2 meses gratis';
+        plusLink.href = STRIPE_LINKS.plusYearly;
+
+        proPrice.textContent = '€99.90';
+        proPeriod.textContent = '/ año';
+        proNote.textContent = 'Equivale a €8.32/mes — 2 meses gratis';
+        proLink.href = STRIPE_LINKS.proYearly;
+      } else {
+        plusPrice.textContent = '€5.99';
+        plusPeriod.textContent = '/ mes';
+        plusNote.textContent = 'Cancela cuando quieras';
+        plusLink.href = STRIPE_LINKS.plusMonthly;
+
+        proPrice.textContent = '€9.99';
+        proPeriod.textContent = '/ mes';
+        proNote.textContent = 'Ideal para uso intensivo y competitivo';
+        proLink.href = STRIPE_LINKS.proMonthly;
+      }
+    }
+
+    btnMonthly.addEventListener('click', () => setBilling(false));
+    btnYearly.addEventListener('click', () => setBilling(true));
+    setBilling(false);
+  </script>
+</body>
+</html>
