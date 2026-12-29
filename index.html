@@ -1521,11 +1521,42 @@
 
     <div class="settings-divider"></div>
 
-    <div class="settings-label" id="lblApiKey">🔑 Gemini API Key</div>
-    <div class="row">
-      <input id="apiKey" type="password" autocomplete="off" placeholder="Pega tu Gemini API key..." />
-    </div>
-    <div class="helper-note" id="apiHelper">Modelo activo: Gemini 3.5 Flash-Lite. Clave guardada solo en este dispositivo.</div>
+            <!-- CUENTA / INICIAR SESIÓN -->
+        <div class="account-panel-box">
+          <button id="btnLoginGoogle" class="google-signin-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.3 5.2C41.2 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span>Iniciar sesión con Google</span>
+          </button>
+
+          <div id="accountLoggedCard" class="account-logged-card">
+            <div class="account-logged-top">
+              <div id="accAvatar" class="account-avatar">U</div>
+              <div class="account-info">
+                <div id="accUserName" class="account-name">Usuario</div>
+                <div id="accUserEmail" class="account-email">correo@gmail.com</div>
+              </div>
+              <span id="accUserPlan" class="account-plan-pill">GRATIS</span>
+            </div>
+            <div class="account-actions-row">
+              <a href="premium.html" class="account-mini-btn">👑 Gestionar plan</a>
+              <button id="btnLogout" class="account-mini-btn logout" type="button">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOLO ADMINISTRADOR (faustolute@gmail.com) -->
+        <div id="adminApiSection" class="admin-api-only">
+          <div class="settings-label" id="lblApiKey">🔑 Gemini API Key</div>
+          <div class="row">
+            <input id="apiKey" type="password" autocomplete="off" placeholder="Pega tu Gemini API key..." />
+          </div>
+          <div class="helper-note" id="apiHelper">Modelo activo: Gemini 3.5 Flash-Lite. Clave guardada solo en este dispositivo.</div>
+        </div>
   </div>
 
   <!-- Controles compactos: Amigo / Traductor + Idiomas -->
