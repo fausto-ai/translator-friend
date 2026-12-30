@@ -4161,7 +4161,8 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
   onAuthStateChanged(auth, (user) => {
     syncPremiumLinks(user);
-
+    if (typeof window.reloadUserProgress === 'function') window.reloadUserProgress();
+    
     if (unsubscribePlan) {
       unsubscribePlan();
       unsubscribePlan = null;
