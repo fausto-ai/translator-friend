@@ -3953,6 +3953,11 @@ Responde ÚNICAMENTE en JSON válido con este formato:
     signOut,
     onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBCOElwAu-p3gWscFFhy0c175bV9jA5sW4",
@@ -3966,10 +3971,12 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
 
   const btnLogin = document.getElementById('btnLoginGoogle');
   const btnLogout = document.getElementById('btnLogout');
+  let unsubscribePlan = null;
 
   function syncPremiumLinks(user) {
     const links = document.querySelectorAll('a[href^="premium.html"], .pro-pill-btn');
@@ -3990,6 +3997,23 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       links.forEach((el) => {
         if (el.tagName === 'A') el.href = 'premium.html';
       });
+    }
+  }
+
+  function formatPlanBadge(plan) {
+    const p = (plan || 'free').toLowerCase();
+    if (p === 'pro') return { text: '👑 PRO', bg: 'linear-gradient(90deg, #facc15, #f59e0b)', color: '#0f172a' };
+    if (p === 'plus') return { text: '⭐ PLUS', bg: 'linear-gradient(90deg, #06b6d4, #6366f1)', color: '#ffffff' };
+    return { text: 'FREE', bg: 'rgba(148, 163, 184, 0.2)', color: '#cbd5e1' };
+  }
+
+  function applyPlanBadge(plan) {
+    const badge = formatPlanBadge(plan);
+    const planEl = document.getElementById('accountPlanBadge') || document.querySelector('.account-plan-badge');
+    if (planEl) {
+      planEl.textContent = badge.text;
+      planEl.style.background = badge.bg;
+      planEl.style.color = badge.color;
     }
   }
 
@@ -4016,11 +4040,46 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
   onAuthStateChanged(auth, (user) => {
     syncPremiumLinks(user);
-    if (typeof window.updateAccountUI === 'function') {
-      window.updateAccountUI(user, 'free');
+
+    if (unsubscribePlan) {
+      unsubscribePlan();
+      unsubscribePlan = null;
     }
+
+    if (!user) {
+      window.currentPlan = 'free';
+      applyPlanBadge('free');
+      if (typeof window.updateAccountUI === 'function') {
+        window.updateAccountUI(null, 'free');
+      }
+      return;
+    }
+
+    // Escucha en tiempo real el plan en Firestore: users/{uid}
+    const userRef = doc(db, 'users', user.uid);
+    unsubscribePlan = onSnapshot(
+      userRef,
+      (snap) => {
+        const data = snap.exists() ? snap.data() : {};
+        const plan = (data.plan || 'free').toLowerCase();
+        window.currentPlan = plan;
+        applyPlanBadge(plan);
+        if (typeof window.updateAccountUI === 'function') {
+          window.updateAccountUI(user, plan);
+        }
+      },
+      (err) => {
+        console.error('Error leyendo el plan en Firestore:', err);
+        window.currentPlan = 'free';
+        applyPlanBadge('free');
+        if (typeof window.updateAccountUI === 'function') {
+          window.updateAccountUI(user, 'free');
+        }
+      }
+    );
   });
 </script>
 </body>
 </html>
+
 
