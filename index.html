@@ -3792,19 +3792,29 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
-        /* ==================== AVISO INSTALAR APP (PWA) ==================== */
+            /* ==================== AVISO INSTALAR APP (PWA) ==================== */
     const installBanner = document.getElementById('installBanner');
     const installSub = document.getElementById('installSub');
     const btnInstallApp = document.getElementById('btnInstallApp');
     const btnInstallClose = document.getElementById('btnInstallClose');
+    const settingsInstallBox = document.getElementById('settingsInstallBox');
+    const btnInstallSettings = document.getElementById('btnInstallSettings');
+    const settingsInstallHint = document.getElementById('settingsInstallHint');
     let deferredInstallPrompt = null;
 
+    const ua = navigator.userAgent || '';
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+    const isAndroid = /android/i.test(ua);
     const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isIosDevice = /iphone|ipad|ipod/i.test(ua);
     const installDismissed = localStorage.getItem('tf_install_dismissed') === '1';
 
+    if (isStandaloneApp && settingsInstallBox) {
+      settingsInstallBox.style.display = 'none';
+    }
+
     function showInstallBanner(iosMode = false) {
-      if (isStandaloneApp || installDismissed) return;
+      if (isStandaloneApp || installDismissed || isInAppBrowser) return;
       if (iosMode) {
         installSub.textContent = 'En iPhone: toca Compartir (↑) y luego "Añadir a pantalla de inicio"';
         btnInstallApp.style.display = 'none';
@@ -3815,25 +3825,49 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       installBanner.classList.add('show');
     }
 
+    async function triggerPwaInstall(fromSettings = false) {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            if (settingsInstallBox) settingsInstallBox.style.display = 'none';
+          }
+        } catch {}
+        installBanner.classList.remove('show');
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      if (fromSettings && settingsInstallHint) {
+        if (isInAppBrowser) {
+          settingsInstallHint.textContent = isAndroid
+            ? 'Primero toca el botón «Abrir» en la barra de arriba para abrir Gioh AI en Chrome e instalarla.'
+            : 'Toca ⋮ arriba y elige «Abrir en el navegador» para poder instalarla.';
+        } else if (isIosDevice) {
+          settingsInstallHint.textContent = 'En iPhone/iPad: toca Compartir (↑) y luego «Añadir a pantalla de inicio».';
+        } else {
+          settingsInstallHint.textContent = 'En Chrome: toca los tres puntos (⋮) arriba a la derecha y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si no aparece, sal de incógnito o revisa si ya la tienes instalada.';
+        }
+        settingsInstallHint.classList.add('show');
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       showInstallBanner(false);
     });
 
-    if (isIosDevice && !isStandaloneApp && !installDismissed) {
+    if (isIosDevice && !isStandaloneApp && !installDismissed && !isInAppBrowser) {
       setTimeout(() => showInstallBanner(true), 1200);
     }
 
-    btnInstallApp.addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try {
-        await deferredInstallPrompt.userChoice;
-      } catch {}
-      deferredInstallPrompt = null;
-      installBanner.classList.remove('show');
-    });
+    btnInstallApp.addEventListener('click', () => triggerPwaInstall(false));
+
+    if (btnInstallSettings) {
+      btnInstallSettings.addEventListener('click', () => triggerPwaInstall(true));
+    }
 
     btnInstallClose.addEventListener('click', () => {
       installBanner.classList.remove('show');
@@ -3842,22 +3876,30 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
     window.addEventListener('appinstalled', () => {
       installBanner.classList.remove('show');
+      if (settingsInstallBox) settingsInstallBox.style.display = 'none';
       deferredInstallPrompt = null;
     });
-const ua = navigator.userAgent || '';
-const isInAppBrowser = /FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
-const isAndroid = /android/i.test(ua);
 
-if (isInAppBrowser) {
-  const fbBar = document.createElement('div');
-  fbBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:200;background:#1e1b4b;border-bottom:1.5px solid #22d3ee;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.5);';
-  fbBar.innerHTML = isAndroid
-    ? `<span>Ábrela en <b>Chrome</b> para instalarla y entrar en 1 clic</span>
-       <a href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end"
-          style="background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#fff;padding:7px 12px;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;">Abrir</a>`
-    : `<span>Toca <b>⋮</b> arriba y elige <b>Abrir en el navegador</b> para instalar la app</span>`;
-  document.body.prepend(fbBar);
-}
+    if (isInAppBrowser) {
+      const fbBar = document.createElement('div');
+      fbBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:200;background:#1e1b4b;border-bottom:1.5px solid #22d3ee;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.5);';
+      fbBar.innerHTML = isAndroid
+        ? `<span>Ábrela en <b>Chrome</b> para instalarla y entrar en 1 clic</span>
+           <a href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end"
+              style="background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#fff;padding:7px 12px;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;">Abrir</a>`
+        : `<span>Toca <b>⋮</b> arriba y elige <b>Abrir en el navegador</b> para instalar la app</span>`;
+      document.body.prepend(fbBar);
+
+      const syncFbBarOffset = () => {
+        const h = fbBar.offsetHeight || 52;
+        document.documentElement.style.setProperty('--fb-bar-h', h + 'px');
+      };
+      document.body.classList.add('has-fb-bar');
+      syncFbBarOffset();
+      window.addEventListener('resize', syncFbBarOffset);
+      setTimeout(syncFbBarOffset, 150);
+    }
+
     /* ==================== CUENTA & ADMIN EN AJUSTES ==================== */
     const ADMIN_EMAIL = 'faustolute@gmail.com';
     const btnLoginGoogle = document.getElementById('btnLoginGoogle');
