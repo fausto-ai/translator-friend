@@ -57,6 +57,18 @@
       margin-bottom: 20px;
       line-height: 1.4;
     }
+    .auth-notice {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
     .billing-toggle {
       display: flex;
       background: rgba(15, 23, 42, 0.85);
@@ -128,9 +140,26 @@
       color: #e2e8f0;
       margin-bottom: 9px;
       display: flex;
-      gap: 8px;
+      gap: 9px;
       align-items: flex-start;
       line-height: 1.35;
+    }
+    .check-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #22d3ee;
+    }
+    .card.pro .check-icon {
+      color: #facc15;
+    }
+    .crown-icon {
+      width: 17px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      line-height: 1.25;
     }
     .cta {
       display: block;
@@ -145,7 +174,9 @@
       background: linear-gradient(90deg, #06b6d4, #6366f1);
       border: none;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
+    .cta:active { transform: scale(0.98); }
     .card.pro .cta {
       background: linear-gradient(90deg, #facc15, #f59e0b);
       color: #0f172a;
@@ -173,6 +204,10 @@
     <h1>Conecta idiomas, sin límites</h1>
     <p class="subtitle">Elige tu plan para practicar con Amigo IA y usar el Traductor en vivo en cualquier lugar.</p>
 
+    <div id="authNotice" class="auth-notice">
+      Inicia sesión desde la app principal antes de pagar para vincular tu plan automáticamente a tu cuenta.
+    </div>
+
     <div class="billing-toggle">
       <button id="btnMonthly" class="billing-btn active" type="button">Mensual</button>
       <button id="btnYearly" class="billing-btn" type="button">Anual <span class="save-badge">2 meses gratis</span></button>
@@ -187,11 +222,26 @@
       </div>
       <div class="price-note" id="plusNote">Cancela cuando quieras</div>
       <ul>
-        <li><span>✅</span> <span><b>Traductor Live ilimitado</b> para conversaciones reales</span></li>
-        <li><span>✅</span> <span>Modo <b>Amigo IA</b> con correcciones al instante</span></li>
-        <li><span>✅</span> <span>Subida de niveles y sistema de XP</span></li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span><b>Traductor Live ilimitado</b> para conversaciones reales</span>
+        </li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>Modo <b>Amigo IA</b> con correcciones al instante</span>
+        </li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>Subida de niveles y sistema de XP</span>
+        </li>
       </ul>
-      <a id="plusLink" href="#" class="cta">Elegir Plus</a>
+      <a id="plusLink" href="https://buy.stripe.com/5kQ7sN8Sz9dNf80gbT3AY00" class="cta">Elegir Plus</a>
     </div>
 
     <!-- PLAN PRO -->
@@ -204,12 +254,30 @@
       </div>
       <div class="price-note" id="proNote">Ideal para uso intensivo y competitivo</div>
       <ul>
-        <li><span>👑</span> <span><b>Modo Amigo SIN LÍMITES</b> todo el día</span></li>
-        <li><span>✅</span> <span><b>Traductor Live ilimitado</b></span></li>
-        <li><span>✅</span> <span>Sube de nivel sin frenos</span></li>
-        <li><span>✅</span> <span>Prioridad en nuevas funciones e idiomas</span></li>
+        <li>
+          <span class="crown-icon" aria-hidden="true">👑</span>
+          <span><b>Modo Amigo SIN LÍMITES</b> todo el día</span>
+        </li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span><b>Traductor Live ilimitado</b></span>
+        </li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>Sube de nivel sin frenos</span>
+        </li>
+        <li>
+          <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>Prioridad en nuevas funciones e idiomas</span>
+        </li>
       </ul>
-      <a id="proLink" href="#" class="cta">Elegir Pro</a>
+      <a id="proLink" href="https://buy.stripe.com/aFaeVfc4L4Xx8JCgbT3AY03" class="cta">Elegir Pro</a>
     </div>
 
     <p class="footer-note">
@@ -220,11 +288,31 @@
 
   <script>
     const STRIPE_LINKS = {
-      plusMonthly: '#stripe-plus-mensual',
-      plusYearly: '#stripe-plus-anual',
-      proMonthly: '#stripe-pro-mensual',
-      proYearly: '#stripe-pro-anual'
+      plusMonthly: 'https://buy.stripe.com/5kQ7sN8Sz9dNf80gbT3AY00',
+      plusYearly:  'https://buy.stripe.com/bJe3cx3yf0Hhe3We3L3AY02',
+      proMonthly:  'https://buy.stripe.com/aFaeVfc4L4Xx8JCgbT3AY03',
+      proYearly:   'https://buy.stripe.com/00w7sNecTdu3bVOf7P3AY04'
     };
+
+    const pageParams = new URLSearchParams(window.location.search);
+    const userUid = (pageParams.get('uid') || localStorage.getItem('gioh_uid') || '').trim();
+    const userEmail = (pageParams.get('email') || localStorage.getItem('gioh_email') || '').trim();
+
+    const authNotice = document.getElementById('authNotice');
+    if (!userUid) {
+      authNotice.style.display = 'block';
+    }
+
+    function buildCheckoutUrl(baseUrl) {
+      const url = new URL(baseUrl);
+      if (userUid) {
+        url.searchParams.set('client_reference_id', userUid);
+      }
+      if (userEmail) {
+        url.searchParams.set('prefilled_email', userEmail);
+      }
+      return url.toString();
+    }
 
     const btnMonthly = document.getElementById('btnMonthly');
     const btnYearly = document.getElementById('btnYearly');
@@ -244,22 +332,22 @@
         plusPrice.textContent = '€59';
         plusPeriod.textContent = '/ año';
         plusNote.textContent = 'Equivale a €4.92/mes — 2 meses gratis';
-        plusLink.href = STRIPE_LINKS.plusYearly;
+        plusLink.href = buildCheckoutUrl(STRIPE_LINKS.plusYearly);
 
         proPrice.textContent = '€99.90';
         proPeriod.textContent = '/ año';
         proNote.textContent = 'Equivale a €8.32/mes — 2 meses gratis';
-        proLink.href = STRIPE_LINKS.proYearly;
+        proLink.href = buildCheckoutUrl(STRIPE_LINKS.proYearly);
       } else {
         plusPrice.textContent = '€5.99';
         plusPeriod.textContent = '/ mes';
         plusNote.textContent = 'Cancela cuando quieras';
-        plusLink.href = STRIPE_LINKS.plusMonthly;
+        plusLink.href = buildCheckoutUrl(STRIPE_LINKS.plusMonthly);
 
         proPrice.textContent = '€9.99';
         proPeriod.textContent = '/ mes';
         proNote.textContent = 'Ideal para uso intensivo y competitivo';
-        proLink.href = STRIPE_LINKS.proMonthly;
+        proLink.href = buildCheckoutUrl(STRIPE_LINKS.proMonthly);
       }
     }
 
