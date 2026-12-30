@@ -3815,7 +3815,7 @@ if (isInAppBrowser) {
     const accUserPlan = document.getElementById('accUserPlan');
     const adminApiSection = document.getElementById('adminApiSection');
 
-    function updateAccountUI(user, plan = 'free') {
+    window.updateAccountUI = function(user, plan = 'free') {
       if (!user) {
         btnLoginGoogle.style.display = 'flex';
         accountLoggedCard.style.display = 'none';
