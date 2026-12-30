@@ -2434,6 +2434,79 @@
       p.streak = (p.streak || 0) + 1;
       const bonus = p.streak % 5 === 0 ? 5 : 0;
       p.xp += 10 + bonus;
+/* ==================== SISTEMA DE NIVELES (1–100 / A1–C2) ==================== */
+    const levelBadge = document.getElementById('levelBadge');
+    const levelToast = document.getElementById('levelToast');
+    let toastTimer = null;
+
+    function getProgressKey() {
+      const uid = localStorage.getItem('gioh_uid');
+      return uid ? `tf_progress_${uid}` : 'tf_progress_guest';
+    }
+
+    function loadProgressMap() {
+      try {
+        const raw = localStorage.getItem(getProgressKey());
+        return raw ? JSON.parse(raw) : {};
+      } catch { return {}; }
+    }
+
+    let progressMap = loadProgressMap();
+
+    window.reloadUserProgress = function () {
+      progressMap = loadProgressMap();
+      updateLevelBadge();
+    };
+
+    function getCefrInfo(lvl) {
+      if (lvl <= 20) return { code: 'A1', rule: 'Oraciones simples y básicas del día a día (presente simple, saludos, presentaciones, gustos, 3+ palabras).' };
+      if (lvl <= 40) return { code: 'A2', rule: 'Oraciones cotidianas un poco más completas con conectores simples (y, pero, porque) o pasado/futuro cercano. Frases básicas de saludo ya NO cuentan para XP.' };
+      if (lvl <= 60) return { code: 'B1', rule: 'Expresión de opiniones, planes, experiencias y descripciones conectadas (mínimo 6–7 palabras con verbo conjugado y detalle). Frases simples tipo A1/A2 NO cuentan para XP.' };
+      if (lvl <= 80) return { code: 'B2', rule: 'Estructuras complejas: condicionales, subordinadas, matices, hipótesis o vocabulario variado. Frases cotidianas simples NO cuentan para XP.' };
+      if (lvl <= 95) return { code: 'C1', rule: 'Fluidez avanzada: discurso bien articulado, conectores elaborados, precisión gramatical y riqueza léxica. Solo cuentan intervenciones avanzadas.' };
+      return { code: 'C2', rule: 'Dominio nativo: modismos, matices culturales, registro natural y estructuras complejas propias de un hablante nativo.' };
+    }
+
+    function xpNeededForLevel(lvl) {
+      // Inicio ágil (como un juego) y curva exigente en niveles medios y altos
+      return Math.round(30 + (lvl - 1) * 4 + Math.pow(lvl - 1, 1.5));
+    }
+
+    function getLangProgress(code = langBCode) {
+      const key = findLang(code).code;
+      if (!progressMap[key]) progressMap[key] = { level: 1, xp: 0, streak: 0 };
+      return progressMap[key];
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(getProgressKey(), JSON.stringify(progressMap)); } catch {}
+    }
+
+    function updateLevelBadge() {
+      const p = getLangProgress(langBCode);
+      levelBadge.textContent = `Nv ${p.level}`;
+    }
+
+    function showLevelToast(msg) {
+      levelToast.textContent = msg;
+      levelToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => levelToast.classList.remove('show'), 3200);
+    }
+
+    function applyXpFromTurn(correctionText, countsForXp) {
+      if (mode !== 'friend') return;
+      const p = getLangProgress(langBCode);
+      if (correctionText) {
+        p.streak = 0;
+        saveProgress();
+        return;
+      }
+      if (!countsForXp || p.level >= 100) return;
+
+      p.streak = (p.streak || 0) + 1;
+      const bonus = p.streak % 5 === 0 ? 5 : 0;
+      p.xp += 10 + bonus;
 
       let leveledUp = false;
       while (p.level < 100 && p.xp >= xpNeededForLevel(p.level)) {
