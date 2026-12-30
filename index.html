@@ -2836,7 +2836,6 @@
     btnCloseSettings.addEventListener('click', () => toggleSettings(false));
 
     apiKeyInput.value = (localStorage.getItem('gemini_api_key') || '').replace(/\s+/g, '');
-    if (!apiKeyInput.value) toggleSettings(true);
     const persistApiKey = () => {
       const clean = getCleanApiKey();
       apiKeyInput.value = clean;
@@ -3489,11 +3488,6 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 
     async function startFriendConversation() {
       if (isBusy || isHolding) return;
-      if (!getCleanApiKey()) {
-        toggleSettings(true);
-        setVisualState('error', t('statusNoKey'), 'error');
-        return;
-      }
       if (!navigator.onLine) {
         setVisualState('error', t('statusOffline'), 'error');
         return;
@@ -3625,11 +3619,6 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (isBusy || isHolding) return;
       const val = textInput.value.trim();
       if (!val) return;
-      if (!getCleanApiKey()) {
-        toggleSettings(true);
-        setVisualState('error', t('statusNoKey'), 'error');
-        return;
-      }
       unlockMobileSpeech();
       textInput.value = '';
       resizeTextInput();
@@ -3656,11 +3645,6 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       if (isStartMode()) return;
       e.preventDefault();
       if (isBusy || isHolding) return;
-      if (!getCleanApiKey()) {
-        toggleSettings(true);
-        setVisualState('error', t('statusNoKey'), 'error');
-        return;
-      }
       if (!navigator.onLine) {
         setVisualState('error', t('statusOffline'), 'error');
         return;
@@ -3864,14 +3848,14 @@ if (isInAppBrowser) {
 
   </script>
   <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { initializeApp } from "[https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js](https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js)";
   import {
     getAuth,
     GoogleAuthProvider,
     signInWithPopup,
     signOut,
     onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  } from "[https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js](https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js)";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBCOElwAu-p3gWscFFhy0c175bV9jA5sW4",
