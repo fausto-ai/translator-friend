@@ -2378,66 +2378,6 @@
     const levelBadge = document.getElementById('levelBadge');
     const levelToast = document.getElementById('levelToast');
     let toastTimer = null;
-    let progressMap = (() => {
-      try {
-        const raw = localStorage.getItem('tf_progress_v1');
-        return raw ? JSON.parse(raw) : {};
-      } catch { return {}; }
-    })();
-
-    function getCefrInfo(lvl) {
-      if (lvl <= 20) return { code: 'A1', rule: 'Oraciones simples y básicas del día a día (presente simple, saludos, presentaciones, gustos, 3+ palabras).' };
-      if (lvl <= 40) return { code: 'A2', rule: 'Oraciones cotidianas un poco más completas con conectores simples (y, pero, porque) o pasado/futuro cercano. Frases básicas de saludo ya NO cuentan para XP.' };
-      if (lvl <= 60) return { code: 'B1', rule: 'Expresión de opiniones, planes, experiencias y descripciones conectadas (mínimo 6–7 palabras con verbo conjugado y detalle). Frases simples tipo A1/A2 NO cuentan para XP.' };
-      if (lvl <= 80) return { code: 'B2', rule: 'Estructuras complejas: condicionales, subordinadas, matices, hipótesis o vocabulario variado. Frases cotidianas simples NO cuentan para XP.' };
-      if (lvl <= 95) return { code: 'C1', rule: 'Fluidez avanzada: discurso bien articulado, conectores elaborados, precisión gramatical y riqueza léxica. Solo cuentan intervenciones avanzadas.' };
-      return { code: 'C2', rule: 'Dominio nativo: modismos, matices culturales, registro natural y estructuras complejas propias de un hablante nativo.' };
-    }
-
-            function xpNeededForLevel(lvl) {
-      // Inicio ágil (como un juego) y curva exigente en niveles medios y altos
-      return Math.round(30 + (lvl - 1) * 4 + Math.pow(lvl - 1, 1.5));
-    }
-
-    function getLangProgress(code = langBCode) {
-      const key = findLang(code).code;
-      if (!progressMap[key]) progressMap[key] = { level: 1, xp: 0, streak: 0 };
-      return progressMap[key];
-    }
-
-    function saveProgress() {
-      try { localStorage.setItem('tf_progress_v1', JSON.stringify(progressMap)); } catch {}
-    }
-
-    function updateLevelBadge() {
-      const p = getLangProgress(langBCode);
-      levelBadge.textContent = `Nv ${p.level}`;
-    }
-
-    function showLevelToast(msg) {
-      levelToast.textContent = msg;
-      levelToast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => levelToast.classList.remove('show'), 3200);
-    }
-
-    function applyXpFromTurn(correctionText, countsForXp) {
-      if (mode !== 'friend') return;
-      const p = getLangProgress(langBCode);
-      if (correctionText) {
-        p.streak = 0;
-        saveProgress();
-        return;
-      }
-      if (!countsForXp || p.level >= 100) return;
-
-      p.streak = (p.streak || 0) + 1;
-      const bonus = p.streak % 5 === 0 ? 5 : 0;
-      p.xp += 10 + bonus;
-/* ==================== SISTEMA DE NIVELES (1–100 / A1–C2) ==================== */
-    const levelBadge = document.getElementById('levelBadge');
-    const levelToast = document.getElementById('levelToast');
-    let toastTimer = null;
 
     function getProgressKey() {
       const uid = localStorage.getItem('gioh_uid');
@@ -3070,8 +3010,7 @@
         const guestUsed = parseInt(localStorage.getItem('gioh_guest_used') || '0', 10);
         if (guestUsed >= FREE_GUEST_LIMIT) {
           alert('Has usado tus 5 mensajes gratis. Inicia sesión con Google en Ajustes para desbloquear 5 mensajes más.');
-          const settingsBtn = document.querySelector('[aria-label*="Ajustes"], .settings-btn, #btnSettings');
-          if (settingsBtn) settingsBtn.click();
+          if (typeof toggleSettings === 'function') toggleSettings(true);
           return { allowed: false, reason: 'GUEST_LIMIT' };
         }
         return { allowed: true, type: 'guest', current: guestUsed };
@@ -3717,6 +3656,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         if (err.message === 'API_KEY_MISSING') {
           toggleSettings(true);
           setVisualState('error', t('statusNoKey'), 'error');
+        } else if (err.message === 'GUEST_LIMIT') {
+          setVisualState('idle', 'Inicia sesión con Google en Ajustes para +5 mensajes gratis.');
+        } else if (err.message === 'USER_LIMIT') {
+          setVisualState('idle', 'Límite gratuito alcanzado. Pasa a Plus o Pro para seguir.');
         } else if (err.message === 'OFFLINE' || !navigator.onLine) {
           setVisualState('error', t('statusOffline'), 'error');
         } else {
@@ -3781,6 +3724,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         if (err.message === 'API_KEY_MISSING') {
           toggleSettings(true);
           setVisualState('error', t('statusNoKey'), 'error');
+        } else if (err.message === 'GUEST_LIMIT') {
+          setVisualState('idle', 'Inicia sesión con Google en Ajustes para +5 mensajes gratis.');
+        } else if (err.message === 'USER_LIMIT') {
+          setVisualState('idle', 'Límite gratuito alcanzado. Pasa a Plus o Pro para seguir.');
         } else if (err.message === 'OFFLINE' || !navigator.onLine) {
           setVisualState('error', t('statusOffline'), 'error');
         } else {
@@ -4066,19 +4013,19 @@ Responde ÚNICAMENTE en JSON válido con este formato:
   
 
     <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
   import {
     getAuth,
     GoogleAuthProvider,
     signInWithPopup,
     signOut,
     onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js)";
   import {
     getFirestore,
     doc,
     onSnapshot
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js)";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBCOElwAu-p3gWscFFhy0c175bV9jA5sW4",
@@ -4203,5 +4150,3 @@ Responde ÚNICAMENTE en JSON válido con este formato:
 </script>
 </body>
 </html>
-
-
