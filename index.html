@@ -2084,11 +2084,11 @@
   <!-- Modal flotante: 10 respuestas con cuenta gratis (upgrade premium) -->
   <div id="quotaUserModal" class="quota-backdrop" role="dialog" aria-modal="true" aria-labelledby="quotaUserTitle">
     <div class="quota-card premium">
-      <button type="button" class="quota-close" data-close-quota="user" aria-label="Cerrar">✕</button>
-      <div class="quota-badge">👑 Plan gratuito completado</div>
+      <button id="quotaUserClose" type="button" class="quota-close" data-close-quota="user" aria-label="Cerrar">✕</button>
+      <div id="quotaUserBadge" class="quota-badge">👑 Plan gratuito completado</div>
       <h3 id="quotaUserTitle" class="quota-title">Suscríbete y alcanza todos los niveles</h3>
-      <p class="quota-desc">Desbloquea práctica y traducción sin límites para avanzar desde lo básico hasta dominio nativo.</p>
-      <div class="quota-levels" aria-label="Niveles MCER">
+      <p id="quotaUserDesc" class="quota-desc">Desbloquea práctica y traducción sin límites para avanzar desde lo básico hasta dominio nativo.</p>
+      <div id="quotaUserLevels" class="quota-levels" aria-label="Niveles MCER">
         <span class="quota-lvl">A1</span>
         <span class="quota-lvl">A2</span>
         <span class="quota-lvl">B1</span>
@@ -2097,7 +2097,7 @@
         <span class="quota-lvl gold">C2</span>
       </div>
       <a id="btnQuotaPremium" href="premium.html" class="quota-premium-btn">👑 Ver planes y suscribirme</a>
-      <button type="button" class="quota-later-btn" data-close-quota="user">Ahora no</button>
+      <button id="quotaUserLater" type="button" class="quota-later-btn" data-close-quota="user">Ahora no</button>
     </div>
   </div>
 
