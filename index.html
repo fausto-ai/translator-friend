@@ -3225,6 +3225,44 @@
     const FREE_GUEST_LIMIT = 5;
     const FREE_USER_LIMIT = 5;
 
+        const quotaGuestModal = document.getElementById('quotaGuestModal');
+    const quotaUserModal = document.getElementById('quotaUserModal');
+    const quotaGuestErr = document.getElementById('quotaGuestErr');
+    const btnQuotaPremium = document.getElementById('btnQuotaPremium');
+
+    window.openQuotaModal = function(kind) {
+      if (kind === 'guest') {
+        if (quotaGuestErr) {
+          quotaGuestErr.textContent = '';
+          quotaGuestErr.classList.remove('show');
+        }
+        if (quotaUserModal) quotaUserModal.classList.remove('open');
+        if (quotaGuestModal) quotaGuestModal.classList.add('open');
+      } else {
+        const uid = localStorage.getItem('gioh_uid') || '';
+        const email = localStorage.getItem('gioh_email') || '';
+        if (btnQuotaPremium) {
+          btnQuotaPremium.href = uid
+            ? `premium.html?${new URLSearchParams({ uid, email }).toString()}`
+            : 'premium.html';
+        }
+        if (quotaGuestModal) quotaGuestModal.classList.remove('open');
+        if (quotaUserModal) quotaUserModal.classList.add('open');
+      }
+    };
+
+    window.closeQuotaModals = function() {
+      if (quotaGuestModal) quotaGuestModal.classList.remove('open');
+      if (quotaUserModal) quotaUserModal.classList.remove('open');
+    };
+
+    document.querySelectorAll('[data-close-quota]').forEach(btn => {
+      btn.addEventListener('click', () => window.closeQuotaModals());
+    });
+    [quotaGuestModal, quotaUserModal].forEach(el => {
+      if (el) el.addEventListener('click', (e) => { if (e.target === el) window.closeQuotaModals(); });
+    });
+
     function checkAndConsumeQuota() {
       const plan = (window.currentPlan || 'free').toLowerCase();
       if (plan === 'plus' || plan === 'pro') return { allowed: true };
@@ -3233,8 +3271,7 @@
       if (!uid) {
         const guestUsed = parseInt(localStorage.getItem('gioh_guest_used') || '0', 10);
         if (guestUsed >= FREE_GUEST_LIMIT) {
-          alert('Has usado tus 5 mensajes gratis. Inicia sesión con Google en Ajustes para desbloquear 5 mensajes más.');
-          if (typeof toggleSettings === 'function') toggleSettings(true);
+          window.openQuotaModal('guest');
           return { allowed: false, reason: 'GUEST_LIMIT' };
         }
         return { allowed: true, type: 'guest', current: guestUsed };
@@ -3243,16 +3280,12 @@
       const key = `gioh_used_${uid}`;
       const userUsed = parseInt(localStorage.getItem(key) || '0', 10);
       if (userUsed >= FREE_USER_LIMIT) {
-        const goPremium = confirm('Has completado tus 5 mensajes gratis con tu cuenta. ¿Quieres pasar a Plus o Pro para seguir sin límites?');
-        if (goPremium) {
-          const email = localStorage.getItem('gioh_email') || '';
-          const params = new URLSearchParams({ uid, email });
-          window.location.href = `premium.html?${params.toString()}`;
-        }
+        window.openQuotaModal('user');
         return { allowed: false, reason: 'USER_LIMIT' };
       }
       return { allowed: true, type: 'user', key, current: userUsed };
     }
+
 
     function recordQuotaUsed(quota) {
       if (!quota || !quota.type) return;
