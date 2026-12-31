@@ -194,23 +194,23 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <a href="index.html" class="back-btn">← Volver</a>
+      <a id="backBtn" href="index.html" class="back-btn">← Back</a>
       <div class="brand">
         <img src="icon.png" alt="Gioh AI" />
         <span>Gioh AI</span>
       </div>
     </div>
 
-    <h1>Conecta idiomas, sin límites</h1>
-    <p class="subtitle">Elige tu plan para practicar con Amigo IA y usar el Traductor en vivo en cualquier lugar.</p>
+    <h1 id="pageTitle">Connect languages, without limits</h1>
+    <p id="pageSubtitle" class="subtitle">Choose your plan to practice with AI Friend and use the Live Translator anywhere.</p>
 
     <div id="authNotice" class="auth-notice">
-      Inicia sesión desde la app principal antes de pagar para vincular tu plan automáticamente a tu cuenta.
+      Sign in from the main app before paying to automatically link your plan to your account.
     </div>
 
     <div class="billing-toggle">
-      <button id="btnMonthly" class="billing-btn active" type="button">Mensual</button>
-      <button id="btnYearly" class="billing-btn" type="button">Anual <span class="save-badge">2 meses gratis</span></button>
+      <button id="btnMonthly" class="billing-btn active" type="button">Monthly</button>
+      <button id="btnYearly" class="billing-btn" type="button">Yearly <span class="save-badge">2 months free</span></button>
     </div>
 
     <!-- PLAN PLUS -->
@@ -218,71 +218,71 @@
       <div class="plan-name">Plus</div>
       <div class="price-row">
         <span class="price" id="plusPrice">€5.99</span>
-        <span class="period" id="plusPeriod">/ mes</span>
+        <span class="period" id="plusPeriod">/ month</span>
       </div>
-      <div class="price-note" id="plusNote">Cancela cuando quieras</div>
+      <div class="price-note" id="plusNote">Cancel anytime</div>
       <ul>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span><b>Traductor Live ilimitado</b> para conversaciones reales</span>
+          <span id="plusF1"><b>Unlimited Live Translator</b> for real conversations</span>
         </li>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span>Modo <b>Amigo IA</b> con correcciones al instante</span>
+          <span id="plusF2"><b>AI Friend</b> mode with instant corrections</span>
         </li>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span>Subida de niveles y sistema de XP</span>
+          <span id="plusF3">Level-up and XP system</span>
         </li>
       </ul>
-      <a id="plusLink" href="https://buy.stripe.com/5kQ7sN8Sz9dNf80gbT3AY00" class="cta">Elegir Plus</a>
+      <a id="plusLink" href="https://buy.stripe.com/5kQ7sN8Sz9dNf80gbT3AY00" class="cta">Choose Plus</a>
     </div>
 
     <!-- PLAN PRO -->
     <div class="card pro">
-      <div class="popular">👑 Sin límites</div>
+      <div id="proBadge" class="popular">👑 Unlimited</div>
       <div class="plan-name">Pro</div>
       <div class="price-row">
         <span class="price" id="proPrice">€9.99</span>
-        <span class="period" id="proPeriod">/ mes</span>
+        <span class="period" id="proPeriod">/ month</span>
       </div>
-      <div class="price-note" id="proNote">Ideal para uso intensivo y competitivo</div>
+      <div class="price-note" id="proNote">Ideal for intensive and competitive use</div>
       <ul>
         <li>
           <span class="crown-icon" aria-hidden="true">👑</span>
-          <span><b>Modo Amigo SIN LÍMITES</b> todo el día</span>
+          <span id="proF1"><b>UNLIMITED Friend Mode</b> all day</span>
         </li>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span><b>Traductor Live ilimitado</b></span>
+          <span id="proF2"><b>Unlimited Live Translator</b></span>
         </li>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span>Sube de nivel sin frenos</span>
+          <span id="proF3">Level up with no limits</span>
         </li>
         <li>
           <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
-          <span>Prioridad en nuevas funciones e idiomas</span>
+          <span id="proF4">Priority access to new features &amp; languages</span>
         </li>
       </ul>
-      <a id="proLink" href="https://buy.stripe.com/aFaeVfc4L4Xx8JCgbT3AY03" class="cta">Elegir Pro</a>
+      <a id="proLink" href="https://buy.stripe.com/aFaeVfc4L4Xx8JCgbT3AY03" class="cta">Choose Pro</a>
     </div>
 
-    <p class="footer-note">
-      Pago seguro con Stripe. Sin permanencia.<br />
-      Puedes cambiar o cancelar tu suscripción en cualquier momento.
+    <p id="footerNote" class="footer-note">
+      Secure payment with Stripe. No commitment.<br />
+      You can change or cancel your subscription anytime.
     </p>
   </div>
 
@@ -294,9 +294,181 @@
       proYearly:   'https://buy.stripe.com/00w7sNecTdu3bVOf7P3AY04'
     };
 
+    const PLAN_I18N = {
+      en: {
+        docTitle: 'Gioh AI — PRO Plans',
+        back: '← Back',
+        h1: 'Connect languages, without limits',
+        subtitle: 'Choose your plan to practice with AI Friend and use the Live Translator anywhere.',
+        authNotice: 'Sign in from the main app before paying to automatically link your plan to your account.',
+        monthly: 'Monthly',
+        yearly: 'Yearly',
+        saveBadge: '2 months free',
+        perMonth: '/ month',
+        perYear: '/ year',
+        plusNoteMonthly: 'Cancel anytime',
+        plusNoteYearly: 'Equals €4.92/month — 2 months free',
+        plusF1: '<b>Unlimited Live Translator</b> for real conversations',
+        plusF2: '<b>AI Friend</b> mode with instant corrections',
+        plusF3: 'Level-up and XP system',
+        plusCta: 'Choose Plus',
+        proBadge: '👑 Unlimited',
+        proNoteMonthly: 'Ideal for intensive and competitive use',
+        proNoteYearly: 'Equals €8.32/month — 2 months free',
+        proF1: '<b>UNLIMITED Friend Mode</b> all day',
+        proF2: '<b>Unlimited Live Translator</b>',
+        proF3: 'Level up with no limits',
+        proF4: 'Priority access to new features &amp; languages',
+        proCta: 'Choose Pro',
+        footerNote: 'Secure payment with Stripe. No commitment.<br />You can change or cancel your subscription anytime.'
+      },
+      es: {
+        docTitle: 'Gioh AI — Planes PRO',
+        back: '← Volver',
+        h1: 'Conecta idiomas, sin límites',
+        subtitle: 'Elige tu plan para practicar con Amigo IA y usar el Traductor en vivo en cualquier lugar.',
+        authNotice: 'Inicia sesión desde la app principal antes de pagar para vincular tu plan automáticamente a tu cuenta.',
+        monthly: 'Mensual',
+        yearly: 'Anual',
+        saveBadge: '2 meses gratis',
+        perMonth: '/ mes',
+        perYear: '/ año',
+        plusNoteMonthly: 'Cancela cuando quieras',
+        plusNoteYearly: 'Equivale a €4.92/mes — 2 meses gratis',
+        plusF1: '<b>Traductor Live ilimitado</b> para conversaciones reales',
+        plusF2: 'Modo <b>Amigo IA</b> con correcciones al instante',
+        plusF3: 'Subida de niveles y sistema de XP',
+        plusCta: 'Elegir Plus',
+        proBadge: '👑 Sin límites',
+        proNoteMonthly: 'Ideal para uso intensivo y competitivo',
+        proNoteYearly: 'Equivale a €8.32/mes — 2 meses gratis',
+        proF1: '<b>Modo Amigo SIN LÍMITES</b> todo el día',
+        proF2: '<b>Traductor Live ilimitado</b>',
+        proF3: 'Sube de nivel sin frenos',
+        proF4: 'Prioridad en nuevas funciones e idiomas',
+        proCta: 'Elegir Pro',
+        footerNote: 'Pago seguro con Stripe. Sin permanencia.<br />Puedes cambiar o cancelar tu suscripción en cualquier momento.'
+      },
+      it: {
+        docTitle: 'Gioh AI — Piani PRO',
+        back: '← Indietro',
+        h1: 'Connetti le lingue, senza limiti',
+        subtitle: 'Scegli il tuo piano per praticare con Amico IA e usare il Traduttore dal vivo ovunque.',
+        authNotice: 'Accedi dall’app principale prima di pagare per collegare automaticamente il piano al tuo account.',
+        monthly: 'Mensile',
+        yearly: 'Annuale',
+        saveBadge: '2 mesi gratis',
+        perMonth: '/ mese',
+        perYear: '/ anno',
+        plusNoteMonthly: 'Disdici quando vuoi',
+        plusNoteYearly: 'Equivale a €4.92/mese — 2 mesi gratis',
+        plusF1: '<b>Traduttore Live illimitato</b> per conversazioni reali',
+        plusF2: 'Modalità <b>Amico IA</b> con correzioni istantanee',
+        plusF3: 'Sistema di livelli ed XP',
+        plusCta: 'Scegli Plus',
+        proBadge: '👑 Senza limiti',
+        proNoteMonthly: 'Ideale per un uso intensivo e competitivo',
+        proNoteYearly: 'Equivale a €8.32/mese — 2 mesi gratis',
+        proF1: '<b>Modalità Amico SENZA LIMITI</b> tutto il giorno',
+        proF2: '<b>Traduttore Live illimitato</b>',
+        proF3: 'Sali di livello senza freni',
+        proF4: 'Priorità su nuove funzioni e lingue',
+        proCta: 'Scegli Pro',
+        footerNote: 'Pagamento sicuro con Stripe. Nessun vincolo.<br />Puoi cambiare o annullare l’abbonamento in qualsiasi momento.'
+      },
+      ru: {
+        docTitle: 'Gioh AI — Тарифы PRO',
+        back: '← Назад',
+        h1: 'Объединяй языки без границ',
+        subtitle: 'Выберите план для практики с ИИ-другом и живого переводчика где угодно.',
+        authNotice: 'Войдите в аккаунт в основном приложении перед оплатой, чтобы план привязался автоматически.',
+        monthly: 'Помесячно',
+        yearly: 'На год',
+        saveBadge: '2 мес. бесплатно',
+        perMonth: '/ мес',
+        perYear: '/ год',
+        plusNoteMonthly: 'Отмена в любой момент',
+        plusNoteYearly: 'Всего €4.92/мес — 2 месяца бесплатно',
+        plusF1: '<b>Безлимитный живой переводчик</b> для реального общения',
+        plusF2: 'Режим <b>ИИ-друг</b> с мгновенными исправлениями',
+        plusF3: 'Повышение уровней и система XP',
+        plusCta: 'Выбрать Plus',
+        proBadge: '👑 Без лимитов',
+        proNoteMonthly: 'Идеально для активного обучения',
+        proNoteYearly: 'Всего €8.32/мес — 2 месяца бесплатно',
+        proF1: '<b>Режим друга БЕЗ ЛИМИТОВ</b> весь день',
+        proF2: '<b>Безлимитный живой переводчик</b>',
+        proF3: 'Рост уровня без ограничений',
+        proF4: 'Ранний доступ к новым функциям и языкам',
+        proCta: 'Выбрать Pro',
+        footerNote: 'Безопасная оплата через Stripe. Без обязательств.<br />Вы можете изменить или отменить подписку в любой момент.'
+      },
+      uk: {
+        docTitle: 'Gioh AI — Тарифи PRO',
+        back: '← Назад',
+        h1: 'Об’єднуй мови без меж',
+        subtitle: 'Оберіть план для практики з ШІ-другом і живого перекладача будь-де.',
+        authNotice: 'Увійдіть в акаунт у головному застосунку перед оплатою, щоб план прив’язався автоматично.',
+        monthly: 'Щомісяця',
+        yearly: 'На рік',
+        saveBadge: '2 міс. безкоштовно',
+        perMonth: '/ міс',
+        perYear: '/ рік',
+        plusNoteMonthly: 'Скасування будь-коли',
+        plusNoteYearly: 'Еквівалент €4.92/міс — 2 місяці безкоштовно',
+        plusF1: '<b>Безлімітний живий перекладач</b> для реальних розмов',
+        plusF2: 'Режим <b>ШІ-друг</b> із миттєвими виправленнями',
+        plusF3: 'Підвищення рівнів і система XP',
+        plusCta: 'Обрати Plus',
+        proBadge: '👑 Без лімітів',
+        proNoteMonthly: 'Ідеально для інтенсивної практики',
+        proNoteYearly: 'Еквівалент €8.32/міс — 2 місяці безкоштовно',
+        proF1: '<b>Режим друга БЕЗ ЛІМІТІВ</b> увесь день',
+        proF2: '<b>Безлімітний живий перекладач</b>',
+        proF3: 'Зростання рівня без обмежень',
+        proF4: 'Пріоритетний доступ до нових функцій і мов',
+        proCta: 'Обрати Pro',
+        footerNote: 'Безпечна оплата через Stripe. Без зобов’язань.<br />Ви можете змінити або скасувати підписку будь-коли.'
+      }
+    };
+
     const pageParams = new URLSearchParams(window.location.search);
-    const userUid = (pageParams.get('uid') || localStorage.getItem('gioh_uid') || '').trim();
-    const userEmail = (pageParams.get('email') || localStorage.getItem('gioh_email') || '').trim();
+    let storedLang = '';
+    let userUid = (pageParams.get('uid') || '').trim();
+    let userEmail = (pageParams.get('email') || '').trim();
+    try {
+      storedLang = localStorage.getItem('tf_ui_lang') || '';
+      if (!userUid) userUid = (localStorage.getItem('gioh_uid') || '').trim();
+      if (!userEmail) userEmail = (localStorage.getItem('gioh_email') || '').trim();
+    } catch {}
+
+    const rawLang = (pageParams.get('lang') || storedLang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    const uiLang = PLAN_I18N[rawLang] ? rawLang : 'en';
+    const d = PLAN_I18N[uiLang];
+
+    document.documentElement.lang = uiLang;
+    document.title = d.docTitle;
+
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+
+    setT('backBtn', d.back);
+    setT('pageTitle', d.h1);
+    setT('pageSubtitle', d.subtitle);
+    setT('authNotice', d.authNotice);
+    setT('btnMonthly', d.monthly);
+    setH('btnYearly', `${d.yearly} <span class="save-badge">${d.saveBadge}</span>`);
+    setH('plusF1', d.plusF1);
+    setH('plusF2', d.plusF2);
+    setT('plusF3', d.plusF3);
+    setT('plusLink', d.plusCta);
+    setT('proBadge', d.proBadge);
+    setH('proF1', d.proF1);
+    setH('proF2', d.proF2);
+    setT('proF3', d.proF3);
+    setH('proF4', d.proF4);
+    setT('proLink', d.proCta);
+    setH('footerNote', d.footerNote);
 
     const authNotice = document.getElementById('authNotice');
     if (!userUid) {
@@ -305,12 +477,8 @@
 
     function buildCheckoutUrl(baseUrl) {
       const url = new URL(baseUrl);
-      if (userUid) {
-        url.searchParams.set('client_reference_id', userUid);
-      }
-      if (userEmail) {
-        url.searchParams.set('prefilled_email', userEmail);
-      }
+      if (userUid) url.searchParams.set('client_reference_id', userUid);
+      if (userEmail) url.searchParams.set('prefilled_email', userEmail);
       return url.toString();
     }
 
@@ -330,23 +498,23 @@
       btnYearly.classList.toggle('active', yearly);
       if (yearly) {
         plusPrice.textContent = '€59';
-        plusPeriod.textContent = '/ año';
-        plusNote.textContent = 'Equivale a €4.92/mes — 2 meses gratis';
+        plusPeriod.textContent = d.perYear;
+        plusNote.textContent = d.plusNoteYearly;
         plusLink.href = buildCheckoutUrl(STRIPE_LINKS.plusYearly);
 
         proPrice.textContent = '€99.90';
-        proPeriod.textContent = '/ año';
-        proNote.textContent = 'Equivale a €8.32/mes — 2 meses gratis';
+        proPeriod.textContent = d.perYear;
+        proNote.textContent = d.proNoteYearly;
         proLink.href = buildCheckoutUrl(STRIPE_LINKS.proYearly);
       } else {
         plusPrice.textContent = '€5.99';
-        plusPeriod.textContent = '/ mes';
-        plusNote.textContent = 'Cancela cuando quieras';
+        plusPeriod.textContent = d.perMonth;
+        plusNote.textContent = d.plusNoteMonthly;
         plusLink.href = buildCheckoutUrl(STRIPE_LINKS.plusMonthly);
 
         proPrice.textContent = '€9.99';
-        proPeriod.textContent = '/ mes';
-        proNote.textContent = 'Ideal para uso intensivo y competitivo';
+        proPeriod.textContent = d.perMonth;
+        proNote.textContent = d.proNoteMonthly;
         proLink.href = buildCheckoutUrl(STRIPE_LINKS.proMonthly);
       }
     }
