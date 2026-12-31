@@ -4397,14 +4397,16 @@ Responde ÚNICAMENTE en JSON válido con este formato:
     const btnLogout = document.getElementById('btnLogout');
     let unsubscribePlan = null;
 
-    function syncPremiumLinks(user) {
+        function syncPremiumLinks(user) {
+      const lang = (window.__giohAppLang || localStorage.getItem('tf_ui_lang') || navigator.language || 'es').slice(0, 2).toLowerCase();
       const links = document.querySelectorAll('a[href^="premium.html"], .pro-pill-btn');
       if (user && user.uid) {
         localStorage.setItem('gioh_uid', user.uid);
         localStorage.setItem('gioh_email', user.email || '');
         const params = new URLSearchParams({
           uid: user.uid,
-          email: user.email || ''
+          email: user.email || '',
+          lang
         });
         const href = `premium.html?${params.toString()}`;
         links.forEach((el) => {
@@ -4414,11 +4416,10 @@ Responde ÚNICAMENTE en JSON válido con este formato:
         localStorage.removeItem('gioh_uid');
         localStorage.removeItem('gioh_email');
         links.forEach((el) => {
-          if (el.tagName === 'A') el.href = 'premium.html';
+          if (el.tagName === 'A') el.href = `premium.html?lang=${encodeURIComponent(lang)}`;
         });
       }
     }
-
     async function handleGoogleSignIn(errBoxEl = null) {
       try {
         await signInWithPopup(auth, provider);
