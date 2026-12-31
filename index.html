@@ -3158,6 +3158,60 @@
       setT('tblColLvl', d.tblColLvl);
       setT('tblColCefr', d.tblColCefr);
       setT('tblColDesc', d.tblColDesc);
+            const cefrBody = document.getElementById('cefrTableBody');
+      if (cefrBody) {
+        const cefrPrefixes = { es: 'Nv', en: 'Lv', it: 'Liv', ru: 'Ур.', uk: 'Рів.' };
+        const cefrDesc = {
+          es: [
+            'Saludos, presentaciones y frases simples del día a día.',
+            'Frases cotidianas con conectores simples, pasado o futuro cercano.',
+            'Opiniones, planes y experiencias en conversaciones habituales.',
+            'Estructuras más complejas, matices y vocabulario variado.',
+            'Fluidez avanzada, precisión gramatical y discurso bien articulado.',
+            'Dominio muy alto: modismos, naturalidad y matices de nativo.'
+          ],
+          en: [
+            'Greetings, introductions, and simple everyday phrases.',
+            'Everyday phrases with simple connectors, past, or near future.',
+            'Opinions, plans, and experiences in regular conversations.',
+            'More complex structures, nuance, and varied vocabulary.',
+            'Advanced fluency, grammatical accuracy, and well-structured speech.',
+            'Near-native mastery: idioms, natural flow, and subtle nuances.'
+          ],
+          it: [
+            'Saluti, presentazioni e frasi semplici di ogni giorno.',
+            'Frasi quotidiane con connettori semplici, passato o futuro prossimo.',
+            'Opinioni, piani ed esperienze in conversazioni abituali.',
+            'Strutture più complesse, sfumature e vocabolario vario.',
+            'Fluidità avanzata, precisione grammaticale e discorso ben articolato.',
+            'Padronanza molto alta: modi di dire, naturalezza e sfumature da madrelingua.'
+          ],
+          ru: [
+            'Приветствия, знакомство и простые фразы на каждый день.',
+            'Повседневные фразы с простыми связками, прошедшим или ближайшим будущим.',
+            'Мнения, планы и опыт в обычных разговорах.',
+            'Более сложные конструкции, нюансы и разнообразный словарный запас.',
+            'Свободная продвинутая речь, точность грамматики и чёткая структура.',
+            'Уровень носителя: идиомы, естественность и тонкие нюансы.'
+          ],
+          uk: [
+            'Вітання, знайомство та прості фрази на щодень.',
+            'Повсякденні фрази з простими сполучниками, минулим чи найближчим майбутнім.',
+            'Думки, плани та досвід у звичайних розмовах.',
+            'Складніші конструкції, відтінки значень і різноманітний словниковий запас.',
+            'Вільне просунуте мовлення, точність граматики та чітка структура.',
+            'Рівень носія: ідіоми, природність і тонкі нюанси.'
+          ]
+        };
+        const pref = cefrPrefixes[code] || 'Lv';
+        const rows = cefrDesc[code] || cefrDesc.en;
+        const ranges = ['1–20', '21–40', '41–60', '61–80', '81–95', '96–100'];
+        const codes = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+        cefrBody.innerHTML = codes.map((c, i) =>
+          `<tr><td class="lvl-tag">${pref} ${ranges[i]}</td><td><strong>${c}</strong></td><td>${rows[i]}</td></tr>`
+        ).join('');
+      }
+
       setT('btnManagePlan', d.managePlan);
       setT('btnLogout', d.logout);
 
