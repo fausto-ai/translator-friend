@@ -4716,5 +4716,326 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       );
     });
   </script>
+  <script id="gioh-ambient-fx">
+(() => {
+  if (window.__giohFxReady) return;
+  window.__giohFxReady = true;
+
+  const STAGE_SPARK_COUNT = 28;
+  const OUTER_STAR_COUNT = 28;
+  const OUTER_SPARK_COUNT = 14;
+  const COLORS = [
+    [34, 211, 238],   // cian
+    [103, 232, 249],  // cian claro
+    [192, 132, 252],  // violeta
+    [168, 85, 247],   // púrpura
+    [56, 189, 248],   // azul neón
+    [240, 249, 255]   // blanco estrella
+  ];
+
+  // 1) Estilos y animación de fondo flotante
+  const style = document.createElement('style');
+  style.id = 'gioh-fx-styles';
+  style.textContent = `
+    @keyframes giohSpaceDrift {
+      0%   { transform: scale(1.06) translate3d(-1.4%, -0.9%, 0); }
+      50%  { transform: scale(1.11) translate3d(1.2%, -1.4%, 0); }
+      100% { transform: scale(1.08) translate3d(1.4%, 1.3%, 0); }
+    }
+    .gioh-bg-wrap {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+      pointer-events: none;
+      background: #04091a;
+    }
+    .gioh-bg-img {
+      position: absolute;
+      inset: -6%;
+      will-change: transform;
+      animation: giohSpaceDrift 24s ease-in-out infinite alternate;
+    }
+    body.gioh-float-before::before {
+      will-change: transform;
+      animation: giohSpaceDrift 24s ease-in-out infinite alternate !important;
+    }
+    .gioh-outer-fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .gioh-stage-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gioh-bg-img,
+      body.gioh-float-before::before {
+        animation: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 2) Detectar dónde está bg/fondo.png y darle movimiento orbital suave
+  const applyFloatingBg = () => {
+    const beforeCs = getComputedStyle(document.body, '::before');
+    if (beforeCs.backgroundImage && beforeCs.backgroundImage.includes('url(')) {
+      if (beforeCs.position === 'fixed' || beforeCs.position === 'absolute') {
+        document.body.classList.add('gioh-float-before');
+        return;
+      }
+    }
+
+    const mountClone = (sourceEl) => {
+      const cs = getComputedStyle(sourceEl);
+      if (!cs.backgroundImage || !cs.backgroundImage.includes('url(')) return false;
+      const wrap = document.createElement('div');
+      wrap.className = 'gioh-bg-wrap';
+      const img = document.createElement('div');
+      img.className = 'gioh-bg-img';
+      img.style.backgroundImage = cs.backgroundImage;
+      img.style.backgroundColor = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        ? cs.backgroundColor
+        : '#04091a';
+      img.style.backgroundPosition = cs.backgroundPosition || 'center';
+      img.style.backgroundSize = cs.backgroundSize && cs.backgroundSize !== 'auto'
+        ? cs.backgroundSize
+        : 'cover';
+      img.style.backgroundRepeat = cs.backgroundRepeat || 'no-repeat';
+      wrap.appendChild(img);
+      document.body.prepend(wrap);
+
+      if (sourceEl !== document.documentElement) {
+        document.documentElement.style.backgroundColor = '#04091a';
+        sourceEl.style.backgroundColor = 'transparent';
+      }
+      sourceEl.style.backgroundImage = 'none';
+      return true;
+    };
+
+    if (!mountClone(document.body)) {
+      mountClone(document.documentElement);
+    }
+  };
+  applyFloatingBg();
+
+  if (reducedMotion) return;
+
+  // 3) Utilidades de partículas
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const pickColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const sizeCanvas = (canvas, w, h) => {
+    const cw = Math.max(1, Math.floor(w));
+    const ch = Math.max(1, Math.floor(h));
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: cw, h: ch };
+  };
+
+  // 4) Canvas exterior: estrellas titilando + chispas lentas en bordes
+  const outerCanvas = document.createElement('canvas');
+  outerCanvas.className = 'gioh-outer-fx';
+  document.body.appendChild(outerCanvas);
+
+  let outerCtx = null, ow = 0, oh = 0;
+  const resizeOuter = () => {
+    const res = sizeCanvas(outerCanvas, window.innerWidth, window.innerHeight);
+    outerCtx = res.ctx; ow = res.w; oh = res.h;
+  };
+  resizeOuter();
+
+  const makeStar = () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: rand(0.6, 1.6),
+    phase: rand(0, Math.PI * 2),
+    twinkle: rand(0.008, 0.025),
+    drift: rand(0.00004, 0.00014),
+    c: pickColor()
+  });
+
+  const makeOuterSpark = (randomY = false) => {
+    const leftSide = Math.random() < 0.5;
+    return {
+      x: leftSide ? rand(0.01, 0.14) : rand(0.86, 0.99),
+      y: randomY ? Math.random() : rand(1.01, 1.1),
+      r: rand(1.1, 2.5),
+      vy: rand(0.0007, 0.0018),
+      swayAmp: rand(0.006, 0.018),
+      swaySpd: rand(0.01, 0.024),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.45, 0.9),
+      c: pickColor()
+    };
+  };
+
+  const outerStars = Array.from({ length: OUTER_STAR_COUNT }, makeStar);
+  const outerSparks = Array.from({ length: OUTER_SPARK_COUNT }, () => makeOuterSpark(true));
+
+  // 5) Canvas dentro del recuadro del robot (.stage-strip)
+  const stage = document.querySelector('.stage-strip');
+  let stageCanvas = null, stageCtx = null, sw = 0, sh = 0;
+  let stageSparks = [];
+
+  const makeStageSpark = (randomY = false) => {
+    const inSides = Math.random() < 0.78;
+    const x = inSides
+      ? (Math.random() < 0.5 ? rand(0.03, 0.30) : rand(0.70, 0.97))
+      : rand(0.30, 0.70);
+    return {
+      x,
+      y: randomY ? Math.random() : rand(1.02, 1.18),
+      r: rand(1.0, 2.7),
+      vy: rand(0.0022, 0.0058),
+      swayAmp: rand(0.008, 0.026),
+      swaySpd: rand(0.018, 0.04),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.5, 0.95),
+      c: pickColor()
+    };
+  };
+
+  const resizeStage = () => {
+    if (!stage || !stageCanvas) return;
+    const rect = stage.getBoundingClientRect();
+    const res = sizeCanvas(stageCanvas, rect.width, rect.height);
+    stageCtx = res.ctx; sw = res.w; sh = res.h;
+  };
+
+  if (stage) {
+    if (getComputedStyle(stage).position === 'static') {
+      stage.style.position = 'relative';
+    }
+    stageCanvas = document.createElement('canvas');
+    stageCanvas.className = 'gioh-stage-fx';
+    stage.prepend(stageCanvas);
+    Array.from(stage.children).forEach((el) => {
+      if (el === stageCanvas) return;
+      const ecs = getComputedStyle(el);
+      if (ecs.position === 'static') el.style.position = 'relative';
+      if (ecs.zIndex === 'auto') el.style.zIndex = '1';
+    });
+    resizeStage();
+    stageSparks = Array.from({ length: STAGE_SPARK_COUNT }, () => makeStageSpark(true));
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeStage).observe(stage);
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    resizeOuter();
+    resizeStage();
+  });
+
+  // 6) Animación fluida a 60fps (se pausa si sales de la app)
+  const drawGlowDot = (ctx, x, y, r, c, a) => {
+    if (a <= 0.01) return;
+    ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(a * 0.22).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 3.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(a * 0.52).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(255,255,255,${Math.min(1, a).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  let rafId = null;
+  let speedMult = 1;
+  let glowMult = 1;
+  let lastCheck = 0;
+  let lastTs = 0;
+
+  const tick = (ts) => {
+    rafId = requestAnimationFrame(tick);
+    const dt = lastTs ? Math.min((ts - lastTs) / 16.667, 2.5) : 1;
+    lastTs = ts;
+
+    if (ts - lastCheck > 260) {
+      lastCheck = ts;
+      const active = !!document.querySelector('.talking, .listening');
+      const thinking = !active && !!document.querySelector('.thinking');
+      speedMult = active ? 1.75 : thinking ? 1.3 : 1;
+      glowMult = active ? 1.2 : 1;
+    }
+
+    // Exterior
+    if (outerCtx && ow > 0 && oh > 0) {
+      outerCtx.clearRect(0, 0, ow, oh);
+      for (let i = 0; i < outerStars.length; i++) {
+        const s = outerStars[i];
+        s.phase += s.twinkle * dt;
+        s.y -= s.drift * dt;
+        if (s.y < -0.02) { s.y = 1.02; s.x = Math.random(); }
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+        outerCtx.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${a.toFixed(3)})`;
+        outerCtx.beginPath();
+        outerCtx.arc(s.x * ow, s.y * oh, s.r, 0, Math.PI * 2);
+        outerCtx.fill();
+      }
+      for (let i = 0; i < outerSparks.length; i++) {
+        const p = outerSparks[i];
+        p.y -= p.vy * speedMult * dt;
+        p.phase += p.swaySpd * dt;
+        if (p.y < -0.05) { outerSparks[i] = makeOuterSpark(false); continue; }
+        const fade = p.y > 0.85 ? (1 - p.y) / 0.15 : (p.y < 0.15 ? p.y / 0.15 : 1);
+        const twinkle = 0.65 + 0.35 * Math.sin(p.phase * 1.9);
+        const a = Math.max(0, Math.min(1, p.alpha * fade * twinkle * glowMult));
+        const px = (p.x + Math.sin(p.phase) * p.swayAmp) * ow;
+        drawGlowDot(outerCtx, px, p.y * oh, p.r, p.c, a);
+      }
+    }
+
+    // Escenario del robot (.stage-strip)
+    if (stageCtx && sw > 0 && sh > 0) {
+      stageCtx.clearRect(0, 0, sw, sh);
+      for (let i = 0; i < stageSparks.length; i++) {
+        const p = stageSparks[i];
+        p.y -= p.vy * speedMult * dt;
+        p.phase += p.swaySpd * dt;
+        if (p.y < -0.06) { stageSparks[i] = makeStageSpark(false); continue; }
+        const fade = p.y > 0.82 ? (1 - p.y) / 0.18 : (p.y < 0.16 ? p.y / 0.16 : 1);
+        const twinkle = 0.6 + 0.4 * Math.sin(p.phase * 2.1);
+        const a = Math.max(0, Math.min(1, p.alpha * fade * twinkle * glowMult));
+        const px = (p.x + Math.sin(p.phase) * p.swayAmp) * sw;
+        drawGlowDot(stageCtx, px, p.y * sh, p.r, p.c, a);
+      }
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      lastTs = 0;
+    } else if (!rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
