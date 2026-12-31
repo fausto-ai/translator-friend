@@ -2105,27 +2105,32 @@
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
     /* ==================== CONFIGURACIÓN E IDIOMAS ==================== */
-    const UI_LANGS = [
+        const UI_LANGS = [
       { code: 'es', name: 'Español', flag: '🇪🇸' },
       { code: 'it', name: 'Italiano', flag: '🇮🇹' },
       { code: 'en', name: 'English', flag: '🇺🇸' },
       { code: 'fr', name: 'Français', flag: '🇫🇷' },
       { code: 'pt', name: 'Português', flag: '🇧🇷' },
-      { code: 'de', name: 'Deutsch', flag: '🇩🇪' }
+      { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+      { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+      { code: 'uk', name: 'Українська', flag: '🇺🇦' }
     ];
 
     const LANGS = [
-      { code: 'es-ES', short: 'es', flag: '🇪🇸', names: { es: 'Español', it: 'Spagnolo', en: 'Spanish', fr: 'Espagnol', pt: 'Espanhol', de: 'Spanisch' } },
-      { code: 'it-IT', short: 'it', flag: '🇮🇹', names: { es: 'Italiano', it: 'Italiano', en: 'Italian', fr: 'Italien', pt: 'Italiano', de: 'Italienisch' } },
-      { code: 'en-US', short: 'en', flag: '🇺🇸', names: { es: 'Inglés', it: 'Inglese', en: 'English', fr: 'Anglais', pt: 'Inglês', de: 'Englisch' } },
-      { code: 'fr-FR', short: 'fr', flag: '🇫🇷', names: { es: 'Francés', it: 'Francese', en: 'French', fr: 'Français', pt: 'Francês', de: 'Französisch' } },
-      { code: 'de-DE', short: 'de', flag: '🇩🇪', names: { es: 'Alemán', it: 'Tedesco', en: 'German', fr: 'Allemand', pt: 'Alemão', de: 'Deutsch' } },
-      { code: 'zh-CN', short: 'zh', flag: '🇨🇳', names: { es: 'Chino', it: 'Cinese', en: 'Chinese', fr: 'Chinois', pt: 'Chinês', de: 'Chinesisch' } },
-      { code: 'ar-SA', short: 'ar', flag: '🇸🇦', names: { es: 'Árabe', it: 'Arabo', en: 'Arabic', fr: 'Arabe', pt: 'Árabe', de: 'Arabisch' } },
-      { code: 'pt-BR', short: 'pt', flag: '🇧🇷', names: { es: 'Portugués', it: 'Portoghese', en: 'Portuguese', fr: 'Portugais', pt: 'Português', de: 'Portugiesisch' } },
-      { code: 'ko-KR', short: 'ko', flag: '🇰🇷', names: { es: 'Coreano', it: 'Coreano', en: 'Korean', fr: 'Coréen', pt: 'Coreano', de: 'Koreanisch' } },
-      { code: 'ja-JP', short: 'ja', flag: '🇯🇵', names: { es: 'Japonés', it: 'Giapponese', en: 'Japanese', fr: 'Japonais', pt: 'Japonês', de: 'Japanisch' } }
+      { code: 'es-ES', short: 'es', flag: '🇪🇸', names: { es: 'Español', it: 'Spagnolo', en: 'Spanish', fr: 'Espagnol', pt: 'Espanhol', de: 'Spanisch', ru: 'Испанский', uk: 'Іспанська' } },
+      { code: 'it-IT', short: 'it', flag: '🇮🇹', names: { es: 'Italiano', it: 'Italiano', en: 'Italian', fr: 'Italien', pt: 'Italiano', de: 'Italienisch', ru: 'Итальянский', uk: 'Італійська' } },
+      { code: 'en-US', short: 'en', flag: '🇺🇸', names: { es: 'Inglés', it: 'Inglese', en: 'English', fr: 'Anglais', pt: 'Inglês', de: 'Englisch', ru: 'Английский', uk: 'Англійська' } },
+      { code: 'fr-FR', short: 'fr', flag: '🇫🇷', names: { es: 'Francés', it: 'Francese', en: 'French', fr: 'Français', pt: 'Francês', de: 'Französisch', ru: 'Французский', uk: 'Французька' } },
+      { code: 'de-DE', short: 'de', flag: '🇩🇪', names: { es: 'Alemán', it: 'Tedesco', en: 'German', fr: 'Allemand', pt: 'Alemão', de: 'Deutsch', ru: 'Немецкий', uk: 'Німецька' } },
+      { code: 'zh-CN', short: 'zh', flag: '🇨🇳', names: { es: 'Chino', it: 'Cinese', en: 'Chinese', fr: 'Chinois', pt: 'Chinês', de: 'Chinesisch', ru: 'Китайский', uk: 'Китайська' } },
+      { code: 'ar-SA', short: 'ar', flag: '🇸🇦', names: { es: 'Árabe', it: 'Arabo', en: 'Arabic', fr: 'Arabe', pt: 'Árabe', de: 'Arabisch', ru: 'Арабский', uk: 'Арабська' } },
+      { code: 'pt-BR', short: 'pt', flag: '🇧🇷', names: { es: 'Portugués', it: 'Portoghese', en: 'Portuguese', fr: 'Portugais', pt: 'Português', de: 'Portugiesisch', ru: 'Португальский', uk: 'Португальська' } },
+      { code: 'ko-KR', short: 'ko', flag: '🇰🇷', names: { es: 'Coreano', it: 'Coreano', en: 'Korean', fr: 'Coréen', pt: 'Coreano', de: 'Koreanisch', ru: 'Корейский', uk: 'Корейська' } },
+      { code: 'ja-JP', short: 'ja', flag: '🇯🇵', names: { es: 'Japonés', it: 'Giapponese', en: 'Japanese', fr: 'Japonais', pt: 'Japonês', de: 'Japanisch', ru: 'Японский', uk: 'Японська' } },
+      { code: 'ru-RU', short: 'ru', flag: '🇷🇺', names: { es: 'Ruso', it: 'Russo', en: 'Russian', fr: 'Russe', pt: 'Russo', de: 'Russisch', ru: 'Русский', uk: 'Російська' } },
+      { code: 'uk-UA', short: 'uk', flag: '🇺🇦', names: { es: 'Ucraniano', it: 'Ucraino', en: 'Ukrainian', fr: 'Ukrainien', pt: 'Ucraniano', de: 'Ukrainisch', ru: 'Украинский', uk: 'Українська' } }
     ];
+
 
     const TOPICS = [
       { id: 'none', ico: '💬', promptHint: '' },
