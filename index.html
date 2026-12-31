@@ -2820,12 +2820,20 @@
       saveProgress();
       updateLevelBadge();
 
-      if (leveledUp) {
+            if (leveledUp) {
         const info = getCefrInfo(p.level);
+        const lang = (window.__giohAppLang || uiLang || 'es').slice(0, 2).toLowerCase();
+        const upMsgs = {
+          es: `🎉 ¡Subiste a Nv ${p.level} (${info.code})!`,
+          en: `🎉 You reached Lv ${p.level} (${info.code})!`,
+          it: `🎉 Nuovo livello: Liv ${p.level} (${info.code})!`,
+          ru: `🎉 Вы достигли Ур. ${p.level} (${info.code})!`,
+          uk: `🎉 Ви досягли Рів. ${p.level} (${info.code})!`
+        };
         levelBadge.classList.remove('bump');
         void levelBadge.offsetWidth;
         levelBadge.classList.add('bump');
-        showLevelToast(`🎉 ¡Subiste a Nv ${p.level} (${info.code})!`);
+        showLevelToast(upMsgs[lang] || upMsgs.en);
       }
     }
 
@@ -2834,7 +2842,10 @@
       const info = getCefrInfo(p.level);
       const need = xpNeededForLevel(p.level);
       const lB = findLang(langBCode);
-      showLevelToast(`${lB.flag} Nv ${p.level} (${info.code}) · ${p.xp}/${need} XP`);
+      const lang = (window.__giohAppLang || uiLang || 'es').slice(0, 2).toLowerCase();
+      const prefixes = { es: 'Nv', en: 'Lv', it: 'Liv', ru: 'Ур.', uk: 'Рів.' };
+      const prefix = prefixes[lang] || 'Lv';
+      showLevelToast(`${lB.flag} ${prefix} ${p.level} (${info.code}) · ${p.xp}/${need} XP`);
     });
 
     function safeLoadJSON(key, fallback) {
