@@ -1865,174 +1865,116 @@
         </div>
 
         <div class="avatar-ring" id="robotRing" role="button" tabindex="0" aria-label="Gioh AI">
-          <div class="avatar-inner">
-            <svg class="robot-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <clipPath id="avatarClip"><circle cx="120" cy="120" r="119" /></clipPath>
-                <radialGradient id="bgCosmic" cx="50%" cy="46%" r="60%">
-                  <stop offset="0%" stop-color="#112046" />
-                  <stop offset="55%" stop-color="#091026" />
-                  <stop offset="100%" stop-color="#03060f" />
-                </radialGradient>
-                <radialGradient id="auraLeft" cx="20%" cy="54%" r="42%">
-                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
-                </radialGradient>
-                <radialGradient id="auraRight" cx="80%" cy="54%" r="42%">
-                  <stop offset="0%" stop-color="#c084fc" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#c084fc" stop-opacity="0" />
-                </radialGradient>
-                <radialGradient id="headShell" cx="38%" cy="22%" r="76%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="38%" stop-color="#f3f7fc" />
-                  <stop offset="72%" stop-color="#ced9ea" />
-                  <stop offset="100%" stop-color="#96a9c6" />
-                </radialGradient>
-                <linearGradient id="headRimLight" x1="0%" y1="50%" x2="100%" y2="50%">
-                  <stop offset="0%" stop-color="#5ef2ff" stop-opacity="0.72" />
-                  <stop offset="22%" stop-color="#5ef2ff" stop-opacity="0" />
-                  <stop offset="78%" stop-color="#c084fc" stop-opacity="0" />
-                  <stop offset="100%" stop-color="#c084fc" stop-opacity="0.72" />
-                </linearGradient>
-                <linearGradient id="shoulderShell" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stop-color="#f7faff" />
-                  <stop offset="48%" stop-color="#d8e2f0" />
-                  <stop offset="100%" stop-color="#8fa3c2" />
-                </linearGradient>
-                <linearGradient id="metalNeck" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#38bdf8" />
-                  <stop offset="18%" stop-color="#4b5c78" />
-                  <stop offset="50%" stop-color="#94a3b8" />
-                  <stop offset="82%" stop-color="#424d69" />
-                  <stop offset="100%" stop-color="#a855f7" />
-                </linearGradient>
-                <linearGradient id="headbandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#c6d6eb" />
-                  <stop offset="30%" stop-color="#ffffff" />
-                  <stop offset="70%" stop-color="#f1f5fc" />
-                  <stop offset="100%" stop-color="#c6d3e8" />
-                </linearGradient>
-                <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#cfd8e8" />
-                  <stop offset="45%" stop-color="#5c6b84" />
-                  <stop offset="100%" stop-color="#a5b4cf" />
-                </linearGradient>
-                <radialGradient id="visorGlass" cx="50%" cy="32%" r="72%">
-                  <stop offset="0%" stop-color="#141e33" />
-                  <stop offset="48%" stop-color="#070c17" />
-                  <stop offset="100%" stop-color="#020409" />
-                </radialGradient>
-                <linearGradient id="visorReflect" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
-                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.01" />
-                </linearGradient>
-                <radialGradient id="visorBounceL" cx="0%" cy="52%" r="55%">
-                  <stop offset="0%" stop-color="#22f0ff" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#22f0ff" stop-opacity="0" />
-                </radialGradient>
-                <radialGradient id="visorBounceR" cx="100%" cy="52%" r="55%">
-                  <stop offset="0%" stop-color="#c084fc" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#c084fc" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="earCupMetal" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#eef4fc" />
-                  <stop offset="50%" stop-color="#94a3b8" />
-                  <stop offset="100%" stop-color="#475569" />
-                </linearGradient>
-                <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="3.4" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-                <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-                <filter id="glowViolet" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="3.4" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-
-              <g clip-path="url(#avatarClip)">
-                <rect x="0" y="0" width="240" height="240" fill="url(#bgCosmic)" />
-                <rect x="0" y="0" width="240" height="240" fill="url(#auraLeft)" />
-                <rect x="0" y="0" width="240" height="240" fill="url(#auraRight)" />
-                <circle cx="32" cy="48" r="1.1" fill="#7dd3fc" opacity="0.45" />
-                <circle cx="204" cy="42" r="1.3" fill="#d8b4fe" opacity="0.45" />
-
-                <g id="robotBodyGroup">
-                  <rect x="102" y="170" width="36" height="30" rx="10" fill="url(#metalNeck)" />
-                  <path d="M 46 244 C 48 206, 70 196, 120 196 C 170 196, 192 206, 194 244 Z" fill="url(#shoulderShell)" stroke="#a3b5d1" stroke-width="1" />
-                  <path d="M 96 199 L 107 209 Q 120 213 133 209 L 144 199" fill="none" stroke="#5ef2ff" stroke-width="2.6" stroke-linecap="round" filter="url(#glowCyan)" />
-                </g>
+                    <div class="avatar-inner">
+            <div class="robot-puppet" id="robotPuppet">
+              <img src="bg/robot-base.jpg" alt="Gioh AI" class="robot-base-img" draggable="false" />
+              <svg class="robot-svg" viewBox="0 0 240 240" aria-hidden="true">
+                <defs>
+                  <filter id="cyanGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="2.2" result="blur1" />
+                    <feGaussianBlur stdDeviation="5" result="blur2" />
+                    <feMerge>
+                      <feMergeNode in="blur2" />
+                      <feMergeNode in="blur1" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="amberGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="2.4" result="blurA" />
+                    <feMerge>
+                      <feMergeNode in="blurA" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
 
                 <g id="robotHeadGroup">
-                  <path d="M 44 122 C 42 42, 198 42, 196 122" fill="none" stroke="#334155" stroke-width="22" stroke-linecap="round" />
-                  <path d="M 44 120 C 41 36, 199 36, 196 120" fill="none" stroke="url(#headbandGrad)" stroke-width="15" stroke-linecap="round" />
-                  <g>
-                    <rect x="27" y="97" width="21" height="54" rx="10" fill="url(#earCupMetal)" stroke="#cbd5e1" stroke-width="0.8" />
-                    <rect x="29.5" y="104" width="4.5" height="40" rx="2.2" fill="#5ef2ff" filter="url(#glowCyan)" />
-                  </g>
-                  <g>
-                    <rect x="192" y="97" width="21" height="54" rx="10" fill="url(#earCupMetal)" stroke="#cbd5e1" stroke-width="0.8" />
-                    <rect x="206" y="104" width="4.5" height="40" rx="2.2" fill="#d8b4fe" filter="url(#glowViolet)" />
-                  </g>
-                  <rect x="52" y="64" width="136" height="114" rx="52" fill="url(#headShell)" />
-                  <rect x="52" y="64" width="136" height="114" rx="52" fill="none" stroke="url(#headRimLight)" stroke-width="3" opacity="0.82" />
-                  <rect x="63" y="79" width="114" height="86" rx="35" fill="url(#bezelGrad)" />
-                  <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorGlass)" />
-                  <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorBounceL)" />
-                  <rect x="67" y="83" width="106" height="78" rx="31" fill="url(#visorBounceR)" />
-                  <path d="M 78 103 C 82 86, 158 86, 162 103 C 142 93, 98 93, 78 103 Z" fill="url(#visorReflect)" />
-
-                  <g id="robotEyesHappy" filter="url(#glowSoft)">
-                    <path d="M 80 116 Q 94 98 108 116" fill="none" stroke="#22f0ff" stroke-width="7.2" stroke-linecap="round" />
-                    <path d="M 80 116 Q 94 98 108 116" fill="none" stroke="#d8ffff" stroke-width="2.4" stroke-linecap="round" />
-                    <path d="M 132 116 Q 146 98 160 116" fill="none" stroke="#22f0ff" stroke-width="7.2" stroke-linecap="round" />
-                    <path d="M 132 116 Q 146 98 160 116" fill="none" stroke="#d8ffff" stroke-width="2.4" stroke-linecap="round" />
-                  </g>
-                  <g id="robotEyesBlink" style="display:none;" filter="url(#glowSoft)">
-                    <path d="M 81 114 L 107 114" fill="none" stroke="#22f0ff" stroke-width="5.5" stroke-linecap="round" />
-                    <path d="M 133 114 L 159 114" fill="none" stroke="#22f0ff" stroke-width="5.5" stroke-linecap="round" />
-                  </g>
-                  <g id="robotEyesWink" style="display:none;" filter="url(#glowSoft)">
-                    <path d="M 80 116 Q 94 98 108 116" fill="none" stroke="#22f0ff" stroke-width="7.2" stroke-linecap="round" />
-                    <path d="M 133 114 Q 146 119 159 112" fill="none" stroke="#22f0ff" stroke-width="6.5" stroke-linecap="round" />
-                  </g>
-                  <g id="robotEyesListen" style="display:none;" filter="url(#glowSoft)">
-                    <rect x="85" y="101" width="18" height="24" rx="9" fill="#38f2ff" />
-                    <rect x="137" y="101" width="18" height="24" rx="9" fill="#38f2ff" />
-                  </g>
-                  <g id="robotEyesThink" style="display:none;" filter="url(#glowSoft)">
-                    <rect x="88" y="99" width="16" height="18" rx="8" fill="#5ef2ff" />
-                    <rect x="140" y="99" width="16" height="18" rx="8" fill="#a78bfa" />
-                  </g>
-                  <g id="robotEyesError" style="display:none;" filter="url(#glowSoft)">
-                    <path d="M 83 118 L 105 108" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" />
-                    <path d="M 157 118 L 135 108" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" />
+                  <!-- OJOS: Feliz / Normal -->
+                  <g id="robotEyesHappy" filter="url(#cyanGlow)">
+                    <path d="M 86 114 Q 98 90 110 114" fill="none" stroke="#22d3ee" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M 86 114 Q 98 90 110 114" fill="none" stroke="#ecfeff" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M 130 114 Q 142 90 154 114" fill="none" stroke="#22d3ee" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M 130 114 Q 142 90 154 114" fill="none" stroke="#ecfeff" stroke-width="2.4" stroke-linecap="round" />
                   </g>
 
-                  <g id="robotMouthGroup" filter="url(#glowSoft)">
-                    <path id="mouthSmile" d="M 103 135 Q 120 148 137 135" fill="none" stroke="#22f0ff" stroke-width="6.4" stroke-linecap="round" />
-                    <path id="mouthSmileCore" d="M 103 135 Q 120 148 137 135" fill="none" stroke="#d8ffff" stroke-width="2.1" stroke-linecap="round" />
-                    <path id="mouthTalk1" style="display:none;" d="M 102 135 Q 120 155 138 135 Q 120 139 102 135 Z" fill="#22f0ff" stroke="#d8ffff" stroke-width="1.4" />
-                    <ellipse id="mouthTalk2" style="display:none;" cx="120" cy="140" rx="13" ry="8.5" fill="#22f0ff" stroke="#d8ffff" stroke-width="1.8" />
-                    <ellipse id="mouthTalk3" style="display:none;" cx="120" cy="140" rx="8.5" ry="7" fill="#22f0ff" stroke="#d8ffff" stroke-width="1.6" />
-                    <path id="mouthTalk4" style="display:none;" d="M 101 138 Q 110 144 120 138 Q 130 132 139 138" fill="none" stroke="#22f0ff" stroke-width="5.8" stroke-linecap="round" />
-                    <path id="mouthTalk5" style="display:none;" d="M 105 137 Q 120 143 135 137" fill="none" stroke="#22f0ff" stroke-width="6" stroke-linecap="round" />
-                    <circle id="mouthListen" style="display:none;" cx="120" cy="140" r="5.5" fill="none" stroke="#5ef2ff" stroke-width="4" />
-                    <g id="mouthThink" style="display:none;">
-                      <circle cx="107" cy="140" r="3.4" fill="#5ef2ff" />
-                      <circle cx="120" cy="140" r="3.4" fill="#a78bfa" />
-                      <circle cx="133" cy="140" r="3.4" fill="#5ef2ff" />
-                    </g>
-                    <path id="mouthError" style="display:none;" d="M 105 142 Q 120 134 135 142" fill="none" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" />
+                  <!-- OJOS: Parpadeo -->
+                  <g id="robotEyesBlink" style="display:none" filter="url(#cyanGlow)">
+                    <line x1="86" y1="111" x2="110" y2="111" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+                    <line x1="86" y1="111" x2="110" y2="111" stroke="#ecfeff" stroke-width="2" stroke-linecap="round" />
+                    <line x1="130" y1="111" x2="154" y2="111" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+                    <line x1="130" y1="111" x2="154" y2="111" stroke="#ecfeff" stroke-width="2" stroke-linecap="round" />
+                  </g>
+
+                  <!-- OJOS: Guiño -->
+                  <g id="robotEyesWink" style="display:none" filter="url(#cyanGlow)">
+                    <path d="M 86 110 Q 98 119 110 110" fill="none" stroke="#22d3ee" stroke-width="5.5" stroke-linecap="round" />
+                    <path d="M 86 110 Q 98 119 110 110" fill="none" stroke="#ecfeff" stroke-width="2.1" stroke-linecap="round" />
+                    <path d="M 130 114 Q 142 90 154 114" fill="none" stroke="#22d3ee" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M 130 114 Q 142 90 154 114" fill="none" stroke="#ecfeff" stroke-width="2.4" stroke-linecap="round" />
+                  </g>
+
+                  <!-- OJOS: Escuchando -->
+                  <g id="robotEyesListen" style="display:none" filter="url(#cyanGlow)">
+                    <ellipse cx="98" cy="108" rx="8.5" ry="11.5" fill="#22d3ee" />
+                    <ellipse cx="98" cy="108" rx="5.5" ry="8" fill="#ecfeff" />
+                    <ellipse cx="142" cy="108" rx="8.5" ry="11.5" fill="#22d3ee" />
+                    <ellipse cx="142" cy="108" rx="5.5" ry="8" fill="#ecfeff" />
+                  </g>
+
+                  <!-- OJOS: Pensando -->
+                  <g id="robotEyesThink" style="display:none" filter="url(#cyanGlow)">
+                    <ellipse cx="98" cy="107" rx="7.5" ry="8" fill="#22d3ee" />
+                    <ellipse cx="98" cy="107" rx="4.5" ry="5" fill="#ecfeff" />
+                    <ellipse cx="142" cy="103" rx="8.5" ry="11" fill="#22d3ee" />
+                    <ellipse cx="142" cy="103" rx="5.2" ry="7.2" fill="#ecfeff" />
+                  </g>
+
+                  <!-- OJOS: Error -->
+                  <g id="robotEyesError" style="display:none" filter="url(#amberGlow)">
+                    <path d="M 89 99 L 107 116 M 107 99 L 89 116" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+                    <path d="M 133 99 L 151 116 M 151 99 L 133 116" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+                  </g>
+
+                  <!-- BOCA: Sonrisa normal -->
+                  <path id="mouthSmile" d="M 102 129 Q 120 144 138 129" fill="none" stroke="#22d3ee" stroke-width="5.5" stroke-linecap="round" filter="url(#cyanGlow)" />
+                  <path id="mouthSmileCore" d="M 102 129 Q 120 144 138 129" fill="none" stroke="#ecfeff" stroke-width="2.1" stroke-linecap="round" />
+
+                  <!-- BOCA: Formas al hablar -->
+                  <g id="mouthTalk1" style="display:none" filter="url(#cyanGlow)">
+                    <ellipse cx="120" cy="134" rx="9.5" ry="5" fill="#22d3ee" />
+                    <ellipse cx="120" cy="134" rx="5.5" ry="3" fill="#ecfeff" />
+                  </g>
+                  <g id="mouthTalk2" style="display:none" filter="url(#cyanGlow)">
+                    <path d="M 104 129 Q 120 147 136 129 Q 120 135 104 129 Z" fill="#22d3ee" />
+                    <path d="M 108 131 Q 120 142 132 131 Q 120 135 108 131 Z" fill="#ecfeff" />
+                  </g>
+                  <g id="mouthTalk3" style="display:none" filter="url(#cyanGlow)">
+                    <ellipse cx="120" cy="134" rx="7.5" ry="8.5" fill="#22d3ee" />
+                    <ellipse cx="120" cy="134" rx="4.5" ry="5.5" fill="#ecfeff" />
+                  </g>
+                  <g id="mouthTalk4" style="display:none" filter="url(#cyanGlow)">
+                    <rect x="105" y="131" width="30" height="6" rx="3" fill="#22d3ee" />
+                    <rect x="109" y="132.5" width="22" height="3" rx="1.5" fill="#ecfeff" />
+                  </g>
+                  <g id="mouthTalk5" style="display:none" filter="url(#cyanGlow)">
+                    <path d="M 107 130 Q 120 146 133 130 Q 120 136 107 130 Z" fill="#22d3ee" />
+                    <path d="M 111 132 Q 120 142 129 132 Q 120 136 111 132 Z" fill="#ecfeff" />
+                  </g>
+
+                  <!-- BOCA: Escuchando / Pensando / Error -->
+                  <g id="mouthListen" style="display:none" filter="url(#cyanGlow)">
+                    <line x1="111" y1="134" x2="129" y2="134" stroke="#67e8f9" stroke-width="4.5" stroke-linecap="round" />
+                  </g>
+                  <g id="mouthThink" style="display:none" filter="url(#cyanGlow)">
+                    <path d="M 110 135 Q 121 130 130 134" fill="none" stroke="#67e8f9" stroke-width="4.2" stroke-linecap="round" />
+                  </g>
+                  <g id="mouthError" style="display:none" filter="url(#amberGlow)">
+                    <path d="M 105 141 Q 120 128 135 141" fill="none" stroke="#fbbf24" stroke-width="4.8" stroke-linecap="round" />
                   </g>
                 </g>
-              </g>
-            </svg>
+              </svg>
+            </div>
           </div>
-        </div>
 
         <div class="wave" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
