@@ -1691,23 +1691,24 @@
 
     <div class="settings-divider"></div>
     <details class="guide-box">
-      <summary>📖 Instrucciones y cómo funcionan los niveles</summary>
+      <summary>📖 <span id="instrTitle">Instrucciones y cómo funcionan los niveles</span></summary>
       <div class="guide-content">
-        <div class="guide-item">
+        <div class="guide-item" id="instrFriend">
           <strong>💬 Modo Amigo:</strong> charla natural con Gioh AI en el idioma que practicas. Puedes mezclar tu idioma base si necesitas ayuda o preguntar cómo se dice algo. Si hay un error, aparece el botón <strong>(!)</strong> con la corrección; si la frase está bien, aparece la aspita <strong>(✓)</strong>.
         </div>
-        <div class="guide-item">
+        <div class="guide-item" id="instrTranslator">
           <strong>🔴 Modo Traductor:</strong> intérprete en vivo bidireccional. Detecta automáticamente en cuál de los dos idiomas hablaste o escribiste y lo traduce al otro en tiempo real. No afecta tu nivel.
         </div>
-        <div class="guide-item">
+        <div class="guide-item" id="instrLevels">
           <strong>🎮 Sistema de niveles (1–100):</strong> cada idioma guarda su progreso por separado en modo Amigo. Ganas <strong>10 XP</strong> por cada frase correcta que cumpla la dificultad de tu nivel actual (más <strong>+5 XP</strong> de bono cada 5 aciertos seguidos). Si te equivocas, no pierdes nivel ni XP: simplemente no suma ese turno. En niveles altos, las frases demasiado básicas tampoco dan XP.
         </div>
         <table class="guide-levels">
           <thead>
             <tr>
-              <th>Nivel</th>
-              <th>MCER</th>
-              <th>Qué refleja</th>
+              <th id="tblColLvl">Nivel</th>
+              <th id="tblColCefr">MCER</th>
+              <th id="tblColDesc">Qué refleja</th>
+
             </tr>
           </thead>
           <tbody>
