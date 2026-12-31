@@ -3000,15 +3000,20 @@
     function closeSheet() { sheetBackdrop.classList.remove('open'); }
     sheetClose.addEventListener('click', closeSheet);
     sheetBackdrop.addEventListener('click', (e) => { if (e.target === sheetBackdrop) closeSheet(); });
-    window.addEventListener('keydown', (e) => {
+        window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (sheetBackdrop.classList.contains('open')) closeSheet();
+        const gm = document.getElementById('quotaGuestModal');
+        const um = document.getElementById('quotaUserModal');
+        if ((gm && gm.classList.contains('open')) || (um && um.classList.contains('open'))) {
+          if (typeof window.closeQuotaModals === 'function') window.closeQuotaModals();
+        } else if (sheetBackdrop.classList.contains('open')) closeSheet();
         else if (apiPanel.classList.contains('open')) {
           apiPanel.classList.remove('open');
           btnSettings.classList.remove('open');
         }
       }
     });
+
 
     pickerUiLang.addEventListener('click', () => {
       openSheet(
