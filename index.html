@@ -3576,11 +3576,16 @@
           try {
             await fetchMissingTranslations(item);
             fillTranslationBox(transBox, item);
-          } catch (err) {
+                    } catch (err) {
             if (err.message === 'API_KEY_MISSING') transBox.textContent = t('statusNoKey');
-            else if (err.message === 'OFFLINE') transBox.textContent = t('statusOffline');
+            else if (err.message === 'GUEST_LIMIT') {
+              transBox.textContent = 'Inicia sesión con Google para desbloquear +5 respuestas gratis.';
+            } else if (err.message === 'USER_LIMIT') {
+              transBox.textContent = 'Límite gratuito alcanzado. Suscríbete para seguir sin límites.';
+            } else if (err.message === 'OFFLINE') transBox.textContent = t('statusOffline');
             else transBox.textContent = 'Error: ' + err.message;
           }
+
         } else {
           fillTranslationBox(transBox, item);
         }
