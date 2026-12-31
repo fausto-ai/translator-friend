@@ -2946,8 +2946,90 @@
       btnMute.classList.toggle('muted', isMuted);
     }
 
+        const EXTRA_I18N = {
+      es: {
+        instrTitle: 'Instrucciones y cómo funcionan los niveles',
+        instrFriend: '💬 <strong>Modo Amigo:</strong> charla natural con Gioh AI en el idioma que practicas. Puedes mezclar tu idioma base si necesitas ayuda o preguntar cómo se dice algo. Si hay un error, aparece el botón <strong>(!)</strong> con la corrección; si la frase está bien, aparece la aspita <strong>(✓)</strong>.',
+        instrTranslator: '🔴 <strong>Modo Traductor:</strong> intérprete en vivo bidireccional. Detecta automáticamente en cuál de los dos idiomas hablaste o escribiste y lo traduce al otro en tiempo real. No afecta tu nivel.',
+        instrLevels: '🎮 <strong>Sistema de niveles (1–100):</strong> cada idioma guarda su progreso por separado en modo Amigo. Ganas <strong>10 XP</strong> por cada frase correcta que cumpla la dificultad de tu nivel actual (más <strong>+5 XP</strong> de bono cada 5 aciertos seguidos). Si te equivocas, no pierdes nivel ni XP: simplemente no suma ese turno. En niveles altos, las frases demasiado básicas tampoco dan XP.',
+        tblColLvl: 'Nivel', tblColCefr: 'MCER', tblColDesc: 'Qué refleja',
+        managePlan: '👑 Gestionar plan', logout: 'Cerrar sesión',
+        planFree: 'GRATIS'
+      },
+      en: {
+        instrTitle: 'Instructions & how levels work',
+        instrFriend: '💬 <strong>Friend Mode:</strong> natural chat with Gioh AI in the language you are practicing. You can mix in your base language if you need help or want to ask how to say something. If there is a mistake, the <strong>(!)</strong> button appears with a correction; if it is correct, you get a checkmark <strong>(✓)</strong>.',
+        instrTranslator: '🔴 <strong>Translator Mode:</strong> live two-way interpreter. Automatically detects which of the two languages you spoke or typed and translates it into the other in real time. Does not affect your level.',
+        instrLevels: '🎮 <strong>Level system (1–100):</strong> each language saves its own progress separately in Friend Mode. You earn <strong>10 XP</strong> for each correct sentence matching your current level difficulty (plus a <strong>+5 XP</strong> bonus every 5 correct answers in a row). If you make a mistake, you do not lose levels or XP—that turn simply adds none. At higher levels, overly basic phrases also do not award XP.',
+        tblColLvl: 'Level', tblColCefr: 'CEFR', tblColDesc: 'What it reflects',
+        managePlan: '👑 Manage plan', logout: 'Sign out',
+        planFree: 'FREE'
+      },
+      it: {
+        instrTitle: 'Istruzioni e come funzionano i livelli',
+        instrFriend: '💬 <strong>Modalità Amico:</strong> conversazione naturale con Gioh AI nella lingua che pratichi. Puoi usare la tua lingua base se hai bisogno di aiuto o chiedere come si dice qualcosa. Se c’è un errore, compare il pulsante <strong>(!)</strong> con la correzione; se la frase è corretta, compare la spunta <strong>(✓)</strong>.',
+        instrTranslator: '🔴 <strong>Modalità Traduttore:</strong> interprete dal vivo bidirezionale. Rileva automaticamente in quale delle due lingue hai parlato o scritto e la traduce nell’altra in tempo reale. Non influisce sul livello.',
+        instrLevels: '🎮 <strong>Sistema di livelli (1–100):</strong> ogni lingua salva i propri progressi separatamente in Modalità Amico. Guadagni <strong>10 XP</strong> per ogni frase corretta adatta al tuo livello attuale (più <strong>+5 XP</strong> di bonus ogni 5 risposte corrette consecutive). Se sbagli, non perdi livelli né XP: quel turno semplicemente non somma punti. Nei livelli alti, le frasi troppo semplici non danno XP.',
+        tblColLvl: 'Livello', tblColCefr: 'QCER', tblColDesc: 'Cosa indica',
+        managePlan: '👑 Gestisci piano', logout: 'Esci',
+        planFree: 'GRATIS'
+      },
+      ru: {
+        instrTitle: 'Инструкция и как работают уровни',
+        instrFriend: '💬 <strong>Режим друга:</strong> естественное общение с Gioh AI на изучаемом языке. Можно добавлять родной язык, если нужна помощь или хотите спросить, как что-то сказать. При ошибке появится кнопка <strong>(!)</strong> с исправлением; если фраза верна — галочка <strong>(✓)</strong>.',
+        instrTranslator: '🔴 <strong>Режим переводчика:</strong> двусторонний переводчик в реальном времени. Сам определяет, на каком из двух языков вы сказали или написали, и переводит на другой. Не влияет на уровень.',
+        instrLevels: '🎮 <strong>Система уровней (1–100):</strong> прогресс по каждому языку сохраняется отдельно в режиме друга. Вы получаете <strong>10 XP</strong> за каждую правильную фразу, соответствующую вашему уровню (плюс бонус <strong>+5 XP</strong> за каждые 5 правильных ответов подряд). За ошибки уровень и XP не снимаются — просто не начисляются за этот ход. На высоких уровнях слишком простые фразы XP не дают.',
+        tblColLvl: 'Уровень', tblColCefr: 'CEFR', tblColDesc: 'Что отражает',
+        managePlan: '👑 Управление планом', logout: 'Выйти',
+        planFree: 'БЕСПЛАТНО'
+      },
+      uk: {
+        instrTitle: 'Інструкція та як працюють рівні',
+        instrFriend: '💬 <strong>Режим друга:</strong> природне спілкування з Gioh AI мовою, яку ви практикуєте. Можна додавати рідну мову, якщо потрібна допомога або хочете запитати, як щось сказати. Якщо є помилка, з’явиться кнопка <strong>(!)</strong> з виправленням; якщо фраза правильна — галочка <strong>(✓)</strong>.',
+        instrTranslator: '🔴 <strong>Режим перекладача:</strong> двосторонній перекладач у реальному часі. Автоматично визначає, якою з двох мов ви сказали чи написали, і перекладає іншою. Не впливає на рівень.',
+        instrLevels: '🎮 <strong>Система рівнів (1–100):</strong> прогрес кожної мови зберігається окремо в режимі друга. Ви отримуєте <strong>10 XP</strong> за кожну правильну фразу, що відповідає складності вашого рівня (плюс бонус <strong>+5 XP</strong> за кожні 5 правильних відповідей поспіль). За помилки рівень і XP не знімаються — просто не нараховуються за цей хід. На високих рівнях занадто прості фрази XP не дають.',
+        tblColLvl: 'Рівень', tblColCefr: 'CEFR', tblColDesc: 'Що відображає',
+        managePlan: '👑 Керувати планом', logout: 'Вийти',
+        planFree: 'БЕЗКОШТОВНО'
+      }
+    };
+
+    function applyExtraI18n(lang) {
+      const code = String(lang || 'es').slice(0, 2).toLowerCase();
+      const d = EXTRA_I18N[code] || EXTRA_I18N.en;
+      window.__giohAppLang = code;
+
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+
+      setT('instrTitle', d.instrTitle);
+      setH('instrFriend', d.instrFriend);
+      setH('instrTranslator', d.instrTranslator);
+      setH('instrLevels', d.instrLevels);
+      setT('tblColLvl', d.tblColLvl);
+      setT('tblColCefr', d.tblColCefr);
+      setT('tblColDesc', d.tblColDesc);
+      setT('btnManagePlan', d.managePlan);
+      setT('btnLogout', d.logout);
+
+      const badge = document.getElementById('accUserPlan');
+      if (badge && badge.textContent !== 'ADMIN' && (window.currentPlan || 'free').toLowerCase() === 'free') {
+        badge.textContent = d.planFree;
+      }
+
+      if (typeof updateLevelBadge === 'function') updateLevelBadge();
+
+      document.querySelectorAll('a[href^="premium.html"]').forEach((el) => {
+        const u = new URL(el.getAttribute('href'), window.location.href);
+        u.searchParams.set('lang', code);
+        el.href = `premium.html${u.search}`;
+      });
+    }
+    window.applyExtraI18n = applyExtraI18n;
+
     function applyI18N() {
       document.documentElement.lang = uiLang;
+      window.__giohAppLang = uiLang;
       document.getElementById('brandTag').textContent = t('tagline');
       document.getElementById('settingsTitle').textContent = t('settingsTitle');
       document.getElementById('lblUiLang').textContent = t('uiLangLabel');
@@ -2972,7 +3054,9 @@
         statusEl.textContent = getIdleStatusMessage();
       }
       renderLog();
+      applyExtraI18n(uiLang);
     }
+
 
     /* Bottom Sheet */
     function openSheet(title, options, currentVal, onSelect) {
