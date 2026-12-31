@@ -4489,14 +4489,15 @@ Responde ÚNICAMENTE en JSON válido con este formato:
       const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
       adminApiSection.style.display = isAdmin ? 'block' : 'none';
 
-      if (isAdmin) {
+            if (isAdmin) {
         accUserPlan.className = 'account-plan-pill pro';
         accUserPlan.textContent = 'ADMIN';
-            } else {
+      } else {
         const freeLabel = (typeof EXTRA_I18N !== 'undefined' && (EXTRA_I18N[window.__giohAppLang || 'es'] || EXTRA_I18N.en)?.planFree) || 'FREE';
         accUserPlan.className = 'account-plan-pill ' + (plan === 'pro' ? 'pro' : plan === 'plus' ? 'plus' : '');
         accUserPlan.textContent = plan === 'pro' ? '👑 PRO' : plan === 'plus' ? 'PLUS' : freeLabel;
       }
+    };
 
   </script>
     <script type="module">
