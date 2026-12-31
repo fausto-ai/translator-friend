@@ -2643,9 +2643,12 @@
       try { localStorage.setItem(getProgressKey(), JSON.stringify(progressMap)); } catch {}
     }
 
-    function updateLevelBadge() {
+        function updateLevelBadge() {
       const p = getLangProgress(langBCode);
-      levelBadge.textContent = `Nv ${p.level}`;
+      const lang = (window.__giohAppLang || 'es').slice(0, 2).toLowerCase();
+      const prefixes = { es: 'Nv', en: 'Lv', it: 'Liv', ru: 'Ур.', uk: 'Рів.' };
+      const prefix = prefixes[lang] || 'Lv';
+      levelBadge.textContent = `${prefix} ${p.level}`;
     }
 
     function showLevelToast(msg) {
