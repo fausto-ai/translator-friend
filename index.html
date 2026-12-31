@@ -3214,6 +3214,56 @@
 
       setT('btnManagePlan', d.managePlan);
       setT('btnLogout', d.logout);
+      const quotaGuestDict = {
+        es: {
+          close: 'Cerrar',
+          badge: '✨ 5/5 pruebas completadas',
+          title: '¡Vas genial! Sigue practicando',
+          desc: 'Inicia sesión con tu cuenta de Google para desbloquear <strong>5 respuestas gratis más</strong> y guardar tu progreso por idioma.',
+          btn: 'Acceder para seguir usando',
+          later: 'Ahora no'
+        },
+        en: {
+          close: 'Close',
+          badge: '✨ 5/5 free tries completed',
+          title: 'You’re doing great! Keep practicing',
+          desc: 'Sign in with your Google account to unlock <strong>5 more free replies</strong> and save your progress by language.',
+          btn: 'Sign in to keep going',
+          later: 'Not now'
+        },
+        it: {
+          close: 'Chiudi',
+          badge: '✨ 5/5 prove completate',
+          title: 'Stai andando alla grande! Continua',
+          desc: 'Accedi con il tuo account Google per sbloccare <strong>altre 5 risposte gratis</strong> e salvare i progressi per lingua.',
+          btn: 'Accedi per continuare',
+          later: 'Non ora'
+        },
+        ru: {
+          close: 'Закрыть',
+          badge: '✨ 5/5 бесплатных попыток',
+          title: 'Отлично получается! Продолжайте',
+          desc: 'Войдите через Google, чтобы открыть <strong>ещё 5 бесплатных ответов</strong> и сохранять прогресс по каждому языку.',
+          btn: 'Войти и продолжить',
+          later: 'Не сейчас'
+        },
+        uk: {
+          close: 'Закрити',
+          badge: '✨ 5/5 безкоштовних спроб',
+          title: 'Чудово виходить! Продовжуйте',
+          desc: 'Увійдіть через Google, щоб відкрити <strong>ще 5 безкоштовних відповідей</strong> і зберігати прогрес для кожної мови.',
+          btn: 'Увійти та продовжити',
+          later: 'Не зараз'
+        }
+      };
+      const qg = quotaGuestDict[code] || quotaGuestDict.en;
+      const qgClose = document.getElementById('quotaGuestClose');
+      if (qgClose) qgClose.setAttribute('aria-label', qg.close);
+      setT('quotaGuestBadge', qg.badge);
+      setT('quotaGuestTitle', qg.title);
+      setH('quotaGuestDesc', qg.desc);
+      setT('quotaGuestBtnText', qg.btn);
+      setT('quotaGuestLater', qg.later);
 
       const badge = document.getElementById('accUserPlan');
       if (badge && badge.textContent !== 'ADMIN' && (window.currentPlan || 'free').toLowerCase() === 'free') {
