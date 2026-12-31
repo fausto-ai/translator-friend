@@ -2058,6 +2058,46 @@
     <button id="btnInstallApp" class="install-go-btn" type="button">Instalar</button>
     <button id="btnInstallClose" class="install-close-btn" type="button" aria-label="Cerrar">✕</button>
   </div>
+  <!-- Modal flotante: 5 respuestas sin cuenta (login Google) -->
+  <div id="quotaGuestModal" class="quota-backdrop" role="dialog" aria-modal="true" aria-labelledby="quotaGuestTitle">
+    <div class="quota-card">
+      <button type="button" class="quota-close" data-close-quota="guest" aria-label="Cerrar">✕</button>
+      <div class="quota-badge">✨ 5/5 pruebas completadas</div>
+      <h3 id="quotaGuestTitle" class="quota-title">¡Vas genial! Sigue practicando</h3>
+      <p class="quota-desc">Inicia sesión con tu cuenta de Google para desbloquear <strong>5 respuestas gratis más</strong> y guardar tu progreso por idioma.</p>
+      <button id="btnQuotaGoogle" class="quota-google-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.3 5.2C41.2 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        <span>Acceder para seguir usando</span>
+      </button>
+      <div id="quotaGuestErr" class="quota-error"></div>
+      <button type="button" class="quota-later-btn" data-close-quota="guest">Ahora no</button>
+    </div>
+  </div>
+
+  <!-- Modal flotante: 10 respuestas con cuenta gratis (upgrade premium) -->
+  <div id="quotaUserModal" class="quota-backdrop" role="dialog" aria-modal="true" aria-labelledby="quotaUserTitle">
+    <div class="quota-card premium">
+      <button type="button" class="quota-close" data-close-quota="user" aria-label="Cerrar">✕</button>
+      <div class="quota-badge">👑 Plan gratuito completado</div>
+      <h3 id="quotaUserTitle" class="quota-title">Suscríbete y alcanza todos los niveles</h3>
+      <p class="quota-desc">Desbloquea práctica y traducción sin límites para avanzar desde lo básico hasta dominio nativo.</p>
+      <div class="quota-levels" aria-label="Niveles MCER">
+        <span class="quota-lvl">A1</span>
+        <span class="quota-lvl">A2</span>
+        <span class="quota-lvl">B1</span>
+        <span class="quota-lvl">B2</span>
+        <span class="quota-lvl gold">C1</span>
+        <span class="quota-lvl gold">C2</span>
+      </div>
+      <a id="btnQuotaPremium" href="premium.html" class="quota-premium-btn">👑 Ver planes y suscribirme</a>
+      <button type="button" class="quota-later-btn" data-close-quota="user">Ahora no</button>
+    </div>
+  </div>
 
   <script>
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
