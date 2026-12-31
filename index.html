@@ -598,14 +598,11 @@
       to { transform: scale(1.035); }
     }
 
-    #robotHeadGroup {
-      transform-origin: 120px 145px;
-      animation: robotFloat 3.8s ease-in-out infinite;
-    }
-    .listening #robotHeadGroup { animation: robotListenHead 1.6s ease-in-out infinite; }
-    .thinking #robotHeadGroup { animation: robotThinkHead 2s ease-in-out infinite; }
-    .talking #robotHeadGroup { animation: robotSpeakBob 0.52s ease-in-out infinite alternate; }
-    .wink #robotHeadGroup { transform: rotate(-4deg) scale(1.02); }
+        .listening .robot-puppet { animation: robotListenHead 1.6s ease-in-out infinite; }
+    .thinking .robot-puppet { animation: robotThinkHead 2s ease-in-out infinite; }
+    .talking .robot-puppet { animation: robotSpeakBob 0.52s ease-in-out infinite alternate; }
+    .wink .robot-puppet { transform: rotate(-3deg) scale(1.02); }
+    .error-face .robot-puppet { transform: rotate(2deg); }
 
     @keyframes robotFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
