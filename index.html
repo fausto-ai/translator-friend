@@ -4087,7 +4087,7 @@
           return;
         }
         const seg = list[idx++];
-        const voice = pickNativeVoice(seg.lang || langBCode);
+        const voice = pickBestVoice(seg.lang || langBCode) || pickNativeVoice(seg.lang || langBCode);
         const langObj = findLang(seg.lang || langBCode);
 
         if (!voice) {
