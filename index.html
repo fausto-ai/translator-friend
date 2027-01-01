@@ -3984,6 +3984,40 @@
       });
       return best;
     }
+    function pickBestVoice(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const target = String(langCode || 'en-US').toLowerCase();
+      const baseLang = target.split('-')[0];
+
+      // Filtrar voces del idioma (o prefijo, ej. "it", "en", "es")
+      const candidates = voices.filter(v => {
+        const vl = String(v.lang || '').toLowerCase();
+        return vl === target || vl.startsWith(baseLang + '-') || vl === baseLang;
+      });
+      if (!candidates.length) return null;
+
+      // Puntuar cada voz: prioriza Google / Natural / Neural / Enhanced
+      const score = (v) => {
+        const name = String(v.name || '').toLowerCase();
+        const vl = String(v.lang || '').toLowerCase();
+        let s = 0;
+        if (vl === target) s += 15;
+        if (name.includes('google')) s += 40;
+        if (name.includes('natural')) s += 35;
+        if (name.includes('neural') || name.includes('online')) s += 30;
+        if (name.includes('enhanced') || name.includes('premium')) s += 25;
+        if (name.includes('wavenet')) s += 25;
+        if (!v.localService) s += 10; // voces en la nube suelen sonar más fluidas
+        if (name.includes('espeak') || name.includes('compact')) s -= 40;
+        return s;
+      };
+
+      candidates.sort((a, b) => score(b) - score(a));
+      return candidates[0];
+    }
 
     function unlockMobileSpeech() {
       if (isMuted || !('speechSynthesis' in window)) return;
