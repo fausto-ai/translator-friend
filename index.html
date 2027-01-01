@@ -3614,22 +3614,41 @@
         ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(key.trim())}`
         : GIOH_PROXY_URL;
 
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 28000) : null;
-
+            const maxRetries = 2;
       let res;
-      try {
-        res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          ...(controller ? { signal: controller.signal } : {})
-        });
-      } catch (netErr) {
-        if (timer) clearTimeout(timer);
-        if (!navigator.onLine) throw new Error('OFFLINE');
-        throw new Error(netErr.name === 'AbortError' ? 'Timeout' : (netErr.message || 'Network error'));
+      let timer = null;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        timer = controller ? setTimeout(() => controller.abort(), 28000) : null;
+
+        try {
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            ...(controller ? { signal: controller.signal } : {})
+          });
+        } catch (netErr) {
+          if (timer) clearTimeout(timer);
+          if (!navigator.onLine) throw new Error('OFFLINE');
+          throw new Error(netErr.name === 'AbortError' ? 'Timeout' : (netErr.message || 'Network error'));
+        }
+
+        // Si el servidor está saturado (503 / high demand)
+        if (res.status === 503) {
+          if (timer) clearTimeout(timer);
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 1500)); // espera 1.5 s y reintenta solo
+            continue;
+          }
+          throw new Error('Hay mucha gente practicando ahora mismo 😅 Dame unos segundos e inténtalo de nuevo.');
+        }
+
+        // Si respondió bien (o cualquier otro error que no sea 503), seguimos normal
+        break;
       }
+
       if (timer) clearTimeout(timer);
 
       if (res.ok) {
