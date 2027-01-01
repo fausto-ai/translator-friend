@@ -4018,6 +4018,38 @@
       candidates.sort((a, b) => score(b) - score(a));
       return candidates[0];
     }
+    function pickBestVoice(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const target = String(langCode || 'en-US').toLowerCase();
+      const baseLang = target.split('-')[0];
+
+      const candidates = voices.filter(v => {
+        const vl = String(v.lang || '').toLowerCase();
+        return vl === target || vl.startsWith(baseLang + '-') || vl === baseLang;
+      });
+      if (!candidates.length) return null;
+
+      const score = (v) => {
+        const name = String(v.name || '').toLowerCase();
+        const vl = String(v.lang || '').toLowerCase();
+        let s = 0;
+        if (vl === target) s += 15;
+        if (name.includes('google')) s += 40;
+        if (name.includes('natural')) s += 35;
+        if (name.includes('neural') || name.includes('online')) s += 30;
+        if (name.includes('enhanced') || name.includes('premium')) s += 25;
+        if (name.includes('wavenet')) s += 25;
+        if (!v.localService) s += 10;
+        if (name.includes('espeak') || name.includes('compact')) s -= 40;
+        return s;
+      };
+
+      candidates.sort((a, b) => score(b) - score(a));
+      return candidates[0];
+    }
 
     function unlockMobileSpeech() {
       if (isMuted || !('speechSynthesis' in window)) return;
